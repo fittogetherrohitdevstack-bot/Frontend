@@ -6,6 +6,7 @@ import { LiveWorkoutExerciseCard } from "./LiveWorkoutExerciseCard";
 import { ExercisePickerModal } from "./ExercisePickerModal";
 import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
 import { ExerciseDetailSheet } from "./ExerciseDetailSheet";
+import { ReusePreviousExercisesModal } from "./ReusePreviousExercisesModal";
 import {
   Play,
   Pause,
@@ -83,6 +84,11 @@ export const LiveWorkoutTracker = ({
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [historyTarget, setHistoryTarget] = useState({ name: "", id: null });
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
+  // Reuse previous exercises modal state
+  const [isReuseModalOpen, setIsReuseModalOpen] = useState(false);
+  const [previousSessionData, setPreviousSessionData] = useState(null);
+  const [isLoadingPrevious, setIsLoadingPrevious] = useState(false);
 
   const saveTimeoutRef = useRef(null);
 
@@ -444,6 +450,53 @@ export const LiveWorkoutTracker = ({
     } catch (e) {}
   };
 
+  // Open reuse previous exercises sheet
+  const handleOpenReuseModal = async () => {
+    setIsLoadingPrevious(true);
+    setIsReuseModalOpen(true);
+    try {
+      const res = await workoutApi.getPreviousDayExercises({
+        planId: session?.workoutPlanId,
+        dayOfWeek: session?.dayOfWeek,
+        workoutName: session?.workoutName,
+        planDayName: session?.planDayName,
+        excludeSessionId: session?._id,
+      });
+      const data = res.data?.data;
+      if (data?.hasPreviousWorkout && data?.previousSession) {
+        setPreviousSessionData(data.previousSession);
+      } else {
+        setPreviousSessionData(null);
+      }
+    } catch (err) {
+      console.warn("Failed to fetch previous exercises:", err);
+    } finally {
+      setIsLoadingPrevious(false);
+    }
+  };
+
+  // Confirm reuse of exercises inside active workout
+  const handleConfirmReuseExercises = ({ exercises: chosenExercises }) => {
+    setIsReuseModalOpen(false);
+    if (!chosenExercises || chosenExercises.length === 0) return;
+
+    const existingNames = new Set(exercises.map((e) => (e.name || "").toLowerCase()));
+    const toAdd = chosenExercises.filter(
+      (ce) => !existingNames.has((ce.name || "").toLowerCase())
+    );
+
+    if (toAdd.length === 0) {
+      toast.info("All selected exercises are already in your active workout!");
+      return;
+    }
+
+    const updated = [...exercises, ...toAdd];
+    setExercises(updated);
+    triggerAutosave(updated);
+    haptics.goal();
+    toast.success(`Added ${toAdd.length} previous exercises to workout!`);
+  };
+
   // Formatted Time Helper
   const formatTimer = (totalSeconds) => {
     const hrs = Math.floor(totalSeconds / 3600);
@@ -656,7 +709,7 @@ export const LiveWorkoutTracker = ({
 
       {/* Exercises Section */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between px-1">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
           <div>
             <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
               Workout Exercises ({exercises.length})
@@ -665,18 +718,64 @@ export const LiveWorkoutTracker = ({
               Track sets, compare previous performance, and progressively overload
             </p>
           </div>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              setReplaceIndex(null);
-              setShowPickerModal(true);
-            }}
-            className="text-xs font-bold min-h-[38px] shadow-xs"
-          >
-            <Plus className="w-3.5 h-3.5 mr-1 stroke-[3]" /> Add Exercise
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleOpenReuseModal}
+              className="text-xs font-bold min-h-[38px] shadow-2xs text-purple-700 border-purple-200 hover:bg-purple-50"
+            >
+              <Sparkles className="w-3.5 h-3.5 mr-1 fill-purple-600 text-purple-600" /> Previous Day
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setReplaceIndex(null);
+                setShowPickerModal(true);
+              }}
+              className="text-xs font-bold min-h-[38px] shadow-xs"
+            >
+              <Plus className="w-3.5 h-3.5 mr-1 stroke-[3]" /> Add Exercise
+            </Button>
+          </div>
         </div>
+
+        {/* Empty state if 0 exercises */}
+        {exercises.length === 0 && (
+          <div className="p-8 rounded-3xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mx-auto">
+              <Dumbbell className="w-6 h-6 stroke-[2.5]" />
+            </div>
+            <div className="space-y-1">
+              <h4 className="font-black text-slate-900 text-sm">No exercises added yet</h4>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                Pull in exercises from your previous {session?.workoutName || "session"} or browse our 2,100+ exercise library.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <Button
+                size="md"
+                variant="primary"
+                onClick={handleOpenReuseModal}
+                className="font-black text-xs min-h-[44px] shadow-md shadow-purple-600/20"
+              >
+                <Sparkles className="w-4 h-4 mr-1.5 fill-current" /> Reuse Previous Day Exercises
+              </Button>
+              <Button
+                size="md"
+                variant="secondary"
+                onClick={() => {
+                  setReplaceIndex(null);
+                  setShowPickerModal(true);
+                }}
+                className="font-black text-xs min-h-[44px]"
+              >
+                <Plus className="w-4 h-4 mr-1.5 stroke-[3]" /> Browse Exercise Library
+              </Button>
+            </div>
+          </div>
+        )}
 
         {/* Exercises Cards */}
         {exercises.map((exercise, exIdx) => (
@@ -792,6 +891,17 @@ export const LiveWorkoutTracker = ({
           onOpenChange={setIsDetailOpen}
         />
       )}
+
+      {/* Reuse Previous Day Exercises Modal */}
+      <ReusePreviousExercisesModal
+        open={isReuseModalOpen}
+        onOpenChange={setIsReuseModalOpen}
+        workoutName={session?.workoutName || "Workout"}
+        previousSession={previousSessionData}
+        isLoading={isLoadingPrevious}
+        onConfirmReuse={handleConfirmReuseExercises}
+        onStartFresh={() => setIsReuseModalOpen(false)}
+      />
     </div>
   );
 };

@@ -95,6 +95,7 @@ export const workoutApi = {
   // Dashboard & Today
   getDashboard: () => api.get("/workouts/dashboard"),
   getToday: () => api.get("/workouts/today"),
+  getPreviousDayExercises: (params) => api.get("/workouts/previous-day-exercises", { params }),
 
   // Live Workout Sessions & Tracker
   getActiveSession: () => api.get("/workouts/sessions/active"),

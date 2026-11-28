@@ -32,6 +32,7 @@ import WorkoutSummaryModal from "../components/workouts/WorkoutSummaryModal";
 import WorkoutHistoryTab from "../components/workouts/WorkoutHistoryTab";
 import WorkoutAnalyticsTab from "../components/workouts/WorkoutAnalyticsTab";
 import PersonalRecordsTab from "../components/workouts/PersonalRecordsTab";
+import ReusePreviousExercisesModal from "../components/workouts/ReusePreviousExercisesModal";
 
 const TABS = [
   { id: "dashboard", label: "Dashboard", icon: Activity },
@@ -54,6 +55,12 @@ export const WorkoutsPage = () => {
   const [summaryData, setSummaryData] = useState(null);
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [completedSessionId, setCompletedSessionId] = useState(null);
+
+  // Reuse previous exercises modal state
+  const [reuseModalOpen, setReuseModalOpen] = useState(false);
+  const [previousDaySession, setPreviousDaySession] = useState(null);
+  const [reuseTargetScheduledDay, setReuseTargetScheduledDay] = useState(null);
+  const [isLoadingPrevious, setIsLoadingPrevious] = useState(false);
 
   // 1. Fetch Dashboard data
   const { data: dashboardData, isLoading: isLoadingDashboard } = useQuery({
@@ -181,14 +188,104 @@ export const WorkoutsPage = () => {
     },
   });
 
-  // Handler: Start today's workout
-  const handleStartTodayWorkout = (scheduledDay) => {
+  // Handler: Start today's workout with previous exercises check
+  const handleStartTodayWorkout = async (scheduledDay) => {
+    const planId = dashboardData?.activePlan?._id || null;
+    const dayOfWeek =
+      scheduledDay?.dayOfWeek !== undefined && scheduledDay?.dayOfWeek !== null
+        ? scheduledDay.dayOfWeek
+        : dashboardData?.todayWorkout?.dayOfWeek;
+    const workoutName =
+      scheduledDay?.dayName ||
+      dashboardData?.todayWorkout?.dayName ||
+      "Daily Workout";
+    const dayName = scheduledDay?.dayName || "";
+
+    setReuseTargetScheduledDay(scheduledDay);
+
+    setIsLoadingPrevious(true);
+    try {
+      const res = await workoutApi.getPreviousDayExercises({
+        planId,
+        dayOfWeek,
+        workoutName,
+        dayName,
+      });
+
+      const data = res.data?.data;
+      if (data?.hasPreviousWorkout && data?.previousSession?.exercises?.length > 0) {
+        setPreviousDaySession(data.previousSession);
+        setReuseModalOpen(true);
+        setIsLoadingPrevious(false);
+        return;
+      }
+    } catch (err) {
+      console.warn("Failed to fetch previous exercises:", err);
+    } finally {
+      setIsLoadingPrevious(false);
+    }
+
+    // Fallback: If no previous session found, start immediately with plan exercises
     const payload = {
-      workoutPlanId: dashboardData?.activePlan?._id || null,
-      workoutName: scheduledDay?.dayName || "Daily Workout",
+      workoutPlanId: planId,
+      workoutName,
       targetMuscles: scheduledDay?.targetMuscles || [],
       exercises: scheduledDay?.exercises || [],
+      dayOfWeek: dayOfWeek !== undefined && dayOfWeek !== null ? dayOfWeek : null,
+      planDayName: dayName,
     };
+    startSessionMutation.mutate(payload);
+  };
+
+  // Handler: Confirm reuse of previous exercises (Option A / Option B)
+  const handleConfirmReuse = ({ exercises: chosenExercises }) => {
+    setReuseModalOpen(false);
+    const planId = dashboardData?.activePlan?._id || null;
+    const dayOfWeek =
+      reuseTargetScheduledDay?.dayOfWeek !== undefined &&
+      reuseTargetScheduledDay?.dayOfWeek !== null
+        ? reuseTargetScheduledDay.dayOfWeek
+        : dashboardData?.todayWorkout?.dayOfWeek;
+    const workoutName =
+      reuseTargetScheduledDay?.dayName ||
+      previousDaySession?.workoutName ||
+      "Daily Workout";
+    const dayName =
+      reuseTargetScheduledDay?.dayName || previousDaySession?.planDayName || "";
+
+    const payload = {
+      workoutPlanId: planId,
+      workoutName,
+      targetMuscles: reuseTargetScheduledDay?.targetMuscles || [],
+      exercises: chosenExercises,
+      dayOfWeek: dayOfWeek !== undefined && dayOfWeek !== null ? dayOfWeek : null,
+      planDayName: dayName,
+    };
+
+    startSessionMutation.mutate(payload);
+  };
+
+  // Handler: Start fresh (Option C: skip suggestions)
+  const handleStartFresh = () => {
+    setReuseModalOpen(false);
+    const planId = dashboardData?.activePlan?._id || null;
+    const dayOfWeek =
+      reuseTargetScheduledDay?.dayOfWeek !== undefined &&
+      reuseTargetScheduledDay?.dayOfWeek !== null
+        ? reuseTargetScheduledDay.dayOfWeek
+        : dashboardData?.todayWorkout?.dayOfWeek;
+    const workoutName = reuseTargetScheduledDay?.dayName || "Daily Workout";
+    const dayName = reuseTargetScheduledDay?.dayName || "";
+
+    const payload = {
+      workoutPlanId: planId,
+      workoutName,
+      targetMuscles: reuseTargetScheduledDay?.targetMuscles || [],
+      exercises: reuseTargetScheduledDay?.exercises || [],
+      dayOfWeek: dayOfWeek !== undefined && dayOfWeek !== null ? dayOfWeek : null,
+      planDayName: dayName,
+    };
+
     startSessionMutation.mutate(payload);
   };
 
@@ -322,6 +419,21 @@ export const WorkoutsPage = () => {
           );
         }}
         isSharing={shareToFeedMutation.isPending}
+      />
+
+      {/* Automatically Reuse Previous Exercises Modal */}
+      <ReusePreviousExercisesModal
+        open={reuseModalOpen}
+        onOpenChange={setReuseModalOpen}
+        workoutName={
+          reuseTargetScheduledDay?.dayName ||
+          previousDaySession?.workoutName ||
+          "Workout"
+        }
+        previousSession={previousDaySession}
+        isLoading={isLoadingPrevious}
+        onConfirmReuse={handleConfirmReuse}
+        onStartFresh={handleStartFresh}
       />
     </motion.div>
   );

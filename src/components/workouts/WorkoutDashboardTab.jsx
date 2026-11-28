@@ -109,6 +109,7 @@ export const WorkoutDashboardTab = ({
     todaySession,
     activePlan,
     scheduledDay,
+    previousDayWorkout,
     weeklyCalendar = [],
     weeklyStats = {},
     streak = {},
@@ -214,6 +215,16 @@ export const WorkoutDashboardTab = ({
                 {activePlan ? activePlan.name : "No active plan selected"}
               </strong>
             </p>
+
+            {/* Recurring day previous workout indicator */}
+            {previousDayWorkout?.hasPrevious && !isTodayCompleted && (
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200/90 text-purple-900 text-xs font-bold w-fit shadow-2xs">
+                <Sparkles className="w-3.5 h-3.5 text-purple-600 fill-purple-600 shrink-0" />
+                <span>
+                  Previous {previousDayWorkout.workoutName} detected: {previousDayWorkout.exercisesCount} exercises ({previousDayWorkout.date})
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Today CTA Buttons */}

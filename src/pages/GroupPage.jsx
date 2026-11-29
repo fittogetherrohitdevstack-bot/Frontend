@@ -43,11 +43,11 @@ import { haptics } from "../motion/Haptics";
 import { toast } from "sonner";
 
 const GROUP_TABS = [
-  { id: "arena", label: "Arena", icon: Trophy },
+  { id: "arena", label: "Rankings", icon: Trophy },
+  { id: "activities", label: "Activity", icon: Flame },
   { id: "moments", label: "Moments", icon: Camera },
-  { id: "activities", label: "Activities", icon: Flame },
   { id: "challenges", label: "Challenges", icon: Award },
-  { id: "roster", label: "Roster", icon: Users },
+  { id: "roster", label: "Members", icon: Users },
 ];
 
 export const GroupPage = () => {

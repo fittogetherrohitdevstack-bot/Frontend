@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "motion/react";
 import {
@@ -12,9 +13,15 @@ import {
   Zap,
   Activity,
   Flame,
+  Scale,
+  Ruler,
+  Camera,
+  Calendar,
+  ArrowRight,
+  TrendingUp,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { authApi, workoutApi, socialApi } from "../api/endpoints";
+import { authApi, workoutApi, socialApi, weightApi, measurementApi } from "../api/endpoints";
 import { ProfileHero } from "../components/profile/ProfileHero";
 import { ProfileStatsStrip } from "../components/profile/ProfileStatsStrip";
 import { FitnessIdentityBento } from "../components/profile/FitnessIdentityBento";
@@ -24,17 +31,30 @@ import { EditProfileDrawer } from "../components/profile/EditProfileDrawer";
 import { AccountSettingsSection } from "../components/profile/AccountSettingsSection";
 import { AvatarPickerSheet } from "../components/profile/AvatarPickerSheet";
 import { CopyAllHistoryModal } from "../components/common/CopyAllHistoryModal";
+import { FitnessActivityHeatmap } from "../components/workouts/FitnessActivityHeatmap";
 import { haptics } from "../motion/Haptics";
 import { toast } from "sonner";
 
 export const ProfilePage = () => {
   const queryClient = useQueryClient();
   const { user, profile, logout, updateProfileData, refreshUser } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlTab = searchParams.get("tab");
 
-  const [activeTab, setActiveTab] = useState("overview"); // 'overview' | 'records' | 'badges' | 'settings'
+  const [activeTab, setActiveTab] = useState(
+    ["overview", "progress", "records", "badges", "settings"].includes(urlTab)
+      ? urlTab
+      : "overview"
+  );
   const [isAvatarSheetOpen, setIsAvatarSheetOpen] = useState(false);
   const [isEditDrawerOpen, setIsEditDrawerOpen] = useState(false);
   const [isCopyHistoryOpen, setIsCopyHistoryOpen] = useState(false);
+
+  useEffect(() => {
+    if (urlTab && ["overview", "progress", "records", "badges", "settings"].includes(urlTab)) {
+      setActiveTab(urlTab);
+    }
+  }, [urlTab]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -193,10 +213,11 @@ export const ProfilePage = () => {
       <div className="w-full overflow-x-auto scrollbar-none -mx-1 px-1 sm:mx-0 sm:px-0">
         <div className="flex items-center gap-1.5 p-1 bg-slate-200/70 rounded-2xl w-max sm:w-fit">
           {[
-            { id: "overview", label: "Overview & Vitals", icon: Activity },
-            { id: "records", label: "Personal Bests (PRs)", icon: Trophy, count: personalRecords.length },
-            { id: "badges", label: "Badges & Honors", icon: Award, count: badgesList.filter((b) => b.isUnlocked || b.unlocked).length },
-            { id: "settings", label: "Account & Settings", icon: Settings },
+            { id: "overview", label: "Overview", icon: Activity },
+            { id: "progress", label: "Body & Progress", icon: TrendingUp },
+            { id: "records", label: "PRs", icon: Trophy, count: personalRecords.length },
+            { id: "badges", label: "Badges", icon: Award, count: badgesList.filter((b) => b.isUnlocked || b.unlocked).length },
+            { id: "settings", label: "Settings", icon: Settings },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -207,6 +228,7 @@ export const ProfilePage = () => {
                 onClick={() => {
                   haptics.tick();
                   setActiveTab(tab.id);
+                  setSearchParams({ tab: tab.id });
                 }}
                 className={`shrink-0 flex items-center gap-2 px-3.5 sm:px-4 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   active
@@ -249,6 +271,102 @@ export const ProfilePage = () => {
               records={personalRecords.slice(0, 3)}
               isLoading={isRecordsLoading}
             />
+          </motion.div>
+        )}
+
+        {activeTab === "progress" && (
+          <motion.div
+            key="progress"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18 }}
+            className="space-y-6"
+          >
+            {/* Quick Navigation Cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <Link
+                to="/weight"
+                onClick={() => haptics.tick()}
+                className="p-4 rounded-3xl bg-white/95 border border-slate-200/90 hover:border-lime-300 hover:bg-lime-50/40 transition-all shadow-xs flex flex-col justify-between"
+              >
+                <div className="w-10 h-10 rounded-2xl bg-lime-100 text-lime-700 flex items-center justify-center mb-2">
+                  <Scale className="w-5 h-5 stroke-[2.5]" />
+                </div>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-extrabold text-slate-900">Weight Tracking</h4>
+                  <p className="text-[10px] text-slate-500 font-medium">Trends & Moving Avg</p>
+                </div>
+                <span className="text-[11px] font-black text-lime-700 mt-2 flex items-center gap-1">
+                  Open →
+                </span>
+              </Link>
+
+              <Link
+                to="/measurements"
+                onClick={() => haptics.tick()}
+                className="p-4 rounded-3xl bg-white/95 border border-slate-200/90 hover:border-purple-300 hover:bg-purple-50/40 transition-all shadow-xs flex flex-col justify-between"
+              >
+                <div className="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mb-2">
+                  <Ruler className="w-5 h-5 stroke-[2.5]" />
+                </div>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-extrabold text-slate-900">Measurements</h4>
+                  <p className="text-[10px] text-slate-500 font-medium">Chest, Waist, Arms</p>
+                </div>
+                <span className="text-[11px] font-black text-purple-700 mt-2 flex items-center gap-1">
+                  Open →
+                </span>
+              </Link>
+
+              <Link
+                to="/photos"
+                onClick={() => haptics.tick()}
+                className="p-4 rounded-3xl bg-white/95 border border-slate-200/90 hover:border-cyan-300 hover:bg-cyan-50/40 transition-all shadow-xs flex flex-col justify-between"
+              >
+                <div className="w-10 h-10 rounded-2xl bg-cyan-100 text-cyan-700 flex items-center justify-center mb-2">
+                  <Camera className="w-5 h-5 stroke-[2.5]" />
+                </div>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-extrabold text-slate-900">Progress Photos</h4>
+                  <p className="text-[10px] text-slate-500 font-medium">Side-by-Side Compare</p>
+                </div>
+                <span className="text-[11px] font-black text-cyan-700 mt-2 flex items-center gap-1">
+                  Open →
+                </span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tick();
+                  setIsCopyHistoryOpen(true);
+                }}
+                className="p-4 rounded-3xl bg-white/95 border border-slate-200/90 hover:border-indigo-300 hover:bg-indigo-50/40 transition-all shadow-xs flex flex-col justify-between text-left cursor-pointer"
+              >
+                <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-2">
+                  <Calendar className="w-5 h-5 stroke-[2.5]" />
+                </div>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-extrabold text-slate-900">Export History</h4>
+                  <p className="text-[10px] text-slate-500 font-medium">Download / Backup</p>
+                </div>
+                <span className="text-[11px] font-black text-indigo-700 mt-2 flex items-center gap-1">
+                  View →
+                </span>
+              </button>
+            </div>
+
+            {/* Complete 365-day Activity Consistency Heatmap */}
+            <div className="rounded-3xl bg-white/95 border border-slate-200/90 p-4 sm:p-5 shadow-xs">
+              <div className="flex items-center gap-2 mb-3">
+                <Flame className="w-4 h-4 text-orange-500 fill-orange-500" />
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+                  Annual Consistency &amp; Habit Heatmap
+                </h3>
+              </div>
+              <FitnessActivityHeatmap />
+            </div>
           </motion.div>
         )}
 

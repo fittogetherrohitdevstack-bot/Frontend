@@ -438,22 +438,22 @@ export const DailyTrackerPage = () => {
           </div>
         </div>
 
-        {/* Full-Width 2-Tab Switcher on Mobile */}
-        <div className="grid grid-cols-2 sm:inline-flex bg-white border border-slate-200/90 rounded-2xl p-1 shadow-xs w-full sm:w-auto">
+        {/* Full-Width 3-Tab Switcher on Mobile: Tracker | Insights | Diet Plan */}
+        <div className="grid grid-cols-3 sm:inline-flex bg-white border border-slate-200/90 rounded-2xl p-1 shadow-xs w-full sm:w-auto">
           <button
             type="button"
             onClick={() => {
               haptics.tick();
               setActiveTab("tracker");
             }}
-            className={`min-h-[42px] px-3.5 text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`min-h-[42px] px-3 text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               activeTab === "tracker"
-                ? "bg-lime-500 text-slate-950 shadow-xs font-extrabold"
+                ? "bg-lime-500 text-slate-950 shadow-xs font-black ring-1 ring-lime-400"
                 : "text-slate-600 hover:text-slate-900 font-semibold"
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            <span>Daily Tracker</span>
+            <span>Tracker</span>
           </button>
           <button
             type="button"
@@ -461,15 +461,23 @@ export const DailyTrackerPage = () => {
               haptics.tick();
               setActiveTab("insights");
             }}
-            className={`min-h-[42px] px-3.5 text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`min-h-[42px] px-3 text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               activeTab === "insights"
                 ? "bg-lime-500 text-slate-950 shadow-xs font-black ring-1 ring-lime-400"
                 : "text-slate-600 hover:text-slate-900 font-semibold"
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5 shrink-0" />
-            <span>Diet Insights</span>
+            <span>Insights</span>
           </button>
+          <Link
+            to="/diet"
+            onClick={() => haptics.tick()}
+            className="min-h-[42px] px-3 text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer text-slate-600 hover:text-slate-900 font-semibold"
+          >
+            <Calendar className="w-3.5 h-3.5 shrink-0" />
+            <span>Diet Plan</span>
+          </Link>
         </div>
       </div>
 

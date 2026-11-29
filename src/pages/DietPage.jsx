@@ -838,6 +838,27 @@ export const DietPage = () => {
 
   return (
     <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto text-slate-900 overflow-x-hidden pb-28 sm:pb-12">
+      {/* Unified Diet Hub Switcher: Tracker | Diet Plan */}
+      <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="grid grid-cols-2 sm:inline-flex bg-white border border-slate-200/90 rounded-2xl p-1 shadow-xs w-full sm:w-auto">
+          <Link
+            to="/tracker"
+            onClick={() => haptics.tick()}
+            className="min-h-[42px] px-3.5 text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer text-slate-600 hover:text-slate-900 font-semibold"
+          >
+            <Check className="w-3.5 h-3.5 shrink-0" />
+            <span>Today's Tracker</span>
+          </Link>
+          <button
+            type="button"
+            className="min-h-[42px] px-3.5 text-xs rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer bg-lime-500 text-slate-950 shadow-xs font-black ring-1 ring-lime-400"
+          >
+            <CalendarDays className="w-3.5 h-3.5 shrink-0" />
+            <span>Diet Plan</span>
+          </button>
+        </div>
+      </div>
+
       {/* Top Header & Overview */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">

@@ -40,7 +40,6 @@ export const AppLayout = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { liveEvent, clearLiveEvent } = useSocket();
-  const [quickMenuOpen, setQuickMenuOpen] = useState(false);
   const [networkStatus, setNetworkStatus] = useState({
     isOnline: typeof navigator !== "undefined" ? navigator.onLine : true,
     pendingCount: 0,
@@ -88,20 +87,6 @@ export const AppLayout = () => {
   const activeWorkoutName =
     workoutDashboardData?.activeSession?.workoutName || "Live Workout";
 
-  // Quick water addition from radial menu
-  const quickWaterMutation = useMutation({
-    mutationFn: (amountMl) => progressApi.addWater({ amountMl }),
-    onSuccess: (res, amount) => {
-      haptics.goal();
-      toast.success(`Hydrated! +${amount} ml logged 💧`, {
-        duration: 3000,
-      });
-      queryClient.invalidateQueries({ queryKey: ["my-dashboard-summary"] });
-      queryClient.invalidateQueries({ queryKey: ["today-water"] });
-      setQuickMenuOpen(false);
-    },
-  });
-
   // Auto-dismiss live socket activity toast after 5s
   useEffect(() => {
     if (liveEvent) {
@@ -117,18 +102,10 @@ export const AppLayout = () => {
     notificationManager.init(navigate);
   }, [navigate]);
 
-  // Close quick menu on route change
-  useEffect(() => {
-    setQuickMenuOpen(false);
-  }, [location.pathname]);
-
-  const mobileNavLeft = [
+  const primaryNavItems = [
     { label: "Home", to: "/", icon: Home, matchPaths: ["/"] },
-    { label: "Diet", to: "/diet", icon: UtensilsCrossed, matchPaths: ["/diet", "/tracker"] },
-  ];
-
-  const mobileNavRight = [
     { label: "Workout", to: "/workouts", icon: Dumbbell, matchPaths: ["/workouts"] },
+    { label: "Diet", to: "/diet", icon: UtensilsCrossed, matchPaths: ["/diet", "/tracker"] },
     {
       label: "Squad",
       to: "/group",
@@ -136,33 +113,27 @@ export const AppLayout = () => {
       matchPaths: ["/group", "/leaderboard", "/challenges", "/badges", "/moments", "/chat"],
       badge: totalChatUnread,
     },
+    {
+      label: "Profile",
+      to: "/profile",
+      icon: User,
+      matchPaths: ["/profile", "/progress", "/weight", "/measurements", "/photos"],
+    },
   ];
 
   const sidebarNavItems = [
     { label: "Home", to: "/", icon: Home },
-    { label: "Squad Chat", to: "/chat", icon: MessageSquare, badge: totalChatUnread },
-    { label: "Moments", to: "/moments", icon: Camera },
-    { label: "Diet Plan", to: "/diet", icon: UtensilsCrossed },
     { label: "Workouts", to: "/workouts", icon: Dumbbell },
-    { label: "Sleep & Recovery", to: "/sleep", icon: Moon },
-    { label: "Squad", to: "/group", icon: Users },
-    { label: "Profile", to: "/profile", icon: User },
+    { label: "Diet & Nutrition", to: "/diet", icon: UtensilsCrossed },
+    { label: "Squad Hub", to: "/group", icon: Users, badge: totalChatUnread },
+    { label: "Profile & Goals", to: "/profile", icon: User },
   ];
 
   const subNavItems = [
     { label: "Squad Chat", to: "/chat", icon: MessageSquare, color: "text-blue-600", badge: totalChatUnread },
-    { label: "Squad Moments", to: "/moments", icon: Camera, color: "text-lime-600" },
-    { label: "Daily Tracker", to: "/tracker", icon: UtensilsCrossed, color: "text-lime-600" },
     { label: "Sleep & Recovery", to: "/sleep", icon: Moon, color: "text-indigo-600" },
-    { label: "Weight", to: "/weight", icon: Scale, color: "text-lime-600" },
-    { label: "Measurements", to: "/measurements", icon: Ruler, color: "text-violet-600" },
-    { label: "Photos", to: "/photos", icon: Camera, color: "text-sky-600" },
-    { label: "Water", to: "/water", icon: Droplets, color: "text-cyan-600" },
-    { label: "Progress", to: "/progress", icon: TrendingUp, color: "text-emerald-600" },
-    { label: "Strength & Visuals", to: "/workouts?tab=analytics", icon: Sparkles, color: "text-purple-600" },
-    { label: "Rankings", to: "/leaderboard", icon: Trophy, color: "text-amber-500" },
-    { label: "Challenges", to: "/challenges", icon: Award, color: "text-purple-600" },
-    { label: "Reminders", to: "/settings/reminders", icon: Bell, color: "text-indigo-600" },
+    { label: "Body & Progress", to: "/progress", icon: TrendingUp, color: "text-emerald-600" },
+    { label: "Reminders", to: "/settings/reminders", icon: Bell, color: "text-amber-500" },
   ];
 
   return (
@@ -354,221 +325,6 @@ export const AppLayout = () => {
         )}
       </AnimatePresence>
 
-      {/* Floating Radial Quick Action Menu Backdrop */}
-      <AnimatePresence>
-        {quickMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setQuickMenuOpen(false)}
-            className="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-sm lg:hidden"
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Flexible & Comprehensive Mobile Action Hub Drawer */}
-      <AnimatePresence>
-        {quickMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 120, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 120, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className="fixed bottom-22 left-3 right-3 z-50 max-w-sm mx-auto bg-white/95 backdrop-blur-2xl border border-slate-200/90 rounded-3xl p-4 shadow-[0_15px_50px_rgba(15,23,42,0.18)] lg:hidden space-y-3.5"
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-xl bg-slate-900 flex items-center justify-center p-1 shadow-xs ring-1 ring-slate-800/40">
-                  <img src="/apple-touch-icon.png" alt="FitTogether" className="w-full h-full object-contain" />
-                </div>
-                <h3 className="font-black text-sm text-slate-900 tracking-tight">
-                  Quick Actions & Shortcuts
-                </h3>
-              </div>
-              <button
-                onClick={() => setQuickMenuOpen(false)}
-                className="w-7 h-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Squad Moments Fast Shortcut */}
-            <button
-              onClick={() => {
-                haptics.tick();
-                setQuickMenuOpen(false);
-                navigate("/moments");
-              }}
-              className="w-full flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-slate-900 to-emerald-950 text-white shadow-md active:scale-98 transition-all cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-lime-400 text-slate-950 flex items-center justify-center font-bold">
-                  <Camera className="w-4 h-4 stroke-[2.5]" />
-                </div>
-                <div className="text-left">
-                  <h4 className="text-xs font-black text-white leading-tight">Squad Moments</h4>
-                  <span className="text-[10px] text-lime-300 font-bold">Share gym selfies & cheat meals</span>
-                </div>
-              </div>
-              <Sparkles className="w-4 h-4 text-lime-400" />
-            </button>
-
-            {/* Quick Actions Grid */}
-            <div className="grid grid-cols-2 gap-2">
-              {/* Quick Action: Log Today's Meal */}
-              <button
-                onClick={() => {
-                  haptics.tick();
-                  setQuickMenuOpen(false);
-                  navigate("/tracker");
-                }}
-                className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 hover:bg-lime-50 hover:border-lime-300 text-left transition-all cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-xl bg-lime-100 text-lime-700 flex items-center justify-center shrink-0">
-                  <UtensilsCrossed className="w-4 h-4 stroke-[2.5]" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-extrabold text-slate-900 leading-tight">Log Meal</h4>
-                  <span className="text-[10px] text-slate-500">Daily tracker</span>
-                </div>
-              </button>
-
-              {/* Quick Action: +250ml Water */}
-              <button
-                onClick={() => quickWaterMutation.mutate(250)}
-                className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 hover:bg-cyan-50 hover:border-cyan-300 text-left transition-all cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center shrink-0">
-                  <Droplets className="w-4 h-4 stroke-[2.5]" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-extrabold text-slate-900 leading-tight">+250ml Water</h4>
-                  <span className="text-[10px] text-slate-500">Quick hydrate</span>
-                </div>
-              </button>
-
-              {/* Quick Action: Start Workout */}
-              <button
-                onClick={() => {
-                  haptics.tick();
-                  setQuickMenuOpen(false);
-                  navigate("/workouts");
-                }}
-                className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 hover:bg-purple-50 hover:border-purple-300 text-left transition-all cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
-                  <Dumbbell className="w-4 h-4 stroke-[2.5]" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-extrabold text-slate-900 leading-tight">Workout</h4>
-                  <span className="text-[10px] text-slate-500">Log sets & PRs</span>
-                </div>
-              </button>
-
-              {/* Quick Action: Log Weight */}
-              <button
-                onClick={() => {
-                  haptics.tick();
-                  setQuickMenuOpen(false);
-                  navigate("/weight");
-                }}
-                className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 hover:bg-lime-50 hover:border-lime-300 text-left transition-all cursor-pointer"
-              >
-                <div className="w-8 h-8 rounded-xl bg-lime-100 text-lime-700 flex items-center justify-center shrink-0">
-                  <Scale className="w-4 h-4 stroke-[2.5]" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-extrabold text-slate-900 leading-tight">Log Weight</h4>
-                  <span className="text-[10px] text-slate-500">Analytics & Trend</span>
-                </div>
-              </button>
-            </div>
-
-            {/* Quick Navigation Chips */}
-            <div className="pt-2 border-t border-slate-100">
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-2 px-1">
-                More Destinations
-              </span>
-              <div className="grid grid-cols-6 gap-1 text-center">
-                <button
-                  onClick={() => {
-                    haptics.tick();
-                    setQuickMenuOpen(false);
-                    navigate("/workouts?tab=analytics");
-                  }}
-                  className="p-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-slate-700 hover:text-purple-800 flex flex-col items-center gap-1 transition-colors cursor-pointer border border-purple-200/60"
-                >
-                  <TrendingUp className="w-4 h-4 text-purple-600" />
-                  <span className="text-[10px] font-bold">Visuals</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    haptics.tick();
-                    setQuickMenuOpen(false);
-                    navigate("/sleep");
-                  }}
-                  className="p-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 flex flex-col items-center gap-1 transition-colors cursor-pointer border border-indigo-200/60"
-                >
-                  <Moon className="w-4 h-4 text-indigo-600" />
-                  <span className="text-[10px] font-bold">Sleep</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    haptics.tick();
-                    setQuickMenuOpen(false);
-                    navigate("/water");
-                  }}
-                  className="p-1.5 rounded-xl bg-slate-100/70 hover:bg-cyan-100 text-slate-700 hover:text-cyan-800 flex flex-col items-center gap-1 transition-colors cursor-pointer"
-                >
-                  <Droplets className="w-4 h-4 text-cyan-600" />
-                  <span className="text-[10px] font-bold">Water</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    haptics.tick();
-                    setQuickMenuOpen(false);
-                    navigate("/leaderboard");
-                  }}
-                  className="p-1.5 rounded-xl bg-slate-100/70 hover:bg-amber-100 text-slate-700 hover:text-amber-800 flex flex-col items-center gap-1 transition-colors cursor-pointer"
-                >
-                  <Trophy className="w-4 h-4 text-amber-500" />
-                  <span className="text-[10px] font-bold">Ranks</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    haptics.tick();
-                    setQuickMenuOpen(false);
-                    navigate("/challenges");
-                  }}
-                  className="p-1.5 rounded-xl bg-slate-100/70 hover:bg-purple-100 text-slate-700 hover:text-purple-800 flex flex-col items-center gap-1 transition-colors cursor-pointer"
-                >
-                  <Award className="w-4 h-4 text-purple-600" />
-                  <span className="text-[10px] font-bold">Goals</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    haptics.tick();
-                    setQuickMenuOpen(false);
-                    navigate("/profile");
-                  }}
-                  className="p-1.5 rounded-xl bg-slate-100/70 hover:bg-slate-200 text-slate-700 flex flex-col items-center gap-1 transition-colors cursor-pointer"
-                >
-                  <User className="w-4 h-4 text-slate-700" />
-                  <span className="text-[10px] font-bold">Profile</span>
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Floating Active Workout Resumption Bar */}
       {hasActiveWorkout && !location.pathname.startsWith("/workouts") && !location.pathname.startsWith("/chat") && (
         <motion.div
@@ -604,124 +360,59 @@ export const AppLayout = () => {
         </motion.div>
       )}
 
-      {/* Flexible & Symmetrical Mobile Floating Bottom Navigation Bar (Hidden on chat pages) */}
+      {/* Symmetrical & Mobile-First 5-Pillar Bottom Navigation Bar (Hidden on chat pages) */}
       {!location.pathname.startsWith("/chat") && (
-        <nav className="lg:hidden fixed bottom-3 left-0 right-0 z-40 w-[calc(100%-1.25rem)] max-w-md mx-auto bg-white/95 backdrop-blur-2xl border border-slate-200/90 rounded-3xl p-1.5 shadow-[0_10px_35px_rgba(15,23,42,0.12),inset_0_1px_0_0_rgba(255,255,255,0.9)] flex items-center justify-between safe-bottom">
-          {/* Left 2 Tabs (Home, Diet) */}
-        {mobileNavLeft.map((item) => {
-          const Icon = item.icon;
-          const isActive = item.matchPaths.some((p) => location.pathname === p);
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              onClick={() => haptics.tick()}
-              className="relative flex-1 min-w-0 min-h-[46px] flex flex-col items-center justify-center py-1 px-1 rounded-2xl select-none"
-            >
-              {isActive && (
-                <motion.div
-                  layoutId="mobile-nav-indicator"
-                  transition={{ type: "spring", stiffness: 500, damping: 32 }}
-                  className="absolute inset-0 bg-lime-100 border border-lime-300 rounded-2xl shadow-xs"
-                />
-              )}
-              <motion.div
-                whileTap={{ scale: 0.8 }}
-                animate={{ scale: isActive ? 1.08 : 1 }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                className="relative z-10 flex flex-col items-center"
+        <nav
+          aria-label="Primary Navigation"
+          className="lg:hidden fixed bottom-3 left-0 right-0 z-40 w-[calc(100%-1.25rem)] max-w-md mx-auto bg-white/95 backdrop-blur-2xl border border-slate-200/90 rounded-3xl p-1.5 shadow-[0_10px_35px_rgba(15,23,42,0.12),inset_0_1px_0_0_rgba(255,255,255,0.9)] flex items-center justify-between safe-bottom"
+        >
+          {primaryNavItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = item.matchPaths.some((p) => location.pathname === p);
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={() => haptics.tick()}
+                className="relative flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center py-1 px-1 rounded-2xl select-none transition-colors"
               >
-                <div className="relative">
-                  <Icon
-                    className={`w-5 h-5 transition-colors ${
-                      isActive ? "text-lime-700 stroke-[2.5]" : "text-slate-400"
-                    }`}
+                {isActive && (
+                  <motion.div
+                    layoutId="mobile-nav-indicator"
+                    transition={{ type: "spring", stiffness: 500, damping: 32 }}
+                    className="absolute inset-0 bg-lime-100 border border-lime-300 rounded-2xl shadow-xs"
                   />
-                  {item.badge > 0 && (
-                    <span className="absolute -top-1 -right-2 px-1 py-0.2 rounded-full bg-lime-500 text-slate-950 text-[9px] font-black animate-pulse leading-none">
-                      {item.badge > 9 ? "9+" : item.badge}
-                    </span>
-                  )}
-                </div>
-                <span
-                  className={`text-[10px] font-bold tracking-tight transition-colors mt-0.5 truncate max-w-[56px] text-center ${
-                    isActive ? "text-lime-800" : "text-slate-500"
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </motion.div>
-            </NavLink>
-          );
-        })}
-
-        {/* Perfectly Centered Quick-Action (+) Button */}
-        <div className="flex-1 min-w-0 flex justify-center px-1">
-          <motion.button
-            whileTap={{ scale: 0.88 }}
-            onClick={() => {
-              haptics.tick();
-              setQuickMenuOpen(!quickMenuOpen);
-            }}
-            aria-label="Quick Actions"
-            className={`w-12 h-12 rounded-2xl -translate-y-1.5 flex items-center justify-center shadow-lg transition-all duration-300 cursor-pointer ${
-              quickMenuOpen
-                ? "bg-rose-500 text-white rotate-45 shadow-rose-500/30"
-                : "bg-gradient-to-tr from-[#84CC16] to-[#10B981] text-white shadow-lime-500/35"
-            }`}
-          >
-            <Plus className="w-6 h-6 stroke-[3]" />
-          </motion.button>
-        </div>
-
-        {/* Right 2 Tabs (Workout, Squad) */}
-        {mobileNavRight.map((item) => {
-          const Icon = item.icon;
-          const isActive = item.matchPaths.some((p) => location.pathname === p);
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              onClick={() => haptics.tick()}
-              className="relative flex-1 min-w-0 min-h-[46px] flex flex-col items-center justify-center py-1 px-1 rounded-2xl select-none"
-            >
-              {isActive && (
+                )}
                 <motion.div
-                  layoutId="mobile-nav-indicator"
-                  transition={{ type: "spring", stiffness: 500, damping: 32 }}
-                  className="absolute inset-0 bg-lime-100 border border-lime-300 rounded-2xl shadow-xs"
-                />
-              )}
-              <motion.div
-                whileTap={{ scale: 0.8 }}
-                animate={{ scale: isActive ? 1.08 : 1 }}
-                transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                className="relative z-10 flex flex-col items-center"
-              >
-                <div className="relative">
-                  <Icon
-                    className={`w-5 h-5 transition-colors ${
-                      isActive ? "text-lime-700 stroke-[2.5]" : "text-slate-400"
-                    }`}
-                  />
-                  {item.badge > 0 && (
-                    <span className="absolute -top-1 -right-2 px-1 py-0.2 rounded-full bg-lime-500 text-slate-950 text-[9px] font-black animate-pulse leading-none">
-                      {item.badge > 9 ? "9+" : item.badge}
-                    </span>
-                  )}
-                </div>
-                <span
-                  className={`text-[10px] font-bold tracking-tight transition-colors mt-0.5 truncate max-w-[56px] text-center ${
-                    isActive ? "text-lime-800" : "text-slate-500"
-                  }`}
+                  whileTap={{ scale: 0.82 }}
+                  animate={{ scale: isActive ? 1.08 : 1 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 20 }}
+                  className="relative z-10 flex flex-col items-center"
                 >
-                  {item.label}
-                </span>
-              </motion.div>
-            </NavLink>
-          );
-        })}
-      </nav>
+                  <div className="relative">
+                    <Icon
+                      className={`w-5 h-5 transition-colors ${
+                        isActive ? "text-lime-700 stroke-[2.5]" : "text-slate-400"
+                      }`}
+                    />
+                    {item.badge > 0 && (
+                      <span className="absolute -top-1 -right-2 px-1 py-0.2 rounded-full bg-lime-500 text-slate-950 text-[9px] font-black animate-pulse leading-none">
+                        {item.badge > 9 ? "9+" : item.badge}
+                      </span>
+                    )}
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold tracking-tight transition-colors mt-0.5 truncate max-w-[56px] text-center ${
+                      isActive ? "text-lime-800" : "text-slate-500"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </motion.div>
+              </NavLink>
+            );
+          })}
+        </nav>
       )}
 
       {/* Hinglish Voice Assistant & Hands-Free Gym Controller */}

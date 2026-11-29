@@ -36,11 +36,11 @@ import PersonalRecordsTab from "../components/workouts/PersonalRecordsTab";
 import ReusePreviousExercisesModal from "../components/workouts/ReusePreviousExercisesModal";
 
 const TABS = [
-  { id: "dashboard", label: "Dashboard", icon: Activity },
-  { id: "analytics", label: "Analytics & Visuals", icon: TrendingUp, badge: "New" },
+  { id: "dashboard", label: "Today", icon: Activity },
   { id: "plans", label: "Plans", icon: Calendar },
-  { id: "exercises", label: "Exercises", icon: Dumbbell },
   { id: "history", label: "History", icon: History },
+  { id: "exercises", label: "Exercises", icon: Dumbbell },
+  { id: "analytics", label: "Analytics", icon: TrendingUp },
   { id: "records", label: "PRs", icon: Trophy },
 ];
 

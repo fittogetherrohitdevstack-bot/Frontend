@@ -30,81 +30,95 @@ import {
   Plus,
   Minus,
   Award,
+  Camera,
+  Upload,
+  User,
+  Target,
+  Compass,
+  CheckCircle2,
+  TrendingUp,
 } from "lucide-react";
 
-const DRAFT_STORAGE_KEY = "ft_onboarding_draft_v2";
+const DRAFT_STORAGE_KEY = "ft_onboarding_draft_v3";
 
-// 7 Comprehensive Fitness Goals with Athletic Visual Accents
+// 7 Comprehensive Fitness Goals with High-Visual Illustrations & Accents
 const FITNESS_GOALS = [
   {
     id: "muscle_gain",
     title: "Build Muscle",
-    tagline: "Hypertrophy & Mass",
-    desc: "Maximize lean muscle tissue, progressive overload & hypertrophy volume.",
+    tagline: "Hypertrophy & Power",
+    desc: "Maximize lean muscle mass with progressive overload volume.",
     icon: Dumbbell,
-    accentGradient: "from-violet-600 to-indigo-600",
-    glowColor: "rgba(124, 58, 237, 0.25)",
-    borderSelected: "border-purple-600 bg-purple-50/80 ring-2 ring-purple-600/30",
+    accentGlow: "from-purple-500/20 to-indigo-600/30",
+    borderActive: "border-purple-500 bg-purple-950/40 shadow-lg shadow-purple-500/20",
+    iconColor: "text-purple-400",
+    badgeColor: "bg-purple-900/60 text-purple-300 border-purple-700/60",
   },
   {
     id: "fat_loss",
     title: "Lose Weight",
     tagline: "Calorie Deficit",
-    desc: "Targeted fat burn, metabolic conditioning & sustainable caloric deficit.",
+    desc: "Targeted fat burn, conditioning & sustainable calorie deficit.",
     icon: Flame,
-    accentGradient: "from-orange-500 to-rose-600",
-    glowColor: "rgba(225, 29, 72, 0.25)",
-    borderSelected: "border-rose-500 bg-rose-50/80 ring-2 ring-rose-500/30",
+    accentGlow: "from-rose-500/20 to-orange-600/30",
+    borderActive: "border-rose-500 bg-rose-950/40 shadow-lg shadow-rose-500/20",
+    iconColor: "text-rose-400",
+    badgeColor: "bg-rose-900/60 text-rose-300 border-rose-700/60",
   },
   {
     id: "weight_gain",
     title: "Gain Weight",
     tagline: "Healthy Surplus",
-    desc: "Nutrient-dense caloric surplus, mass building & physical resilience.",
+    desc: "Nutrient-dense caloric surplus, mass building & physical strength.",
     icon: Scale,
-    accentGradient: "from-amber-500 to-orange-500",
-    glowColor: "rgba(245, 158, 11, 0.25)",
-    borderSelected: "border-amber-500 bg-amber-50/80 ring-2 ring-amber-500/30",
+    accentGlow: "from-amber-500/20 to-orange-500/30",
+    borderActive: "border-amber-500 bg-amber-950/40 shadow-lg shadow-amber-500/20",
+    iconColor: "text-amber-400",
+    badgeColor: "bg-amber-900/60 text-amber-300 border-amber-700/60",
   },
   {
     id: "strength",
     title: "Improve Strength",
-    tagline: "Power & PRs",
-    desc: "Heavy compound lifting, personal records & maximum neuromuscular force.",
+    tagline: "PRs & Force",
+    desc: "Heavy compound lifting, personal records & maximum motor unit output.",
     icon: Zap,
-    accentGradient: "from-yellow-400 to-amber-600",
-    glowColor: "rgba(234, 179, 8, 0.25)",
-    borderSelected: "border-amber-600 bg-amber-50/80 ring-2 ring-amber-600/30",
+    accentGlow: "from-yellow-400/20 to-amber-600/30",
+    borderActive: "border-yellow-400 bg-yellow-950/40 shadow-lg shadow-yellow-400/20",
+    iconColor: "text-yellow-400",
+    badgeColor: "bg-yellow-900/60 text-yellow-300 border-yellow-700/60",
   },
   {
     id: "endurance",
     title: "Improve Endurance",
     tagline: "Stamina & Cardio",
-    desc: "Cardiovascular health, VO2 max, stamina & sustained high energy output.",
+    desc: "Cardiovascular stamina, aerobic capacity & sustained high energy output.",
     icon: Heart,
-    accentGradient: "from-rose-500 to-pink-600",
-    glowColor: "rgba(244, 63, 94, 0.25)",
-    borderSelected: "border-pink-500 bg-pink-50/80 ring-2 ring-pink-500/30",
+    accentGlow: "from-pink-500/20 to-rose-600/30",
+    borderActive: "border-pink-500 bg-pink-950/40 shadow-lg shadow-pink-500/20",
+    iconColor: "text-pink-400",
+    badgeColor: "bg-pink-900/60 text-pink-300 border-pink-700/60",
   },
   {
     id: "general_fitness",
     title: "Stay Active & Fit",
     tagline: "Mobility & Health",
-    desc: "Daily functional movement, joint mobility, posture & healthy longevity.",
+    desc: "Functional daily movement, joint mobility, posture & healthy longevity.",
     icon: Sparkles,
-    accentGradient: "from-lime-500 to-emerald-600",
-    glowColor: "rgba(132, 204, 22, 0.25)",
-    borderSelected: "border-lime-600 bg-lime-50/80 ring-2 ring-lime-600/30",
+    accentGlow: "from-lime-400/20 to-emerald-600/30",
+    borderActive: "border-lime-400 bg-lime-950/40 shadow-lg shadow-lime-400/20",
+    iconColor: "text-lime-400",
+    badgeColor: "bg-lime-900/60 text-lime-300 border-lime-700/60",
   },
   {
     id: "overall_fitness",
-    title: "Improve Overall Fitness",
-    tagline: "Balanced Habits",
-    desc: "Holistic synergy of strength, nutrition fuel, recovery & habit consistency.",
+    title: "Overall Fitness",
+    tagline: "Holistic Habits",
+    desc: "Balanced synergy of progressive training, recovery, and macro fuel.",
     icon: Trophy,
-    accentGradient: "from-cyan-500 to-blue-600",
-    glowColor: "rgba(6, 182, 212, 0.25)",
-    borderSelected: "border-cyan-600 bg-cyan-50/80 ring-2 ring-cyan-600/30",
+    accentGlow: "from-cyan-400/20 to-blue-600/30",
+    borderActive: "border-cyan-400 bg-cyan-950/40 shadow-lg shadow-cyan-400/20",
+    iconColor: "text-cyan-400",
+    badgeColor: "bg-cyan-900/60 text-cyan-300 border-cyan-700/60",
   },
 ];
 
@@ -117,28 +131,31 @@ const EXPERIENCE_LEVELS = [
     subtitle: "New to structured training",
     desc: "Mastering fundamental lifting form, building consistency & safe gym habits with guided cues.",
     highlight: "Form focus & steady habit building",
-    badgeTheme: "bg-emerald-100 text-emerald-800 border-emerald-300",
-    activeRing: "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-600/25",
+    badgeTheme: "bg-emerald-950/80 text-emerald-400 border-emerald-500/50",
+    activeRing: "border-emerald-500 bg-emerald-950/30 shadow-lg shadow-emerald-500/20 ring-1 ring-emerald-500/50",
+    icon: ShieldCheck,
   },
   {
     id: "intermediate",
     levelBadge: "Tier 2 · Progressive",
     title: "I Work Out Regularly",
-    subtitle: "Consistent gym-goer",
+    subtitle: "Consistent lifter",
     desc: "Familiar with lifting splits, progressive overload, barbell lifts & tracking weight/reps.",
     highlight: "Hypertrophy splits & overload tracking",
-    badgeTheme: "bg-purple-100 text-purple-800 border-purple-300",
-    activeRing: "border-purple-600 bg-purple-50/80 ring-2 ring-purple-600/25",
+    badgeTheme: "bg-purple-950/80 text-purple-400 border-purple-500/50",
+    activeRing: "border-purple-500 bg-purple-950/30 shadow-lg shadow-purple-500/20 ring-1 ring-purple-500/50",
+    icon: Dumbbell,
   },
   {
     id: "advanced",
     levelBadge: "Tier 3 · High Performance",
     title: "Consistent Training Experience",
-    subtitle: "Years of dedicated lifting",
+    subtitle: "Years of dedicated training",
     desc: "Years of dedicated training with deep knowledge of periodization, RPE, volume & recovery.",
     highlight: "Periodization & personal records (PRs)",
-    badgeTheme: "bg-amber-100 text-amber-800 border-amber-300",
-    activeRing: "border-amber-600 bg-amber-50/80 ring-2 ring-amber-600/25",
+    badgeTheme: "bg-amber-950/80 text-amber-400 border-amber-500/50",
+    activeRing: "border-amber-500 bg-amber-950/30 shadow-lg shadow-amber-500/20 ring-1 ring-amber-500/50",
+    icon: Zap,
   },
 ];
 
@@ -172,6 +189,7 @@ const INITIAL_FORM = {
   age: "",
   gender: "prefer_not_to_say",
   avatarId: "flame",
+  customAvatarUrl: null,
 
   // Step 2: Body Details
   weightUnit: "kg",
@@ -207,6 +225,7 @@ const INITIAL_FORM = {
 export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCode = null }) => {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const fileInputRef = useRef(null);
 
   // Wizard Step:
   // 0: Welcome Screen
@@ -248,7 +267,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
   const [submitError, setSubmitError] = useState("");
   const [emailStatus, setEmailStatus] = useState({ checking: false, available: null, message: "" });
 
-  // Scroll to top instantly whenever step changes so user starts at the top of the next screen
+  // Scroll to top instantly whenever step changes
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [step]);
@@ -266,6 +285,20 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
       // Ignore
     }
   }, [formData]);
+
+  // Handle custom photo upload preview
+  const handlePhotoUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      try {
+        const previewUrl = URL.createObjectURL(file);
+        setFormData((p) => ({ ...p, customAvatarUrl: previewUrl }));
+        haptics.selection();
+      } catch (err) {
+        // Fallback
+      }
+    }
+  };
 
   // Debounced email availability check
   const checkEmailTimeoutRef = useRef(null);
@@ -301,7 +334,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
   // Password strength assessment
   const passwordStrength = useMemo(() => {
     const pw = formData.password || "";
-    if (!pw) return { score: 0, label: "", color: "bg-slate-200" };
+    if (!pw) return { score: 0, label: "", color: "bg-slate-700" };
 
     let score = 0;
     if (pw.length >= 6) score += 1;
@@ -311,15 +344,15 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
 
     switch (score) {
       case 1:
-        return { score: 1, label: "Weak", color: "bg-rose-500", textColor: "text-rose-600" };
+        return { score: 1, label: "Weak", color: "bg-rose-500", textColor: "text-rose-400" };
       case 2:
-        return { score: 2, label: "Fair", color: "bg-amber-500", textColor: "text-amber-600" };
+        return { score: 2, label: "Fair", color: "bg-amber-500", textColor: "text-amber-400" };
       case 3:
-        return { score: 3, label: "Good", color: "bg-purple-600", textColor: "text-purple-600" };
+        return { score: 3, label: "Good", color: "bg-purple-500", textColor: "text-purple-400" };
       case 4:
-        return { score: 4, label: "Strong", color: "bg-emerald-500", textColor: "text-emerald-600" };
+        return { score: 4, label: "Strong", color: "bg-lime-400", textColor: "text-lime-400" };
       default:
-        return { score: 0, label: "Too short", color: "bg-rose-400", textColor: "text-rose-500" };
+        return { score: 0, label: "Too short", color: "bg-rose-400", textColor: "text-rose-400" };
     }
   }, [formData.password]);
 
@@ -332,7 +365,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
     if (formData.experienceLevel) filled += 1;
     if (formData.workoutLocation && formData.workoutDaysPerWeek) filled += 1;
     if (formData.dietaryPreference) filled += 1;
-    if (formData.avatarId) filled += 1;
+    if (formData.avatarId || formData.customAvatarUrl) filled += 1;
     return Math.round((filled / total) * 100);
   }, [formData]);
 
@@ -520,8 +553,8 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
 
       // Confetti celebration
       confetti({
-        particleCount: 140,
-        spread: 80,
+        particleCount: 150,
+        spread: 85,
         colors: ["#84CC16", "#7C3AED", "#06B6D4", "#EA580C", "#FFD700"],
         origin: { y: 0.5 },
       });
@@ -705,24 +738,27 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
     );
   }
 
+  // ==============================================================
+  // SCREENS 1 TO 8: DARK ATHLETIC WIZARD FLOW
+  // ==============================================================
   return (
-    <div className="min-h-[100dvh] bg-[#F8FAFC] text-slate-900 flex flex-col relative overflow-x-hidden selection:bg-purple-600 selection:text-white">
-      {/* Refined Ambient Athletic Background Lighting */}
-      <div className="fixed -top-40 -left-40 w-96 h-96 rounded-full bg-purple-200/40 blur-[130px] pointer-events-none" />
-      <div className="fixed top-1/3 -right-40 w-[28rem] h-[28rem] rounded-full bg-lime-200/35 blur-[140px] pointer-events-none" />
-      <div className="fixed -bottom-40 left-1/4 w-80 h-80 rounded-full bg-cyan-200/30 blur-[120px] pointer-events-none" />
+    <div className="min-h-[100dvh] bg-[#080B13] text-white flex flex-col relative overflow-x-hidden selection:bg-lime-400 selection:text-slate-950">
+      {/* Ambient Radial Energy Orbs */}
+      <div className="fixed -top-40 -left-40 w-96 h-96 rounded-full bg-purple-600/20 blur-[140px] pointer-events-none" />
+      <div className="fixed top-1/3 -right-40 w-[28rem] h-[28rem] rounded-full bg-lime-500/15 blur-[150px] pointer-events-none" />
+      <div className="fixed -bottom-40 left-1/4 w-80 h-80 rounded-full bg-cyan-500/15 blur-[130px] pointer-events-none" />
 
       {/* ============================================================== */}
       {/* TOP NAVIGATION BAR (Visible during Steps 1 to 7) */}
       {/* ============================================================== */}
       {step >= 1 && step <= 7 && (
-        <header className="sticky top-0 z-30 w-full bg-white/90 backdrop-blur-md border-b border-slate-200/80 pt-[max(env(safe-area-inset-top),10px)] pb-3 px-4 sm:px-6">
+        <header className="sticky top-0 z-30 w-full bg-[#080B13]/90 backdrop-blur-md border-b border-white/10 pt-[max(env(safe-area-inset-top),10px)] pb-3 px-4 sm:px-6">
           <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
             {/* Back Button */}
             <button
               type="button"
               onClick={handleBack}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-all cursor-pointer min-h-[44px]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-all cursor-pointer min-h-[44px]"
               aria-label="Previous step"
             >
               <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
@@ -737,15 +773,15 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                     key={s}
                     className={`h-1.5 rounded-full transition-all duration-300 ${
                       s < step
-                        ? "bg-purple-600"
+                        ? "bg-purple-500"
                         : s === step
-                        ? "bg-gradient-to-r from-lime-500 to-purple-600 shadow-xs"
-                        : "bg-slate-200"
+                        ? "bg-gradient-to-r from-lime-400 to-purple-400 shadow-xs"
+                        : "bg-slate-800"
                     }`}
                   />
                 ))}
               </div>
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-600">
+              <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                 Step {step} of 7
               </span>
             </div>
@@ -755,7 +791,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
               <button
                 type="button"
                 onClick={handleSkip}
-                className="text-xs font-extrabold text-slate-500 hover:text-purple-700 px-3 py-2 rounded-xl hover:bg-purple-50/70 transition-colors cursor-pointer min-h-[44px]"
+                className="text-xs font-extrabold text-slate-400 hover:text-lime-400 px-3 py-2 rounded-xl hover:bg-white/5 transition-colors cursor-pointer min-h-[44px]"
               >
                 Skip
               </button>
@@ -771,9 +807,8 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
       {/* ============================================================== */}
       <main className="flex-1 flex flex-col justify-start sm:justify-center items-center w-full px-4 sm:px-6 py-6 sm:py-8 max-w-xl mx-auto relative z-10 pb-28">
         <AnimatePresence mode="wait">
-
           {/* ============================================================== */}
-          {/* SCREEN 1: PERSONAL IDENTITY */}
+          {/* SCREEN 2: PERSONAL IDENTITY (Step 1) */}
           {/* ============================================================== */}
           {step === 1 && (
             <motion.div
@@ -784,94 +819,89 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
               transition={{ duration: 0.22 }}
               className="w-full space-y-6"
             >
-              <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
-                  Step 1 · Identity
+              <div className="text-center sm:text-left">
+                <span className="text-[11px] font-black uppercase tracking-wider text-lime-400 bg-lime-950/80 border border-lime-500/40 px-3 py-1 rounded-full">
+                  Step 1 · Athlete Identity
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight mt-2 font-display">
                   What should we call you?
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                  Your name will be visible to workout partners and the squad leaderboard.
+                <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                  Your identity across workouts, PR leaderboards, and squad moments.
                 </p>
               </div>
 
-              {/* Bold Athletic Name Input */}
-              <div className="space-y-2">
-                <label className="block text-xs font-black text-slate-700 uppercase tracking-wider">
-                  Full Name <span className="text-rose-500">*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    required
-                    autoFocus
-                    placeholder="e.g. Alex Rivera"
-                    value={formData.name}
-                    onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
-                    className="w-full min-h-[56px] px-4 rounded-2xl bg-white border-2 border-slate-200 text-slate-900 placeholder:text-slate-300 focus:outline-none focus:border-purple-600 focus:ring-4 focus:ring-purple-600/10 text-lg sm:text-xl font-bold shadow-xs transition-all"
-                  />
-                  {formData.name.trim() && (
-                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black">
-                      ✓
-                    </div>
-                  )}
-                </div>
-              </div>
+              {/* Interactive Profile Photo / Persona Medallion Visual */}
+              <div className="flex flex-col items-center justify-center p-6 rounded-3xl bg-slate-900/80 border border-white/10 shadow-xl space-y-4 text-center">
+                <div className="relative group">
+                  <div
+                    className={`w-24 h-24 rounded-3xl flex items-center justify-center overflow-hidden shadow-2xl ring-4 ring-purple-500/40 ${
+                      formData.customAvatarUrl ? "bg-slate-950" : selectedAvatarObj.bgClass
+                    }`}
+                  >
+                    {formData.customAvatarUrl ? (
+                      <img
+                        src={formData.customAvatarUrl}
+                        alt="Profile avatar"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <AvatarIcon className={`w-12 h-12 ${selectedAvatarObj.iconClass}`} />
+                    )}
+                  </div>
 
-              {/* Athletic Avatar Persona Strip */}
-              <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-3">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-black text-slate-800 uppercase tracking-wider">
-                    Athletic Persona Avatar
-                  </label>
-                  <span className="text-xs font-black text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
-                    {selectedAvatarObj.label}
+                  {/* Hidden File Input & Upload Trigger */}
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handlePhotoUpload}
+                    accept="image/*"
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-lime-400 text-slate-950 flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+                    title="Upload profile picture"
+                  >
+                    <Camera className="w-4 h-4 stroke-[2.5]" />
+                  </button>
+                </div>
+
+                <div>
+                  <h4 className="text-sm font-black text-white">
+                    {formData.name.trim() ? formData.name : "Athletic Persona"}
+                  </h4>
+                  <span className="text-xs font-bold text-lime-400">
+                    {selectedAvatarObj.label} Badge
                   </span>
                 </div>
 
-                {/* Active Avatar Highlight Disc */}
-                <div className="flex items-center gap-3.5">
-                  <div
-                    className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-md ${selectedAvatarObj.bgClass}`}
-                  >
-                    <AvatarIcon className={`w-7 h-7 ${selectedAvatarObj.iconClass}`} />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="text-sm font-black text-slate-900 truncate">
-                      {selectedAvatarObj.label} Persona
-                    </h4>
-                    <p className="text-[11px] text-slate-500">
-                      Displayed on your profile, workout logs, and squad milestones.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Avatar Preset Grid (Min 44x44 Touch Target) */}
-                <div className="grid grid-cols-6 gap-2 pt-1">
+                {/* 12 Athletic Preset Selector */}
+                <div className="grid grid-cols-6 gap-2 pt-2 w-full max-w-sm">
                   {PRESET_AVATARS.slice(0, 12).map((av) => {
                     const IconComp = av.Icon;
-                    const isSelected = formData.avatarId === av.id;
+                    const isSelected = formData.avatarId === av.id && !formData.customAvatarUrl;
                     return (
                       <button
                         key={av.id}
                         type="button"
                         onClick={() => {
                           haptics.selection();
-                          setFormData((p) => ({ ...p, avatarId: av.id }));
+                          setFormData((p) => ({ ...p, avatarId: av.id, customAvatarUrl: null }));
                         }}
                         className={`aspect-square min-h-[44px] min-w-[44px] rounded-2xl flex items-center justify-center p-2 transition-all cursor-pointer relative ${
                           av.bgClass
                         } ${
                           isSelected
-                            ? "ring-4 ring-purple-600 scale-105 shadow-md"
-                            : "opacity-75 hover:opacity-100 hover:scale-102"
+                            ? "ring-4 ring-lime-400 scale-105 shadow-md shadow-lime-400/30"
+                            : "opacity-70 hover:opacity-100 hover:scale-102"
                         }`}
                         title={av.label}
                       >
                         <IconComp className={`w-5 h-5 ${av.iconClass}`} />
                         {isSelected && (
-                          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-white flex items-center justify-center text-[10px] font-black">
+                          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-lime-400 text-slate-950 flex items-center justify-center text-[10px] font-black">
                             ✓
                           </span>
                         )}
@@ -881,11 +911,34 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                 </div>
               </div>
 
-              {/* Optional Age & Gender Pills */}
+              {/* Bold Athletic Name Input with Floating Border */}
+              <div className="space-y-2">
+                <label className="block text-xs font-black text-slate-400 uppercase tracking-wider">
+                  Your Full Name <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative">
+                  <input
+                    type="text"
+                    required
+                    autoFocus
+                    placeholder="Enter your name"
+                    value={formData.name}
+                    onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
+                    className="w-full min-h-[56px] px-5 rounded-2xl bg-slate-900/90 border-2 border-slate-700 text-white placeholder:text-slate-600 focus:outline-none focus:border-lime-400 focus:ring-4 focus:ring-lime-400/15 text-lg sm:text-xl font-bold shadow-lg transition-all"
+                  />
+                  {formData.name.trim() && (
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-lime-400 text-slate-950 flex items-center justify-center text-xs font-black">
+                      ✓
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Optional Age & Gender Pills (Secondary) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700">
-                    Age <span className="text-slate-400 font-normal">(optional)</span>
+                  <label className="block text-xs font-bold text-slate-400">
+                    Age <span className="text-slate-500 font-normal">(optional)</span>
                   </label>
                   <input
                     type="number"
@@ -894,18 +947,18 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                     placeholder="e.g. 26"
                     value={formData.age}
                     onChange={(e) => setFormData((p) => ({ ...p, age: e.target.value }))}
-                    className="w-full min-h-[48px] px-3.5 rounded-2xl bg-white border border-slate-200 text-slate-900 text-sm font-semibold focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-600/10 shadow-2xs"
+                    className="w-full min-h-[48px] px-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-white text-sm font-semibold focus:outline-none focus:border-lime-400"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700">
-                    Gender <span className="text-slate-400 font-normal">(optional)</span>
+                  <label className="block text-xs font-bold text-slate-400">
+                    Gender <span className="text-slate-500 font-normal">(optional)</span>
                   </label>
                   <select
                     value={formData.gender}
                     onChange={(e) => setFormData((p) => ({ ...p, gender: e.target.value }))}
-                    className="w-full min-h-[48px] px-3.5 rounded-2xl bg-white border border-slate-200 text-slate-900 text-sm font-semibold focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-600/10 shadow-2xs"
+                    className="w-full min-h-[48px] px-4 rounded-2xl bg-slate-900/90 border border-slate-800 text-white text-sm font-semibold focus:outline-none focus:border-lime-400"
                   >
                     <option value="prefer_not_to_say">Prefer not to say</option>
                     <option value="male">Male</option>
@@ -918,7 +971,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
           )}
 
           {/* ============================================================== */}
-          {/* SCREEN 2: BODY BASELINE MEASUREMENTS */}
+          {/* SCREEN 3: BODY BASELINE (Step 2) */}
           {/* ============================================================== */}
           {step === 2 && (
             <motion.div
@@ -931,28 +984,28 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
-                    Step 2 · Body Baseline
+                  <span className="text-[11px] font-black uppercase tracking-wider text-lime-400 bg-lime-950/80 border border-lime-500/40 px-3 py-1 rounded-full">
+                    Step 2 · Body Metrics
                   </span>
-                  <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
-                    Let's understand your starting point.
+                  <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight mt-2 font-display">
+                    Your starting point.
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                    Used to calculate baseline calorie expenditure & strength targets. 100% private.
+                  <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                    Used to calculate basal metabolic rate (BMR) & training loads. 100% private.
                   </p>
                 </div>
               </div>
 
-              {/* Segmented Metric / Imperial Unit Toggle (>= 44px touch target) */}
+              {/* Segmented Metric / Imperial Unit Toggle */}
               <div className="flex justify-center pt-1">
-                <div className="inline-flex rounded-2xl bg-slate-200/80 p-1 border border-slate-300/80 text-xs font-black shadow-inner">
+                <div className="inline-flex rounded-2xl bg-slate-900/90 p-1 border border-slate-800 text-xs font-black shadow-inner">
                   <button
                     type="button"
                     onClick={() => handleToggleUnit("kg", "cm")}
                     className={`px-5 py-2.5 min-h-[44px] rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                       formData.weightUnit === "kg"
-                        ? "bg-white text-slate-950 shadow-sm font-black"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-lime-400 text-slate-950 shadow-sm font-black"
+                        : "text-slate-400 hover:text-white"
                     }`}
                   >
                     Metric (kg / cm)
@@ -962,8 +1015,8 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                     onClick={() => handleToggleUnit("lbs", "ft")}
                     className={`px-5 py-2.5 min-h-[44px] rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                       formData.weightUnit === "lbs"
-                        ? "bg-white text-slate-950 shadow-sm font-black"
-                        : "text-slate-600 hover:text-slate-900"
+                        ? "bg-lime-400 text-slate-950 shadow-sm font-black"
+                        : "text-slate-400 hover:text-white"
                     }`}
                   >
                     Imperial (lbs / ft)
@@ -971,20 +1024,20 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                 </div>
               </div>
 
-              {/* Interactive Current Weight Display & Steppers */}
-              <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-3 text-center">
-                <div className="flex items-center justify-between text-xs font-black text-slate-700 uppercase tracking-wider">
-                  <span className="flex items-center gap-1.5 text-purple-700">
+              {/* Weight Selector with Big Neon Number Picker */}
+              <div className="p-5 rounded-3xl bg-slate-900/80 border border-white/10 shadow-xl space-y-3 text-center">
+                <div className="flex items-center justify-between text-xs font-black text-slate-400 uppercase tracking-wider">
+                  <span className="flex items-center gap-1.5 text-lime-400">
                     <Scale className="w-4 h-4 stroke-[2.5]" /> Current Weight
                   </span>
-                  <span className="text-slate-400 font-bold lowercase">tap number to type</span>
+                  <span className="text-slate-500 font-bold lowercase">tap number to type</span>
                 </div>
 
                 <div className="flex items-center justify-center gap-4 py-2">
                   <button
                     type="button"
                     onClick={() => stepWeight(-1)}
-                    className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 flex items-center justify-center transition-all cursor-pointer shadow-xs min-h-[48px] min-w-[48px]"
+                    className="w-12 h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shadow-xs min-h-[48px] min-w-[48px]"
                     aria-label="Decrease weight"
                   >
                     <Minus className="w-5 h-5 stroke-[2.5]" />
@@ -996,9 +1049,9 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                       value={formData.currentWeight}
                       onChange={(e) => setFormData((p) => ({ ...p, currentWeight: e.target.value }))}
                       placeholder="70"
-                      className="w-28 text-center text-5xl font-black text-slate-900 tracking-tight font-display bg-transparent focus:outline-none border-b-2 border-transparent focus:border-purple-600"
+                      className="w-32 text-center text-5xl sm:text-6xl font-black text-white tracking-tight font-display bg-transparent focus:outline-none border-b-2 border-transparent focus:border-lime-400"
                     />
-                    <span className="text-base font-extrabold text-purple-700 uppercase">
+                    <span className="text-base font-extrabold text-lime-400 uppercase">
                       {formData.weightUnit}
                     </span>
                   </div>
@@ -1006,38 +1059,38 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                   <button
                     type="button"
                     onClick={() => stepWeight(1)}
-                    className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 flex items-center justify-center transition-all cursor-pointer shadow-xs min-h-[48px] min-w-[48px]"
+                    className="w-12 h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shadow-xs min-h-[48px] min-w-[48px]"
                     aria-label="Increase weight"
                   >
                     <Plus className="w-5 h-5 stroke-[2.5]" />
                   </button>
                 </div>
 
-                {/* Responsive Slider Bar */}
+                {/* Range Slider */}
                 <input
                   type="range"
                   min={formData.weightUnit === "kg" ? 35 : 77}
                   max={formData.weightUnit === "kg" ? 180 : 400}
                   value={Number(formData.currentWeight) || (formData.weightUnit === "kg" ? 70 : 154)}
                   onChange={(e) => setFormData((p) => ({ ...p, currentWeight: e.target.value }))}
-                  className="w-full accent-purple-600 cursor-pointer h-2 bg-slate-100 rounded-lg"
+                  className="w-full accent-lime-400 cursor-pointer h-2 bg-slate-800 rounded-lg"
                 />
               </div>
 
-              {/* Interactive Height Display & Steppers */}
-              <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-3 text-center">
-                <div className="flex items-center justify-between text-xs font-black text-slate-700 uppercase tracking-wider">
-                  <span className="flex items-center gap-1.5 text-lime-700">
+              {/* Height Selector with Stepper & Visual Scale */}
+              <div className="p-5 rounded-3xl bg-slate-900/80 border border-white/10 shadow-xl space-y-3 text-center">
+                <div className="flex items-center justify-between text-xs font-black text-slate-400 uppercase tracking-wider">
+                  <span className="flex items-center gap-1.5 text-purple-400">
                     <Ruler className="w-4 h-4 stroke-[2.5]" /> Height
                   </span>
-                  <span className="text-slate-400 font-bold lowercase">tap number to type</span>
+                  <span className="text-slate-500 font-bold lowercase">tap number to type</span>
                 </div>
 
                 <div className="flex items-center justify-center gap-4 py-2">
                   <button
                     type="button"
                     onClick={() => stepHeight(-1)}
-                    className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 flex items-center justify-center transition-all cursor-pointer shadow-xs min-h-[48px] min-w-[48px]"
+                    className="w-12 h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shadow-xs min-h-[48px] min-w-[48px]"
                     aria-label="Decrease height"
                   >
                     <Minus className="w-5 h-5 stroke-[2.5]" />
@@ -1050,9 +1103,9 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                       value={formData.height}
                       onChange={(e) => setFormData((p) => ({ ...p, height: e.target.value }))}
                       placeholder={formData.heightUnit === "cm" ? "175" : "5.8"}
-                      className="w-28 text-center text-4xl sm:text-5xl font-black text-slate-900 tracking-tight font-display bg-transparent focus:outline-none border-b-2 border-transparent focus:border-lime-600"
+                      className="w-32 text-center text-5xl sm:text-6xl font-black text-white tracking-tight font-display bg-transparent focus:outline-none border-b-2 border-transparent focus:border-purple-400"
                     />
-                    <span className="text-base font-extrabold text-lime-800 uppercase">
+                    <span className="text-base font-extrabold text-purple-400 uppercase">
                       {formData.heightUnit}
                     </span>
                   </div>
@@ -1060,7 +1113,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                   <button
                     type="button"
                     onClick={() => stepHeight(1)}
-                    className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 flex items-center justify-center transition-all cursor-pointer shadow-xs min-h-[48px] min-w-[48px]"
+                    className="w-12 h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shadow-xs min-h-[48px] min-w-[48px]"
                     aria-label="Increase height"
                   >
                     <Plus className="w-5 h-5 stroke-[2.5]" />
@@ -1068,13 +1121,13 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                 </div>
               </div>
 
-              {/* Target Weight (Optional) with wide unclipped input */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between min-h-[56px]">
+              {/* Target Goal Weight (Optional) */}
+              <div className="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-between min-h-[56px]">
                 <div>
-                  <h4 className="text-xs font-black text-slate-800">
-                    Target Goal Weight <span className="text-slate-400 font-normal">(optional)</span>
+                  <h4 className="text-xs font-black text-white">
+                    Target Goal Weight <span className="text-slate-500 font-normal">(optional)</span>
                   </h4>
-                  <p className="text-[11px] text-slate-500">Your desired destination bodyweight</p>
+                  <p className="text-[11px] text-slate-400">Your desired bodyweight destination</p>
                 </div>
                 <div className="flex items-baseline gap-1.5">
                   <input
@@ -1082,16 +1135,16 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                     placeholder="68"
                     value={formData.targetWeight}
                     onChange={(e) => setFormData((p) => ({ ...p, targetWeight: e.target.value }))}
-                    className="w-24 text-center min-h-[44px] px-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-bold focus:outline-none focus:border-purple-600"
+                    className="w-24 text-center min-h-[44px] px-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-bold focus:outline-none focus:border-lime-400"
                   />
-                  <span className="text-xs font-bold text-slate-600 uppercase">{formData.weightUnit}</span>
+                  <span className="text-xs font-bold text-slate-400 uppercase">{formData.weightUnit}</span>
                 </div>
               </div>
             </motion.div>
           )}
 
           {/* ============================================================== */}
-          {/* SCREEN 3: FITNESS GOALS */}
+          {/* SCREEN 4: FITNESS GOALS (Step 3) */}
           {/* ============================================================== */}
           {step === 3 && (
             <motion.div
@@ -1103,26 +1156,27 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
               className="w-full space-y-4"
             >
               <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
+                <span className="text-[11px] font-black uppercase tracking-wider text-lime-400 bg-lime-950/80 border border-lime-500/40 px-3 py-1 rounded-full">
                   Step 3 · Focus Targets
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
-                  What are you working towards?
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight mt-2 font-display">
+                  What do you want to achieve?
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                <p className="text-xs sm:text-sm text-slate-400 mt-1">
                   Select your primary fitness goals. You can pick multiple to tailor your routine.
                 </p>
               </div>
 
-              {/* High-Impact Selection Cards */}
+              {/* Large Image-Led / Illustration Selection Cards */}
               <div className="space-y-2.5 max-h-[460px] overflow-y-auto pr-1 scrollbar-thin">
                 {FITNESS_GOALS.map((goal) => {
                   const GoalIcon = goal.icon;
                   const isSelected = formData.fitnessGoals.includes(goal.id);
                   return (
-                    <button
+                    <motion.button
                       key={goal.id}
                       type="button"
+                      whileTap={{ scale: 0.98 }}
                       onClick={() => {
                         haptics.selection();
                         setFormData((p) => {
@@ -1138,40 +1192,38 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                           }
                         });
                       }}
-                      className={`w-full p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3.5 shadow-2xs group min-h-[64px] ${
+                      className={`w-full p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3.5 shadow-md group min-h-[68px] ${
                         isSelected
-                          ? goal.borderSelected
-                          : "bg-white border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/70"
+                          ? goal.borderActive
+                          : "bg-slate-900/80 border-slate-800 hover:border-slate-700"
                       }`}
                     >
                       <div
-                        className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 bg-gradient-to-br ${
-                          goal.accentGradient
-                        } text-white shadow-xs group-hover:scale-105 transition-transform`}
+                        className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-slate-800/80 border border-white/10 ${goal.iconColor} group-hover:scale-105 transition-transform`}
                       >
-                        <GoalIcon className="w-5 h-5 stroke-[2.5]" />
+                        <GoalIcon className="w-6 h-6 stroke-[2.5]" />
                       </div>
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
-                          <h4 className="text-sm font-black text-slate-900">{goal.title}</h4>
-                          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                          <h4 className="text-sm font-black text-white">{goal.title}</h4>
+                          <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border ${goal.badgeColor}`}>
                             {goal.tagline}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{goal.desc}</p>
+                        <p className="text-xs text-slate-400 mt-0.5 line-clamp-1">{goal.desc}</p>
                       </div>
 
                       <div
                         className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 transition-all ${
                           isSelected
-                            ? "bg-purple-600 text-white shadow-sm"
-                            : "border-2 border-slate-300 text-transparent"
+                            ? "bg-lime-400 text-slate-950 shadow-md shadow-lime-400/30"
+                            : "border-2 border-slate-700 text-transparent"
                         }`}
                       >
                         ✓
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -1179,7 +1231,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
           )}
 
           {/* ============================================================== */}
-          {/* SCREEN 4: FITNESS EXPERIENCE */}
+          {/* SCREEN 5: FITNESS EXPERIENCE (Step 4) */}
           {/* ============================================================== */}
           {step === 4 && (
             <motion.div
@@ -1191,36 +1243,38 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
               className="w-full space-y-4"
             >
               <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
+                <span className="text-[11px] font-black uppercase tracking-wider text-lime-400 bg-lime-950/80 border border-lime-500/40 px-3 py-1 rounded-full">
                   Step 4 · Experience
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
-                  Where are you in your fitness journey?
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight mt-2 font-display">
+                  What's your fitness experience?
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                <p className="text-xs sm:text-sm text-slate-400 mt-1">
                   We adapt initial workout volume, weights, and exercise progression to your background.
                 </p>
               </div>
 
-              {/* 3 Distinct Athletic Experience Tier Cards */}
+              {/* 3 Distinct Athletic Experience Tiers */}
               <div className="space-y-3 pt-1">
                 {EXPERIENCE_LEVELS.map((exp) => {
                   const isSelected = formData.experienceLevel === exp.id;
+                  const ExpIcon = exp.icon;
                   return (
-                    <button
+                    <motion.button
                       key={exp.id}
                       type="button"
+                      whileTap={{ scale: 0.98 }}
                       onClick={() => {
                         haptics.selection();
                         setFormData((p) => ({ ...p, experienceLevel: exp.id }));
                       }}
-                      className={`w-full p-4 sm:p-5 rounded-3xl border text-left transition-all cursor-pointer shadow-xs min-h-[80px] ${
+                      className={`w-full p-5 rounded-3xl border text-left transition-all cursor-pointer shadow-xl min-h-[84px] ${
                         isSelected
                           ? exp.activeRing
-                          : "bg-white border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/70"
+                          : "bg-slate-900/80 border-slate-800 hover:border-slate-700"
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-1.5">
+                      <div className="flex items-center justify-between mb-2">
                         <span
                           className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${exp.badgeTheme}`}
                         >
@@ -1229,24 +1283,28 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                         <div
                           className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
                             isSelected
-                              ? "bg-purple-600 text-white shadow-sm"
-                              : "border-2 border-slate-300 text-transparent"
+                              ? "bg-lime-400 text-slate-950 shadow-md shadow-lime-400/30"
+                              : "border-2 border-slate-700 text-transparent"
                           }`}
                         >
                           ✓
                         </div>
                       </div>
 
-                      <h4 className="text-base font-black text-slate-900">{exp.title}</h4>
-                      <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1">
+                      <div className="flex items-center gap-2.5">
+                        <ExpIcon className="w-5 h-5 text-lime-400" />
+                        <h4 className="text-base font-black text-white">{exp.title}</h4>
+                      </div>
+
+                      <p className="text-xs text-slate-400 font-medium leading-relaxed mt-1.5">
                         {exp.desc}
                       </p>
 
-                      <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-extrabold text-purple-700">
+                      <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center gap-1.5 text-[11px] font-extrabold text-lime-400">
                         <Award className="w-3.5 h-3.5" />
                         <span>{exp.highlight}</span>
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -1254,7 +1312,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
           )}
 
           {/* ============================================================== */}
-          {/* SCREEN 5: WORKOUT PREFERENCES */}
+          {/* SCREEN 6: WORKOUT PREFERENCES (Step 5) */}
           {/* ============================================================== */}
           {step === 5 && (
             <motion.div
@@ -1266,21 +1324,21 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
               className="w-full space-y-4"
             >
               <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
+                <span className="text-[11px] font-black uppercase tracking-wider text-lime-400 bg-lime-950/80 border border-lime-500/40 px-3 py-1 rounded-full">
                   Step 5 · Workout Style
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
-                  Let's make workouts fit your life.
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight mt-2 font-display">
+                  Where do you like to train?
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                <p className="text-xs sm:text-sm text-slate-400 mt-1">
                   Configure your preferred environment, training frequency, and available gear.
                 </p>
               </div>
 
-              {/* 1. Location Selector (Segmented) */}
+              {/* 1. Location Selector (Segmented Tiles) */}
               <div className="space-y-1.5">
-                <label className="text-xs font-black text-slate-700 flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-purple-600" /> Training Location
+                <label className="text-xs font-black text-slate-400 flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-purple-400" /> Training Environment
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {[
@@ -1299,8 +1357,8 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                         }}
                         className={`p-3 rounded-2xl text-xs font-black border transition-all cursor-pointer min-h-[48px] text-center ${
                           isSel
-                            ? "bg-purple-600 text-white border-purple-600 shadow-sm"
-                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                            ? "bg-purple-600 text-white border-purple-500 shadow-lg shadow-purple-600/30 font-black"
+                            : "bg-slate-900/80 border-slate-800 text-slate-300 hover:bg-slate-800"
                         }`}
                       >
                         {loc.label}
@@ -1310,10 +1368,10 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                 </div>
               </div>
 
-              {/* 2. Days Per Week (Responsive 3 or 6 columns with no text clipping) */}
+              {/* 2. Days Per Week */}
               <div className="space-y-1.5 pt-1">
-                <label className="text-xs font-black text-slate-700 flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-lime-600" /> Weekly Target Days
+                <label className="text-xs font-black text-slate-400 flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-lime-400" /> Weekly Target Days
                 </label>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
                   {["2", "3", "4", "5", "6", "Flexible"].map((d) => {
@@ -1328,8 +1386,8 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                         }}
                         className={`px-2 py-2.5 rounded-2xl text-xs font-black border transition-all cursor-pointer min-h-[44px] flex items-center justify-center ${
                           isSel
-                            ? "bg-lime-500 text-slate-950 border-lime-500 shadow-xs font-extrabold"
-                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                            ? "bg-lime-400 text-slate-950 border-lime-400 shadow-md shadow-lime-400/30 font-black"
+                            : "bg-slate-900/80 border-slate-800 text-slate-300 hover:bg-slate-800"
                         }`}
                       >
                         {d === "Flexible" ? "Flexible" : `${d} days`}
@@ -1341,8 +1399,8 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
 
               {/* 3. Preferred Duration */}
               <div className="space-y-1.5 pt-1">
-                <label className="text-xs font-black text-slate-700 flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-cyan-600" /> Session Duration
+                <label className="text-xs font-black text-slate-400 flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-cyan-400" /> Session Duration
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
@@ -1362,8 +1420,8 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                         }}
                         className={`p-2.5 rounded-2xl text-xs font-black border transition-all cursor-pointer min-h-[48px] ${
                           isSel
-                            ? "bg-cyan-600 text-white border-cyan-600 shadow-xs"
-                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                            ? "bg-cyan-500 text-slate-950 border-cyan-400 shadow-md shadow-cyan-500/30 font-black"
+                            : "bg-slate-900/80 border-slate-800 text-slate-300 hover:bg-slate-800"
                         }`}
                       >
                         {dur.label}
@@ -1373,10 +1431,10 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                 </div>
               </div>
 
-              {/* 4. Available Equipment (Min 44px touch targets) */}
+              {/* 4. Available Equipment */}
               <div className="space-y-1.5 pt-1">
-                <label className="text-xs font-black text-slate-700">
-                  Available Equipment <span className="text-slate-400 font-normal">(optional)</span>
+                <label className="text-xs font-black text-slate-400">
+                  Available Equipment <span className="text-slate-500 font-normal">(optional)</span>
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {EQUIPMENT_OPTIONS.map((eq) => {
@@ -1396,8 +1454,8 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                         }}
                         className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer min-h-[44px] flex items-center justify-center ${
                           isSel
-                            ? "bg-purple-100 text-purple-900 border-purple-300 font-extrabold"
-                            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                            ? "bg-purple-900/60 text-purple-300 border-purple-500 font-black shadow-sm"
+                            : "bg-slate-900/80 text-slate-400 border-slate-800 hover:bg-slate-800"
                         }`}
                       >
                         {isSel ? `✓ ${eq}` : eq}
@@ -1410,7 +1468,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
           )}
 
           {/* ============================================================== */}
-          {/* SCREEN 6: NUTRITION FUEL PREFERENCES */}
+          {/* SCREEN 7: NUTRITION FUEL (Step 6) */}
           {/* ============================================================== */}
           {step === 6 && (
             <motion.div
@@ -1422,26 +1480,26 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
               className="w-full space-y-4"
             >
               <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
+                <span className="text-[11px] font-black uppercase tracking-wider text-lime-400 bg-lime-950/80 border border-lime-500/40 px-3 py-1 rounded-full">
                   Step 6 · Nutrition Fuel
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
-                  How do you prefer to fuel your body?
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight mt-2 font-display">
+                  How do you fuel yourself?
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                <p className="text-xs sm:text-sm text-slate-400 mt-1">
                   We customize daily macro targets, protein goals, and meal templates.
                 </p>
               </div>
 
-              {/* Dietary Style Cards */}
+              {/* Visual Dietary Style Tiles */}
               <div className="space-y-1.5">
-                <label className="text-xs font-black text-slate-700 flex items-center gap-1.5">
-                  <UtensilsCrossed className="w-4 h-4 text-lime-600" /> Diet Style
+                <label className="text-xs font-black text-slate-400 flex items-center gap-1.5">
+                  <UtensilsCrossed className="w-4 h-4 text-lime-400" /> Diet Style
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {[
                     { id: "non_vegetarian", label: "Non-Vegetarian", badge: "High Protein" },
-                    { id: "vegetarian", label: "Vegetarian", badge: "Plant Based" },
+                    { id: "vegetarian", label: "Vegetarian", badge: "Plant Rich" },
                     { id: "eggetarian", label: "Eggetarian", badge: "Egg + Veg" },
                     { id: "vegan", label: "Vegan", badge: "100% Plant" },
                     { id: "other", label: "Flexible / Other", badge: "Balanced" },
@@ -1457,12 +1515,12 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                         }}
                         className={`p-3 rounded-2xl border text-left transition-all cursor-pointer min-h-[56px] flex flex-col justify-between ${
                           isSel
-                            ? "bg-lime-50/90 border-lime-600 ring-2 ring-lime-600/25"
-                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                            ? "bg-lime-950/60 border-lime-400 ring-2 ring-lime-400/20 shadow-md shadow-lime-400/20"
+                            : "bg-slate-900/80 border-slate-800 text-slate-300 hover:bg-slate-800"
                         }`}
                       >
-                        <span className="text-xs font-black text-slate-900">{d.label}</span>
-                        <span className="text-[10px] text-slate-400 font-bold uppercase">{d.badge}</span>
+                        <span className="text-xs font-black text-white">{d.label}</span>
+                        <span className="text-[10px] text-lime-400 font-bold uppercase">{d.badge}</span>
                       </button>
                     );
                   })}
@@ -1471,7 +1529,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
 
               {/* Nutrition Objective */}
               <div className="space-y-1.5 pt-1">
-                <label className="text-xs font-black text-slate-700">Primary Nutrition Objective</label>
+                <label className="text-xs font-black text-slate-400">Primary Nutrition Objective</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { id: "muscle_gain", label: "Muscle Gain", desc: "High protein & slight surplus" },
@@ -1488,14 +1546,14 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                           haptics.tick();
                           setFormData((p) => ({ ...p, nutritionGoal: obj.id }));
                         }}
-                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer min-h-[54px] ${
+                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer min-h-[56px] ${
                           isSel
-                            ? "bg-purple-50/90 border-purple-600 ring-2 ring-purple-600/25"
-                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                            ? "bg-purple-950/60 border-purple-500 ring-2 ring-purple-500/20 shadow-md shadow-purple-500/20"
+                            : "bg-slate-900/80 border-slate-800 text-slate-300 hover:bg-slate-800"
                         }`}
                       >
-                        <h5 className="text-xs font-black text-slate-900">{obj.label}</h5>
-                        <span className="text-[11px] text-slate-500 leading-tight block mt-0.5">
+                        <h5 className="text-xs font-black text-white">{obj.label}</h5>
+                        <span className="text-[11px] text-slate-400 leading-tight block mt-0.5">
                           {obj.desc}
                         </span>
                       </button>
@@ -1504,10 +1562,10 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                 </div>
               </div>
 
-              {/* Food Restrictions / Allergies (Min 44px touch targets) */}
+              {/* Food Restrictions / Allergies */}
               <div className="space-y-1.5 pt-1">
-                <label className="text-xs font-black text-slate-700">
-                  Food Allergies & Restrictions <span className="text-slate-400 font-normal">(optional)</span>
+                <label className="text-xs font-black text-slate-400">
+                  Food Allergies & Restrictions <span className="text-slate-500 font-normal">(optional)</span>
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {FOOD_RESTRICTIONS.map((res) => {
@@ -1527,8 +1585,8 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                         }}
                         className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer min-h-[44px] flex items-center justify-center ${
                           isSel
-                            ? "bg-amber-100 text-amber-900 border-amber-300 font-black"
-                            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                            ? "bg-amber-950/80 text-amber-300 border-amber-500 font-black shadow-sm"
+                            : "bg-slate-900/80 text-slate-400 border-slate-800 hover:bg-slate-800"
                         }`}
                       >
                         {isSel ? `✓ ${res}` : res}
@@ -1541,7 +1599,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
           )}
 
           {/* ============================================================== */}
-          {/* SCREEN 7: ACCOUNT CREATION & CREDENTIALS */}
+          {/* SCREEN 8: ACCOUNT CREATION (Step 7) */}
           {/* ============================================================== */}
           {step === 7 && (
             <motion.div
@@ -1553,33 +1611,39 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
               className="w-full space-y-4"
             >
               <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100/90 border border-emerald-300 px-3 py-1 rounded-full">
+                <span className="text-[11px] font-black uppercase tracking-wider text-lime-400 bg-lime-950/80 border border-lime-500/40 px-3 py-1 rounded-full">
                   Step 7 · Secure Account
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
-                  You're almost there.
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight mt-2 font-display">
+                  Your account. Your progress.
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                <p className="text-xs sm:text-sm text-slate-400 mt-1">
                   Create your login credentials to protect your workout records and streak progress.
                 </p>
               </div>
 
               {/* Profile Summary Strip */}
-              <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 flex items-center justify-between shadow-xs">
+              <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-white/10 flex items-center justify-between shadow-xl">
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-xs ${selectedAvatarObj.bgClass}`}
+                    className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-xs overflow-hidden ${
+                      formData.customAvatarUrl ? "bg-slate-950" : selectedAvatarObj.bgClass
+                    }`}
                   >
-                    <AvatarIcon className={`w-5 h-5 ${selectedAvatarObj.iconClass}`} />
+                    {formData.customAvatarUrl ? (
+                      <img src={formData.customAvatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                    ) : (
+                      <AvatarIcon className={`w-5 h-5 ${selectedAvatarObj.iconClass}`} />
+                    )}
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-xs font-black text-slate-900 truncate">{formData.name}</h4>
-                    <p className="text-[11px] text-purple-700 font-bold truncate">
+                    <h4 className="text-xs font-black text-white truncate">{formData.name}</h4>
+                    <p className="text-[11px] text-lime-400 font-bold truncate">
                       {primaryGoalObj.title} · {formData.experienceLevel}
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-black text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200 shrink-0">
+                <span className="text-xs font-black text-lime-400 bg-lime-950/80 px-2.5 py-1 rounded-xl border border-lime-500/40 shrink-0">
                   {profileCompletionPercent}% Ready
                 </span>
               </div>
@@ -1591,9 +1655,9 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-start gap-2.5"
+                    className="p-3 rounded-2xl bg-rose-950/80 border border-rose-500 text-rose-300 text-xs font-bold flex items-start gap-2.5"
                   >
-                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                     <span>{submitError}</span>
                   </motion.div>
                 )}
@@ -1602,7 +1666,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
               <form onSubmit={handleFinalSubmit} className="space-y-3.5">
                 {/* Email Field with Live Availability Feedback */}
                 <div className="space-y-1">
-                  <label className="block text-xs font-black text-slate-700 uppercase tracking-wider">
+                  <label className="block text-xs font-black text-slate-400 uppercase tracking-wider">
                     Email Address <span className="text-rose-500">*</span>
                   </label>
                   <input
@@ -1613,38 +1677,38 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                     placeholder="name@example.com"
                     value={formData.email}
                     onChange={(e) => handleEmailChange(e.target.value)}
-                    className={`w-full min-h-[50px] px-4 rounded-2xl bg-white border text-slate-900 placeholder:text-slate-400 focus:outline-none text-base sm:text-sm font-semibold shadow-xs transition-all ${
+                    className={`w-full min-h-[50px] px-4 rounded-2xl bg-slate-900/90 border text-white placeholder:text-slate-600 focus:outline-none text-base sm:text-sm font-semibold shadow-xs transition-all ${
                       emailStatus.available === false
-                        ? "border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
+                        ? "border-rose-500 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20"
                         : emailStatus.available === true
-                        ? "border-emerald-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                        : "border-slate-200 focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20"
+                        ? "border-lime-400 focus:border-lime-300 focus:ring-2 focus:ring-lime-400/20"
+                        : "border-slate-800 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20"
                     }`}
                   />
                   {emailStatus.checking && (
-                    <span className="text-[11px] text-slate-400 font-medium">Checking email availability...</span>
+                    <span className="text-[11px] text-slate-500 font-medium">Checking email availability...</span>
                   )}
                   {emailStatus.available === false && (
-                    <span className="text-[11px] text-rose-600 font-bold block">
+                    <span className="text-[11px] text-rose-400 font-bold block">
                       {emailStatus.message} —{" "}
                       <button
                         type="button"
                         onClick={onSwitchToLogin}
-                        className="underline font-black cursor-pointer"
+                        className="underline font-black cursor-pointer text-white"
                       >
                         Sign In
                       </button>
                     </span>
                   )}
                   {emailStatus.available === true && (
-                    <span className="text-[11px] text-emerald-600 font-bold block">✓ Email is available</span>
+                    <span className="text-[11px] text-lime-400 font-bold block">✓ Email is available</span>
                   )}
                 </div>
 
                 {/* Password Field */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <label className="block text-xs font-black text-slate-700 uppercase tracking-wider">
+                    <label className="block text-xs font-black text-slate-400 uppercase tracking-wider">
                       Password <span className="text-rose-500">*</span>
                     </label>
                     {passwordStrength.label && (
@@ -1662,12 +1726,12 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                       placeholder="At least 6 characters"
                       value={formData.password}
                       onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
-                      className="w-full min-h-[50px] pl-4 pr-12 rounded-2xl bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20 text-base sm:text-sm font-semibold shadow-xs"
+                      className="w-full min-h-[50px] pl-4 pr-12 rounded-2xl bg-slate-900/90 border border-slate-800 text-white placeholder:text-slate-600 focus:outline-none focus:border-lime-400 focus:ring-2 focus:ring-lime-400/20 text-base sm:text-sm font-semibold shadow-xs"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((p) => !p)}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-xl text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-xl text-slate-400 hover:text-white flex items-center justify-center cursor-pointer"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -1680,7 +1744,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                         <div
                           key={idx}
                           className={`h-1.5 rounded-full transition-all ${
-                            idx <= passwordStrength.score ? passwordStrength.color : "bg-slate-200"
+                            idx <= passwordStrength.score ? passwordStrength.color : "bg-slate-800"
                           }`}
                         />
                       ))}
@@ -1690,7 +1754,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
 
                 {/* Confirm Password */}
                 <div className="space-y-1">
-                  <label className="block text-xs font-black text-slate-700 uppercase tracking-wider">
+                  <label className="block text-xs font-black text-slate-400 uppercase tracking-wider">
                     Confirm Password <span className="text-rose-500">*</span>
                   </label>
                   <div className="relative">
@@ -1702,41 +1766,41 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                       placeholder="Re-enter password"
                       value={formData.confirmPassword}
                       onChange={(e) => setFormData((p) => ({ ...p, confirmPassword: e.target.value }))}
-                      className={`w-full min-h-[50px] pl-4 pr-12 rounded-2xl bg-white border text-slate-900 placeholder:text-slate-400 focus:outline-none text-base sm:text-sm font-semibold shadow-xs ${
+                      className={`w-full min-h-[50px] pl-4 pr-12 rounded-2xl bg-slate-900/90 border text-white placeholder:text-slate-600 focus:outline-none text-base sm:text-sm font-semibold shadow-xs ${
                         formData.confirmPassword && formData.password !== formData.confirmPassword
-                          ? "border-rose-400 focus:border-rose-500"
-                          : "border-slate-200 focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20"
+                          ? "border-rose-500 focus:border-rose-400"
+                          : "border-slate-800 focus:border-lime-400 focus:ring-2 focus:ring-lime-400/20"
                       }`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword((p) => !p)}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-xl text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-xl text-slate-400 hover:text-white flex items-center justify-center cursor-pointer"
                     >
                       {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
                   {formData.confirmPassword && formData.password !== formData.confirmPassword && (
-                    <span className="text-[11px] text-rose-600 font-bold block">
+                    <span className="text-[11px] text-rose-400 font-bold block">
                       Passwords do not match
                     </span>
                   )}
                 </div>
 
-                {/* Terms Agreement (Min 44px Touch Target) */}
+                {/* Terms Agreement */}
                 <div className="pt-1">
-                  <label className="flex items-center gap-3 p-2 rounded-xl text-xs text-slate-600 font-medium cursor-pointer hover:bg-slate-100/70 transition-colors min-h-[44px]">
+                  <label className="flex items-center gap-3 p-2 rounded-xl text-xs text-slate-400 font-medium cursor-pointer hover:bg-white/5 transition-colors min-h-[44px]">
                     <input
                       type="checkbox"
                       required
                       checked={formData.termsAccepted}
                       onChange={(e) => setFormData((p) => ({ ...p, termsAccepted: e.target.checked }))}
-                      className="w-5 h-5 rounded-md border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer shrink-0"
+                      className="w-5 h-5 rounded-md border-slate-700 bg-slate-900 text-lime-400 focus:ring-lime-400 cursor-pointer shrink-0"
                     />
                     <span className="leading-snug">
                       I agree to FitTogether's{" "}
-                      <span className="text-purple-700 font-bold underline">Terms of Service</span> and{" "}
-                      <span className="text-purple-700 font-bold underline">Privacy Policy</span>.
+                      <span className="text-lime-400 font-bold underline">Terms of Service</span> and{" "}
+                      <span className="text-lime-400 font-bold underline">Privacy Policy</span>.
                     </span>
                   </label>
                 </div>
@@ -1755,10 +1819,10 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                       !formData.password ||
                       emailStatus.available === false
                     }
-                    className="w-full min-h-[54px] font-black text-sm shadow-xl shadow-purple-600/25 cursor-pointer justify-center rounded-2xl"
+                    className="w-full min-h-[56px] font-black text-base shadow-xl shadow-lime-400/20 cursor-pointer justify-center rounded-2xl bg-gradient-to-r from-lime-400 via-lime-300 to-emerald-400 text-slate-950 hover:shadow-lime-400/35 active:scale-[0.99] transition-all"
                   >
                     <ShieldCheck className="w-5 h-5 mr-2 stroke-[2.5]" />
-                    <span>Complete Registration & Launch Profile</span>
+                    <span>Create Account & Launch Profile</span>
                   </Button>
                 </div>
               </form>
@@ -1766,7 +1830,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
           )}
 
           {/* ============================================================== */}
-          {/* SCREEN 8: CELEBRATORY COMPLETION SCREEN */}
+          {/* SCREEN 9: CELEBRATORY COMPLETION (Step 8) */}
           {/* ============================================================== */}
           {step === 8 && (
             <motion.div
@@ -1779,66 +1843,70 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
               {/* Dynamic Animated Avatar Medallion */}
               <div className="relative inline-flex items-center justify-center">
                 <div
-                  className={`w-24 h-24 sm:w-28 sm:h-28 rounded-3xl flex items-center justify-center p-4 shadow-2xl ${selectedAvatarObj.bgClass} ring-4 ring-white`}
+                  className={`w-28 h-28 sm:w-32 sm:h-32 rounded-3xl flex items-center justify-center p-4 shadow-2xl overflow-hidden ring-4 ring-lime-400/60 ${
+                    formData.customAvatarUrl ? "bg-slate-950" : selectedAvatarObj.bgClass
+                  }`}
                 >
-                  <AvatarIcon className={`w-12 h-12 sm:w-14 sm:h-14 ${selectedAvatarObj.iconClass} animate-bounce`} />
+                  {formData.customAvatarUrl ? (
+                    <img src={formData.customAvatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    <AvatarIcon className={`w-14 h-14 sm:w-16 sm:h-16 ${selectedAvatarObj.iconClass} animate-bounce`} />
+                  )}
                 </div>
-                <span className="absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center font-black text-base shadow-lg ring-2 ring-white">
+                <span className="absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-lime-400 text-slate-950 flex items-center justify-center font-black text-base shadow-lg ring-2 ring-slate-950">
                   ✓
                 </span>
               </div>
 
               <div className="space-y-1.5 max-w-md mx-auto">
-                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-300">
+                <span className="text-[11px] font-black uppercase tracking-wider text-lime-400 bg-lime-950/80 px-3 py-1 rounded-full border border-lime-500/40">
                   Profile Activated
                 </span>
-                <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight font-display mt-2">
+                <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight font-display mt-2">
                   You're in. Let's get stronger.
                 </h1>
-                <p className="text-sm text-slate-600 font-medium">
-                  Welcome to FitTogether, <strong className="text-slate-900">{formData.name}</strong>! Your fitness identity is initialized.
+                <p className="text-sm text-slate-400 font-medium">
+                  Welcome to FitTogether, <strong className="text-white">{formData.name}</strong>! Your fitness identity is initialized.
                 </p>
               </div>
 
               {/* 3 Summary Badges */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-left">
-                <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Primary Target</span>
-                  <strong className="text-xs font-black text-purple-700 capitalize">
+                <div className="p-4 rounded-2xl bg-slate-900/80 border border-white/10 shadow-md">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 block">Focus Target</span>
+                  <strong className="text-xs font-black text-purple-400 capitalize">
                     {primaryGoalObj.title}
                   </strong>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Profile Setup</span>
-                  <strong className="text-xs font-black text-lime-800">
+                <div className="p-4 rounded-2xl bg-slate-900/80 border border-white/10 shadow-md">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 block">Profile Setup</span>
+                  <strong className="text-xs font-black text-lime-400">
                     {profileCompletionPercent}% Configured
                   </strong>
                 </div>
 
-                <div className="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Day 1 Streak</span>
-                  <strong className="text-xs font-black text-orange-600 flex items-center gap-1">
-                    <Flame className="w-3.5 h-3.5 fill-orange-500" /> Ready to Log
+                <div className="col-span-2 sm:col-span-1 p-4 rounded-2xl bg-slate-900/80 border border-white/10 shadow-md">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 block">Day 1 Streak</span>
+                  <strong className="text-xs font-black text-orange-400 flex items-center gap-1">
+                    <Flame className="w-3.5 h-3.5 fill-orange-500 text-orange-500" /> Ready to Log
                   </strong>
                 </div>
               </div>
 
               {/* Final CTA into Application */}
               <div className="pt-2">
-                <Button
+                <button
                   type="button"
-                  variant="primary"
-                  size="lg"
                   onClick={() => {
                     haptics.goal();
                     navigate("/");
                   }}
-                  className="w-full min-h-[56px] font-black text-base shadow-xl shadow-purple-600/30 cursor-pointer justify-center rounded-2xl"
+                  className="w-full min-h-[56px] font-black text-base shadow-xl shadow-lime-400/25 cursor-pointer justify-center rounded-2xl bg-gradient-to-r from-lime-400 via-lime-300 to-emerald-400 text-slate-950 flex items-center gap-2 hover:shadow-lime-400/40 active:scale-[0.99] transition-all"
                 >
-                  <span>Start FitTogether</span>
-                  <ArrowRight className="w-5 h-5 ml-2 stroke-[2.5]" />
-                </Button>
+                  <span>Enter FitTogether</span>
+                  <ArrowRight className="w-5 h-5 stroke-[2.5]" />
+                </button>
               </div>
             </motion.div>
           )}
@@ -1849,15 +1917,17 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
       {/* FIXED PINNED BOTTOM ACTION BAR (Steps 1 to 6) */}
       {/* ============================================================== */}
       {step >= 1 && step <= 6 && (
-        <div className="fixed bottom-0 left-0 right-0 z-30 w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 sm:px-6 py-3 pb-[max(env(safe-area-inset-bottom),14px)] shadow-lg">
+        <div className="fixed bottom-0 left-0 right-0 z-30 w-full bg-[#080B13]/95 backdrop-blur-md border-t border-white/10 px-4 sm:px-6 py-3 pb-[max(env(safe-area-inset-bottom),14px)] shadow-2xl">
           <div className="max-w-xl mx-auto flex items-center gap-3">
-            <Button
+            <button
               type="button"
-              variant="primary"
-              size="lg"
               disabled={step === 1 && !formData.name.trim()}
               onClick={handleNext}
-              className="w-full min-h-[52px] font-black text-sm sm:text-base shadow-lg shadow-purple-600/20 cursor-pointer justify-center rounded-2xl"
+              className={`w-full min-h-[54px] font-black text-sm sm:text-base rounded-2xl cursor-pointer flex items-center justify-center gap-2 transition-all ${
+                step === 1 && !formData.name.trim()
+                  ? "bg-slate-800 text-slate-500 cursor-not-allowed"
+                  : "bg-gradient-to-r from-lime-400 via-lime-300 to-emerald-400 text-slate-950 shadow-xl shadow-lime-400/20 hover:shadow-lime-400/35 active:scale-[0.99]"
+              }`}
             >
               <span>
                 {step === 1 && "Continue to Body Baseline"}
@@ -1867,8 +1937,8 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                 {step === 5 && "Continue to Nutrition Fuel"}
                 {step === 6 && "Continue to Final Step"}
               </span>
-              <ArrowRight className="w-4 h-4 ml-1.5 stroke-[2.5]" />
-            </Button>
+              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+            </button>
           </div>
         </div>
       )}

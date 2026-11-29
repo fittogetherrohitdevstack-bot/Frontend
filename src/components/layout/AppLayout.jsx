@@ -30,6 +30,8 @@ import { haptics } from "../../motion/Haptics";
 import { pageVariants } from "../../motion/animationSystem";
 import { toast } from "sonner";
 import { NotificationPermissionPrompt } from "../notifications/NotificationPermissionPrompt";
+import { VoiceAssistantOverlay } from "../voice/VoiceAssistantOverlay";
+import { VoiceAssistantFloatingTrigger } from "../voice/VoiceAssistantFloatingTrigger";
 import { notificationManager } from "../../services/notifications/notificationManager";
 import { offlineSyncManager } from "../../services/offlineSync";
 
@@ -721,6 +723,16 @@ export const AppLayout = () => {
         })}
       </nav>
       )}
+
+      {/* Hinglish Voice Assistant & Hands-Free Gym Controller */}
+      <VoiceAssistantFloatingTrigger
+        hasActiveWorkout={
+          hasActiveWorkout &&
+          !location.pathname.startsWith("/workouts") &&
+          !location.pathname.startsWith("/chat")
+        }
+      />
+      <VoiceAssistantOverlay />
 
       {/* Non-intrusive squad notification permission prompt */}
       <NotificationPermissionPrompt />

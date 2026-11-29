@@ -302,3 +302,13 @@ export const sleepApi = {
   updateSleep: (id, data) => api.put(`/sleep/${id}`, data),
   deleteSleep: (id) => api.delete(`/sleep/${id}`),
 };
+
+// AI Voice Assistant & Hands-Free Controller
+export const voiceApi = {
+  sendMessage: (data) => api.post("/voice/assistant/message", data),
+  confirmAction: (data) => api.post("/voice/assistant/confirm", data),
+  getHistory: () => api.get("/voice/assistant/history"),
+  clearHistory: () => api.delete("/voice/assistant/history"),
+  getSettings: () => api.get("/voice/assistant/settings"),
+  updateSettings: (data) => api.patch("/voice/assistant/settings", data),
+};

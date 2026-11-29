@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./context/AuthContext";
 import { GroupProvider } from "./context/GroupContext";
 import { SocketProvider } from "./context/SocketContext";
+import { VoiceAssistantProvider } from "./context/VoiceAssistantContext";
 import { AppRoutes } from "./routes/AppRoutes";
 import { InstallBanner } from "./components/pwa/InstallBanner";
 import { Toaster } from "sonner";
@@ -25,7 +26,9 @@ export const App = () => {
         <AuthProvider>
           <GroupProvider>
             <SocketProvider>
-              <AppRoutes />
+              <VoiceAssistantProvider>
+                <AppRoutes />
+              </VoiceAssistantProvider>
               <InstallBanner />
               <Toaster
                 position="top-center"

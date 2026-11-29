@@ -26,8 +26,10 @@ import {
   AlertTriangle,
   RotateCcw,
   ArrowLeft,
+  Mic,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { useVoiceAssistant } from "../../context/VoiceAssistantContext";
 import { haptics } from "../../motion/Haptics";
 import { toast } from "sonner";
 
@@ -91,6 +93,7 @@ export const LiveWorkoutTracker = ({
   const [isLoadingPrevious, setIsLoadingPrevious] = useState(false);
 
   const saveTimeoutRef = useRef(null);
+  const { registerWorkoutHandler, unregisterWorkoutHandler, isListening, toggleListening } = useVoiceAssistant();
 
   // 1. Wall-clock resilient workout elapsed timer with pause compensation
   const startTimeRef = useRef(
@@ -247,6 +250,100 @@ export const LiveWorkoutTracker = ({
       haptics.tick();
     }
   };
+
+  // Hands-Free Voice Controller Registration
+  useEffect(() => {
+    registerWorkoutHandler({
+      onStartRestTimer: (secs) => {
+        const s = Number(secs) || 60;
+        setRestTotal(s);
+        setRestSeconds(s);
+        setIsRestActive(true);
+        toast.info(`Rest timer started: ${s}s ⏱️`);
+      },
+      onStopRestTimer: () => {
+        setIsRestActive(false);
+        setRestSeconds(0);
+        toast.info("Rest timer stopped");
+      },
+      onPauseWorkout: () => {
+        if (!isPaused) {
+          pausedAtRef.current = Date.now();
+          setIsPaused(true);
+          toast.info("Workout paused");
+        }
+      },
+      onResumeWorkout: () => {
+        if (isPaused) {
+          if (pausedAtRef.current) {
+            totalPausedMsRef.current += Date.now() - pausedAtRef.current;
+            pausedAtRef.current = null;
+          }
+          setIsPaused(false);
+          toast.info("Workout resumed");
+        }
+      },
+      onCompleteSet: () => {
+        for (let eIdx = 0; eIdx < exercises.length; eIdx++) {
+          const sIdx = exercises[eIdx].sets?.findIndex((s) => !s.completed);
+          if (sIdx !== -1 && sIdx !== undefined) {
+            handleToggleSet(eIdx, sIdx);
+            return;
+          }
+        }
+      },
+      onLogSet: ({ weight, reps, exercise: exName }) => {
+        const updated = JSON.parse(JSON.stringify(exercises));
+        let targetIdx = 0;
+        if (exName) {
+          const matchIdx = updated.findIndex((e) =>
+            e.name.toLowerCase().includes(exName.toLowerCase())
+          );
+          if (matchIdx !== -1) targetIdx = matchIdx;
+        } else {
+          const activeIdx = updated.findIndex((e) => e.sets?.some((s) => !s.completed));
+          if (activeIdx !== -1) targetIdx = activeIdx;
+        }
+
+        if (updated[targetIdx]) {
+          const incSetIdx = updated[targetIdx].sets?.findIndex((s) => !s.completed);
+          if (incSetIdx !== -1 && incSetIdx !== undefined) {
+            updated[targetIdx].sets[incSetIdx].weight = Number(weight) || 0;
+            updated[targetIdx].sets[incSetIdx].reps = Number(reps) || 10;
+            updated[targetIdx].sets[incSetIdx].completed = true;
+          } else {
+            const nextNum = (updated[targetIdx].sets?.length || 0) + 1;
+            updated[targetIdx].sets.push({
+              setNumber: nextNum,
+              weight: Number(weight) || 0,
+              reps: Number(reps) || 10,
+              completed: true,
+            });
+          }
+          setExercises(updated);
+          triggerAutosave(updated);
+
+          const targetRest = updated[targetIdx].restSeconds || 60;
+          setRestTotal(targetRest);
+          setRestSeconds(targetRest);
+          setIsRestActive(true);
+        }
+      },
+      getLiveWorkoutState: () => ({
+        workoutName: session?.workoutName,
+        durationSeconds: elapsedSeconds,
+        exercises: exercises.map((e) => ({
+          name: e.name,
+          setsCount: e.sets?.length || 0,
+          completedCount: (e.sets || []).filter((s) => s.completed).length,
+        })),
+      }),
+    });
+
+    return () => {
+      unregisterWorkoutHandler();
+    };
+  }, [exercises, isPaused, elapsedSeconds, session?.workoutName, registerWorkoutHandler, unregisterWorkoutHandler]);
 
   const handleUpdateSet = (exIdx, setIdx, field, val) => {
     const updated = JSON.parse(JSON.stringify(exercises));
@@ -567,6 +664,23 @@ export const LiveWorkoutTracker = ({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Hands-free Voice Controller Trigger */}
+            <button
+              type="button"
+              onClick={() => {
+                haptics.tick();
+                toggleListening();
+              }}
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center border font-bold text-xs transition-all cursor-pointer ${
+                isListening
+                  ? "bg-rose-500 border-rose-600 text-white shadow-md animate-pulse"
+                  : "bg-lime-100 hover:bg-lime-200 border-lime-300 text-lime-950 shadow-2xs"
+              }`}
+              title="Hands-free Voice Workout Controller"
+            >
+              <Mic className="w-4 h-4 stroke-[2.5]" />
+            </button>
+
             <button
               type="button"
               onClick={() => {

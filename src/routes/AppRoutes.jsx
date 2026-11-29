@@ -105,6 +105,7 @@ export const AppRoutes = () => {
         <Route path="chat/:squadId" element={<SquadChatPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="settings/reminders" element={<ReminderSettingsPage />} />
+        <Route path="copy-history" element={<Navigate to="/progress?copy=true" replace />} />
       </Route>
 
       {/* Fallback */}

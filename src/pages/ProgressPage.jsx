@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState, useMemo, useEffect } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { weightApi, measurementApi, mealChartApi } from "../api/endpoints";
 import { useAuth } from "../context/AuthContext";
@@ -46,9 +46,18 @@ import { haptics } from "../motion/Haptics";
 
 export const ProgressPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user, profile } = useAuth();
   const [hideNumbers, setHideNumbers] = useState(Boolean(profile?.hideWeightNumbers));
-  const [isCopyHistoryOpen, setIsCopyHistoryOpen] = useState(false);
+  const [isCopyHistoryOpen, setIsCopyHistoryOpen] = useState(
+    searchParams.get("copy") === "true" || searchParams.get("export") === "true"
+  );
+
+  useEffect(() => {
+    if (searchParams.get("copy") === "true" || searchParams.get("export") === "true") {
+      setIsCopyHistoryOpen(true);
+    }
+  }, [searchParams]);
   const isHidden = Boolean(hideNumbers || profile?.hideWeightNumbers);
   const todayLocalDate = getLocalDateString(new Date(), user?.timezone);
 

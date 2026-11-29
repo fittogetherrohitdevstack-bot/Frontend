@@ -7,6 +7,7 @@ import { Skeleton } from "../ui/Skeleton";
 import { CompletedWorkoutDetailModal } from "./CompletedWorkoutDetailModal";
 import { EditCompletedWorkoutModal } from "./EditCompletedWorkoutModal";
 import { DeleteWorkoutConfirmDialog } from "./DeleteWorkoutConfirmDialog";
+import { CopyAllHistoryModal } from "../common/CopyAllHistoryModal";
 import {
   Calendar,
   Clock,
@@ -25,6 +26,7 @@ import {
   Flame,
   Check,
   Plus,
+  Copy,
 } from "lucide-react";
 import { haptics } from "../../motion/Haptics";
 import { toast } from "sonner";
@@ -71,6 +73,7 @@ export const WorkoutHistoryTab = () => {
 
   const [deletingSession, setDeletingSession] = useState(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isCopyModalOpen, setIsCopyModalOpen] = useState(false);
 
   // Debounce search
   useEffect(() => {
@@ -190,6 +193,19 @@ export const WorkoutHistoryTab = () => {
             View, edit, and manage all your completed workouts and set performances
           </p>
         </div>
+
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            haptics.tick();
+            setIsCopyModalOpen(true);
+          }}
+          className="text-xs font-black min-h-[42px] border-purple-200 text-purple-800 bg-purple-50/80 hover:bg-purple-100 self-start sm:self-auto shrink-0 shadow-2xs"
+        >
+          <Copy className="w-3.5 h-3.5 mr-1.5 text-purple-600" />
+          <span>Copy All History</span>
+        </Button>
       </div>
 
       {/* Filter & Search Bar */}
@@ -518,6 +534,13 @@ export const WorkoutHistoryTab = () => {
           workoutDate={deletingSession.date}
         />
       )}
+
+      {/* Copy All History Modal */}
+      <CopyAllHistoryModal
+        open={isCopyModalOpen}
+        onOpenChange={setIsCopyModalOpen}
+        initialScope="all"
+      />
     </div>
   );
 };

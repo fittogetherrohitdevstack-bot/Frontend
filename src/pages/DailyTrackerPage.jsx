@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { TrackerMacroRing } from "../components/tracker/TrackerMacroRing";
 import { InteractiveMealCard } from "../components/tracker/InteractiveMealCard";
 import { AddExtraFoodSheet } from "../components/tracker/AddExtraFoodSheet";
+import { CopyAllHistoryModal } from "../components/common/CopyAllHistoryModal";
 import {
   UtensilsCrossed,
   Check,
@@ -190,6 +191,7 @@ export const DailyTrackerPage = () => {
   const [skipMealModal, setSkipMealModal] = useState(null);
   const [skipReason, setSkipReason] = useState("");
   const [isCopyModalOpen, setIsCopyModalOpen] = useState(false);
+  const [isCopyAllHistoryOpen, setIsCopyAllHistoryOpen] = useState(false);
   const [copySourceDate, setCopySourceDate] = useState("");
   const [copySourceTemplateId, setCopySourceTemplateId] = useState("");
   const [isSaveTemplateOpen, setIsSaveTemplateOpen] = useState(false);
@@ -608,6 +610,19 @@ export const DailyTrackerPage = () => {
                 meals.length > 0 ? "grid-cols-2" : "grid-cols-1"
               }`}
             >
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  haptics.tick();
+                  setIsCopyAllHistoryOpen(true);
+                }}
+                className="min-h-[44px] w-full sm:w-auto text-xs font-bold rounded-2xl border-purple-200 text-purple-800 bg-purple-50/70 hover:bg-purple-100"
+              >
+                <Sparkles className="w-3.5 h-3.5 mr-1 text-purple-600" />
+                <span>Copy All History</span>
+              </Button>
+
               <Button
                 variant="secondary"
                 size="sm"
@@ -1229,6 +1244,13 @@ export const DailyTrackerPage = () => {
           </div>
         </div>
       </Sheet>
+
+      {/* Copy All History Modal */}
+      <CopyAllHistoryModal
+        open={isCopyAllHistoryOpen}
+        onOpenChange={setIsCopyAllHistoryOpen}
+        initialScope="diet"
+      />
     </div>
   );
 };

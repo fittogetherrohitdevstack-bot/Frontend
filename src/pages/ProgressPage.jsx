@@ -7,6 +7,7 @@ import { getLocalDateString } from "../utils/date";
 import { ThisWeekCard } from "../components/targets/ThisWeekCard";
 import { DueTodayStrip } from "../components/reminders/DueTodayStrip";
 import { WeeklyHistoryContent } from "../components/targets/WeeklyHistoryView";
+import { CopyAllHistoryModal } from "../components/common/CopyAllHistoryModal";
 import { GlassCard } from "../components/ui/GlassCard";
 import { Button } from "../components/ui/Button";
 import { Skeleton } from "../components/ui/Skeleton";
@@ -27,6 +28,7 @@ import {
   Layers,
   Percent,
   Camera,
+  Copy,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -46,6 +48,7 @@ export const ProgressPage = () => {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const [hideNumbers, setHideNumbers] = useState(Boolean(profile?.hideWeightNumbers));
+  const [isCopyHistoryOpen, setIsCopyHistoryOpen] = useState(false);
   const isHidden = Boolean(hideNumbers || profile?.hideWeightNumbers);
   const todayLocalDate = getLocalDateString(new Date(), user?.timezone);
 
@@ -142,8 +145,21 @@ export const ProgressPage = () => {
           </div>
         </div>
 
-        {/* Privacy Toggle */}
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        {/* Privacy Toggle & Copy History */}
+        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              haptics.tick();
+              setIsCopyHistoryOpen(true);
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200/90 text-xs font-black text-purple-800 shadow-sm transition-all min-h-[44px]"
+          >
+            <Copy className="w-3.5 h-3.5 text-purple-600" />
+            <span>Copy All History</span>
+          </Button>
+
           <button
             type="button"
             onClick={() => {
@@ -433,6 +449,13 @@ export const ProgressPage = () => {
 
       {/* 12-Week Targets vs Actual History */}
       <WeeklyHistoryContent weeksCount={12} hideNumbersOverride={isHidden} hideWhenDisabled />
+
+      {/* Copy All History Modal */}
+      <CopyAllHistoryModal
+        open={isCopyHistoryOpen}
+        onOpenChange={setIsCopyHistoryOpen}
+        initialScope="all"
+      />
     </div>
   );
 };

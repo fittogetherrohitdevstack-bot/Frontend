@@ -7,6 +7,7 @@ import { GlassCard } from "../components/ui/GlassCard";
 import { Button } from "../components/ui/Button";
 import { Avatar } from "../components/ui/Avatar";
 import { AvatarPickerSheet } from "../components/profile/AvatarPickerSheet";
+import { CopyAllHistoryModal } from "../components/common/CopyAllHistoryModal";
 import { Switch } from "../components/ui/Switch";
 import {
   User,
@@ -25,6 +26,7 @@ import {
   Bell,
   Camera,
   EyeOff,
+  Copy,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { haptics } from "../motion/Haptics";
@@ -35,6 +37,7 @@ export const ProfilePage = () => {
   const { user, profile, logout, updateProfileData, refreshUser } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const [isAvatarSheetOpen, setIsAvatarSheetOpen] = useState(false);
+  const [isCopyHistoryOpen, setIsCopyHistoryOpen] = useState(false);
   const [savingFeatureKey, setSavingFeatureKey] = useState(null);
   const [successMsg, setSuccessMsg] = useState("");
 
@@ -598,6 +601,37 @@ export const ProfilePage = () => {
           </div>
         </GlassCard>
 
+        {/* Complete History & Backup Export Card */}
+        <GlassCard className="p-5 sm:p-6 bg-white/95 border-slate-200 shadow-sm space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                <Copy className="w-4 h-4 stroke-[2.5]" />
+              </div>
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
+                  Complete History & Backup
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Copy all workouts, diet logs, body measurements, and weight history in 1-click
+                </p>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                haptics.tick();
+                setIsCopyHistoryOpen(true);
+              }}
+              className="text-xs font-black min-h-[44px] border-purple-200 text-purple-800 bg-purple-50/70 hover:bg-purple-100 shrink-0 self-start sm:self-auto"
+            >
+              <Copy className="w-4 h-4 mr-1.5 text-purple-600" /> Copy All History
+            </Button>
+          </div>
+        </GlassCard>
+
         <Button
           type="submit"
           isLoading={isSaving}
@@ -610,6 +644,13 @@ export const ProfilePage = () => {
       <AvatarPickerSheet
         open={isAvatarSheetOpen}
         onOpenChange={setIsAvatarSheetOpen}
+      />
+
+      {/* Copy All History Modal */}
+      <CopyAllHistoryModal
+        open={isCopyHistoryOpen}
+        onOpenChange={setIsCopyHistoryOpen}
+        initialScope="all"
       />
     </div>
   );

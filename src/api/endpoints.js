@@ -131,6 +131,7 @@ export const progressApi = {
   saveMetrics: (data) => api.post("/progress/metrics", data),
   uploadPhoto: (data) => api.post("/progress/photo", data),
   getProgressHistory: (period = "month") => api.get(`/progress/history?period=${period}`),
+  getAllHistory: (params) => api.get("/progress/all-history", { params }),
   // Weight tracking
   upsertWeight: (data) => api.put("/progress/weight", data),
   getWeightLogs: (params) => api.get("/progress/weight", { params }),

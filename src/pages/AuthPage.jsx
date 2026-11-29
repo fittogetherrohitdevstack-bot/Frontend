@@ -1,67 +1,72 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Button } from "../components/ui/Button";
 import { GlassCard } from "../components/ui/GlassCard";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { haptics } from "../motion/Haptics";
+import { FitnessRegistrationOnboarding } from "../components/onboarding/FitnessRegistrationOnboarding";
 
-export const AuthPage = () => {
-  const { login, register } = useAuth();
-  const [isLogin, setIsLogin] = useState(true);
+export const AuthPage = ({ defaultMode = "login" }) => {
+  const [searchParams] = useSearchParams();
+  const urlMode = searchParams.get("mode");
+  const inviteCode = searchParams.get("invite") || searchParams.get("code") || "";
+
+  const { login } = useAuth();
+  const [isLogin, setIsLogin] = useState(
+    urlMode === "register" || defaultMode === "register" ? false : true
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
   const [formData, setFormData] = useState({
-    name: "",
     email: "",
     password: "",
-    fitnessGoal: "maintenance",
-    currentWeight: 70,
-    targetWeight: 70,
-    height: 175,
-    age: 25,
   });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]:
-        name === "age" ||
-        name === "height" ||
-        name === "currentWeight" ||
-        name === "targetWeight"
-          ? Number(value)
-          : value,
+      [name]: value,
     }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setIsLoading(true);
 
     try {
       const trimmedEmail = formData.email.trim();
-      if (isLogin) {
-        await login({ email: trimmedEmail, password: formData.password });
-      } else {
-        await register({ ...formData, email: trimmedEmail });
-      }
+      await login({ email: trimmedEmail, password: formData.password });
     } catch (err) {
       setError(
         err.response?.data?.message ||
           (!err.response
             ? "Cannot reach server. Please ensure the backend server is running."
-            : "Authentication failed. Please check your inputs.")
+            : "Invalid email or password.")
       );
     } finally {
       setIsLoading(false);
     }
   };
+
+  // If registering, render the interactive, animated fitness onboarding experience
+  if (!isLogin) {
+    return (
+      <FitnessRegistrationOnboarding
+        onSwitchToLogin={() => {
+          haptics.tick();
+          setIsLogin(true);
+          setError("");
+        }}
+        initialInviteCode={inviteCode}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F4F6FB] text-slate-900 flex flex-col justify-center items-center px-4 py-8 relative overflow-hidden selection:bg-lime-500 selection:text-white">
@@ -87,8 +92,13 @@ export const AuthPage = () => {
           </p>
         </div>
 
-        {/* Card Form */}
+        {/* Login Form Card */}
         <GlassCard glow="lime" className="p-6 sm:p-8 bg-white/95 border-slate-200/90 shadow-lg">
+          <div className="mb-4">
+            <h2 className="text-lg font-black text-slate-900">Sign In to Your Account</h2>
+            <p className="text-xs text-slate-500">Welcome back! Pick up your streaks and sessions.</p>
+          </div>
+
           <AnimatePresence>
             {error && (
               <motion.div
@@ -102,24 +112,7 @@ export const AuthPage = () => {
             )}
           </AnimatePresence>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="e.g. Alex Rivera"
-                  className="w-full min-h-[46px] px-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-lime-500 focus:bg-white focus:shadow-xs transition-all text-sm font-medium"
-                />
-              </div>
-            )}
-
+          <form onSubmit={handleLoginSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
                 Email Address
@@ -132,7 +125,7 @@ export const AuthPage = () => {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="name@example.com"
-                className="w-full min-h-[46px] px-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-lime-500 focus:bg-white focus:shadow-xs transition-all text-sm font-medium"
+                className="w-full min-h-[46px] px-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:bg-white focus:shadow-xs transition-all text-sm font-medium"
               />
             </div>
 
@@ -141,25 +134,22 @@ export const AuthPage = () => {
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                   Password
                 </label>
-                {isLogin && (
-                  <Link
-                    to="/forgot-password"
-                    className="text-xs font-bold text-lime-700 hover:text-lime-800 transition-colors cursor-pointer"
-                  >
-                    Forgot password?
-                  </Link>
-                )}
+                <Link
+                  to="/forgot-password"
+                  className="text-xs font-bold text-purple-700 hover:text-purple-800 transition-colors cursor-pointer"
+                >
+                  Forgot password?
+                </Link>
               </div>
               <div className="relative">
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
                   required
-                  minLength={6}
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="••••••••"
-                  className="w-full min-h-[46px] pl-4 pr-11 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-lime-500 focus:bg-white focus:shadow-xs transition-all text-sm font-medium"
+                  className="w-full min-h-[46px] pl-4 pr-11 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:bg-white focus:shadow-xs transition-all text-sm font-medium"
                 />
                 <button
                   type="button"
@@ -172,67 +162,33 @@ export const AuthPage = () => {
               </div>
             </div>
 
-            {!isLogin && (
-              <div className="space-y-3 pt-2 border-t border-slate-100">
-                <span className="text-[10px] font-black uppercase tracking-widest text-lime-700">
-                  Fitness Baseline & Targets
-                </span>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs text-slate-600 mb-1 font-semibold">Goal</label>
-                    <select
-                      name="fitnessGoal"
-                      value={formData.fitnessGoal}
-                      onChange={handleChange}
-                      className="w-full min-h-[44px] px-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:outline-none focus:border-lime-500 focus:bg-white"
-                    >
-                      <option value="fat_loss">Fat Loss</option>
-                      <option value="muscle_gain">Muscle Gain</option>
-                      <option value="maintenance">Maintenance</option>
-                      <option value="strength">Strength</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs text-slate-600 mb-1 font-semibold">Weight (kg)</label>
-                    <input
-                      type="number"
-                      name="currentWeight"
-                      inputMode="decimal"
-                      value={formData.currentWeight}
-                      onChange={handleChange}
-                      className="w-full min-h-[44px] px-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-lime-500 focus:bg-white font-medium"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
             <Button
               type="submit"
               variant="primary"
               size="lg"
               isLoading={isLoading}
-              className="w-full mt-2 min-h-[48px] font-extrabold text-sm shadow-md"
+              className="w-full mt-2 min-h-[48px] font-extrabold text-sm shadow-md cursor-pointer justify-center"
             >
-              {isLogin ? "Sign In to FitTogether" : "Create Account & Plan"}
+              <span>Sign In to FitTogether</span>
               <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </form>
 
-          {/* Toggle between Login and Register */}
+          {/* Switch to Interactive Onboarding / Registration */}
           <div className="mt-5 pt-4 border-t border-slate-100 text-center">
             <button
               type="button"
               onClick={() => {
                 haptics.tick();
-                setIsLogin(!isLogin);
+                setIsLogin(false);
                 setError("");
               }}
-              className="min-h-[44px] px-3 py-2 text-xs font-bold text-slate-500 hover:text-lime-700 transition-colors cursor-pointer inline-flex items-center justify-center"
+              className="min-h-[44px] px-3 py-2 text-xs font-bold text-slate-600 hover:text-purple-700 transition-colors cursor-pointer inline-flex items-center justify-center gap-1 group"
             >
-              {isLogin
-                ? "Don't have an account yet? Register here"
-                : "Already have an account? Sign In"}
+              <span>New to FitTogether?</span>
+              <span className="text-purple-700 font-black group-hover:underline">
+                Start Onboarding Journey →
+              </span>
             </button>
           </div>
         </GlassCard>

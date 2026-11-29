@@ -2,6 +2,7 @@ import api from "./client";
 
 // Auth & User
 export const authApi = {
+  checkEmail: (data) => api.post("/auth/check-email", data),
   register: (data) => api.post("/auth/register", data),
   login: (data) => api.post("/auth/login", data),
   refresh: () => api.post("/auth/refresh"),

@@ -67,7 +67,35 @@ export const AppRoutes = () => {
           ) : isAuthenticated ? (
             <Navigate to="/" replace />
           ) : (
-            <AuthPage />
+            <AuthPage defaultMode="login" />
+          )
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          isLoading ? (
+            <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center">
+              <div className="w-10 h-10 border-4 border-lime-500 border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : isAuthenticated ? (
+            <Navigate to="/" replace />
+          ) : (
+            <AuthPage defaultMode="register" />
+          )
+        }
+      />
+      <Route
+        path="/onboarding"
+        element={
+          isLoading ? (
+            <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center">
+              <div className="w-10 h-10 border-4 border-lime-500 border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : isAuthenticated ? (
+            <Navigate to="/" replace />
+          ) : (
+            <AuthPage defaultMode="register" />
           )
         }
       />

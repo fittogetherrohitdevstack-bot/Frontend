@@ -45,6 +45,7 @@ import {
 } from "recharts";
 import { motion } from "motion/react";
 import { haptics } from "../motion/Haptics";
+import { cardHoverProps, buttonPressProps } from "../motion";
 
 export const ProgressPage = () => {
   const navigate = useNavigate();
@@ -190,50 +191,60 @@ export const ProgressPage = () => {
 
       {/* Quick Action Floating Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-        <Button
-          variant="secondary"
-          onClick={() => navigate("/sleep")}
-          className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
-        >
-          <Moon className="w-4 h-4 text-indigo-600" />
-          <span>Sleep &amp; Rest</span>
-        </Button>
+        <motion.div whileHover={cardHoverProps} whileTap={buttonPressProps} className="h-full">
+          <Button
+            variant="secondary"
+            onClick={() => navigate("/sleep")}
+            className="w-full h-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
+          >
+            <Moon className="w-4 h-4 text-indigo-600" />
+            <span>Sleep &amp; Rest</span>
+          </Button>
+        </motion.div>
 
-        <Button
-          variant="secondary"
-          onClick={() => navigate("/weight")}
-          className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
-        >
-          <Scale className="w-4 h-4 text-lime-600" />
-          <span>Log Weight</span>
-        </Button>
+        <motion.div whileHover={cardHoverProps} whileTap={buttonPressProps} className="h-full">
+          <Button
+            variant="secondary"
+            onClick={() => navigate("/weight")}
+            className="w-full h-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
+          >
+            <Scale className="w-4 h-4 text-lime-600" />
+            <span>Log Weight</span>
+          </Button>
+        </motion.div>
 
-        <Button
-          variant="secondary"
-          onClick={() => navigate("/measurements")}
-          className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
-        >
-          <Ruler className="w-4 h-4 text-violet-600" />
-          <span>Weekly Check-in</span>
-        </Button>
+        <motion.div whileHover={cardHoverProps} whileTap={buttonPressProps} className="h-full">
+          <Button
+            variant="secondary"
+            onClick={() => navigate("/measurements")}
+            className="w-full h-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
+          >
+            <Ruler className="w-4 h-4 text-violet-600" />
+            <span>Weekly Check-in</span>
+          </Button>
+        </motion.div>
 
-        <Button
-          variant="secondary"
-          onClick={() => navigate("/photos")}
-          className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
-        >
-          <Camera className="w-4 h-4 text-sky-600" />
-          <span>Bi-Weekly Photos</span>
-        </Button>
+        <motion.div whileHover={cardHoverProps} whileTap={buttonPressProps} className="h-full">
+          <Button
+            variant="secondary"
+            onClick={() => navigate("/photos")}
+            className="w-full h-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
+          >
+            <Camera className="w-4 h-4 text-sky-600" />
+            <span>Bi-Weekly Photos</span>
+          </Button>
+        </motion.div>
 
-        <Button
-          variant="secondary"
-          onClick={() => navigate("/tracker")}
-          className="col-span-2 sm:col-span-1 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
-        >
-          <UtensilsCrossed className="w-4 h-4 text-emerald-600" />
-          <span>Diet Tracker</span>
-        </Button>
+        <motion.div whileHover={cardHoverProps} whileTap={buttonPressProps} className="col-span-2 sm:col-span-1 h-full">
+          <Button
+            variant="secondary"
+            onClick={() => navigate("/tracker")}
+            className="w-full h-full bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
+          >
+            <UtensilsCrossed className="w-4 h-4 text-emerald-600" />
+            <span>Diet Tracker</span>
+          </Button>
+        </motion.div>
       </div>
 
       {/* Strength & Muscle Map Spotlight Banner */}

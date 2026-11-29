@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { dietApi, progressApi, workoutApi, groupApi, weightApi, measurementApi, authApi, mealChartApi, sleepApi } from "../api/endpoints";
+import { dietApi, progressApi, workoutApi, groupApi, weightApi, measurementApi, authApi, sleepApi } from "../api/endpoints";
 import { getLocalDateString } from "../utils/date";
 import { useGroup } from "../context/GroupContext";
 import { useAuth } from "../context/AuthContext";
@@ -14,8 +14,6 @@ import { Chip } from "../components/ui/Chip";
 import { EmptyState } from "../components/ui/EmptyState";
 import { AnimatedNumber } from "../motion/AnimatedNumber";
 import { FadeUp } from "../motion";
-import { MealSwipeCard } from "../components/dashboard/MealSwipeCard";
-import { AiMealQuickLogModal } from "../components/dashboard/AiMealQuickLogModal";
 import { ThisWeekCard } from "../components/targets/ThisWeekCard";
 import { DueTodayStrip } from "../components/reminders/DueTodayStrip";
 import { FitnessActivityHeatmap } from "../components/workouts/FitnessActivityHeatmap";
@@ -38,7 +36,6 @@ import {
   Scale,
   Ruler,
   Snowflake,
-  Copy,
   Moon,
 } from "lucide-react";
 
@@ -48,8 +45,7 @@ export const DashboardPage = () => {
   const { user, profile } = useAuth();
   const { activeGroup } = useGroup();
   const hideWeight = Boolean(profile?.hideWeightNumbers);
-  const perfectDayCelebrated = useRef(false);
-  const [showAiMealModal, setShowAiMealModal] = useState(false);
+  const ringsCelebrated = useRef(false);
 
   // 1. Fetch individual dashboard summary
   const { data: summary, isLoading: isSummaryLoading } = useQuery({
@@ -61,16 +57,7 @@ export const DashboardPage = () => {
     refetchInterval: 20000,
   });
 
-  // 2. Fetch today's meal log snapshot
-  const { data: mealLogData, isLoading: isMealLogLoading } = useQuery({
-    queryKey: ["today-meal-log"],
-    queryFn: async () => {
-      const res = await dietApi.getOrCreateMealLog();
-      return res.data?.data;
-    },
-  });
-
-  // 3. Fetch group dashboard pulse
+  // 2. Fetch group dashboard pulse
   const { data: groupPulse } = useQuery({
     queryKey: ["group-dashboard", activeGroup?._id],
     queryFn: async () => {
@@ -114,45 +101,6 @@ export const DashboardPage = () => {
     queryClient.invalidateQueries({ queryKey: ["group-leaderboard"] });
     queryClient.invalidateQueries({ queryKey: ["group-challenges"] });
   };
-
-  // Meal status update mutation
-  const mealStatusMutation = useMutation({
-    mutationFn: async ({ mealId, status }) => {
-      const logId = mealLogData?.mealLog?._id;
-      if (!logId) throw new Error("No active meal log found");
-      return dietApi.updateMealStatus(logId, { mealId, status });
-    },
-    onSuccess: (res, { mealId, status }) => {
-      queryClient.invalidateQueries({ queryKey: ["my-dashboard-summary"] });
-      queryClient.invalidateQueries({ queryKey: ["today-meal-log"] });
-      queryClient.invalidateQueries({ queryKey: ["meal-day-chart"] });
-      queryClient.invalidateQueries({ queryKey: ["meal-summary"] });
-      invalidateSquadQueries();
-
-      if (status === "eaten") {
-        haptics.eaten();
-        toast.success("Meal logged as eaten! 🔥", {
-          action: {
-            label: "Undo",
-            onClick: () => mealStatusMutation.mutate({ mealId, status: "pending" }),
-          },
-          duration: 4000,
-        });
-      } else if (status === "skipped") {
-        haptics.tick();
-        toast("Meal marked as skipped", {
-          action: {
-            label: "Undo",
-            onClick: () => mealStatusMutation.mutate({ mealId, status: "pending" }),
-          },
-        });
-      }
-    },
-    onError: (err) => {
-      haptics.warning();
-      toast.error(err.response?.data?.message || "Failed to update meal status");
-    },
-  });
 
   // Quick add water mutation
   const waterMutation = useMutation({
@@ -203,27 +151,6 @@ export const DashboardPage = () => {
     },
   });
 
-  // Phase 7: One-tap "Same as yesterday" for meals
-  const copyYesterdayMealsMutation = useMutation({
-    mutationFn: async () => {
-      const tz = user?.timezone || "Asia/Kolkata";
-      const today = getLocalDateString(new Date(), tz);
-      const yDate = new Date(Date.now() - 86400000);
-      const yesterday = getLocalDateString(yDate, tz);
-      return mealChartApi.copyChart({ sourceDate: yesterday, targetDates: [today] });
-    },
-    onSuccess: () => {
-      haptics.goal();
-      toast.success("Copied yesterday's meals into today! 🍽️");
-      queryClient.invalidateQueries({ queryKey: ["today-meal-log"] });
-      queryClient.invalidateQueries({ queryKey: ["my-dashboard-summary"] });
-      invalidateSquadQueries();
-    },
-    onError: (err) => {
-      toast.error(err.response?.data?.message || "No meal log found from yesterday to copy");
-    },
-  });
-
   // Extract nutrition stats
   const nutrition = summary?.nutrition || {};
   const targets = nutrition.targets || { calories: 2200, protein: 140, carbs: 250, fats: 60 };
@@ -232,15 +159,15 @@ export const DashboardPage = () => {
   const workout = summary?.workout;
   const streak = summary?.streak || 0;
 
-  const meals = mealLogData?.mealLog?.meals || [];
-  const eatenMealsCount = meals.filter((m) => m.status === "eaten").length;
-  const totalMealsCount = meals.length;
-  const isPerfectDay = totalMealsCount > 0 && eatenMealsCount === totalMealsCount;
+  const allRingsMet =
+    actual.calories >= targets.calories &&
+    actual.protein >= targets.protein &&
+    water.consumedMl >= water.targetMl;
 
-  // Perfect day celebration effect
+  // Perfect day rings celebration effect
   useEffect(() => {
-    if (isPerfectDay && !perfectDayCelebrated.current) {
-      perfectDayCelebrated.current = true;
+    if (allRingsMet && !ringsCelebrated.current) {
+      ringsCelebrated.current = true;
       haptics.goal();
       confetti({
         particleCount: 120,
@@ -249,7 +176,7 @@ export const DashboardPage = () => {
         origin: { y: 0.5 },
       });
     }
-  }, [isPerfectDay]);
+  }, [allRingsMet]);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -358,19 +285,6 @@ export const DashboardPage = () => {
               <Snowflake className="w-3.5 h-3.5" />
               {summary?.streakDetails?.freezeAvailable ? "Freeze" : "Used"}
             </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                haptics.tick();
-                setShowAiMealModal(true);
-              }}
-              title="Quickly log meals with AI"
-              className="min-h-[40px] sm:min-h-[34px] px-3 py-1 rounded-xl text-xs sm:text-[11px] font-extrabold inline-flex items-center gap-1 border border-lime-300 bg-lime-100/90 text-lime-900 hover:bg-lime-200 transition-all cursor-pointer shadow-2xs"
-            >
-              <Zap className="w-3.5 h-3.5 fill-lime-600 text-lime-600" />
-              <span>AI Log</span>
-            </button>
           </div>
         </div>
       </FadeUp>
@@ -471,107 +385,8 @@ export const DashboardPage = () => {
         <ThisWeekCard />
       </FadeUp>
 
-      {/* 3. TODAY'S MEALS: SWIPE-TO-COMPLETE CAROUSEL / LIST */}
-      <FadeUp delay={0.15}>
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-lime-100 border border-lime-300 flex items-center justify-center text-lime-700 shadow-xs shrink-0">
-                <UtensilsCrossed className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Today's Meals</h3>
-                <span className="text-xs text-slate-500 font-medium block">
-                  Swipe right to mark eaten, swipe left to skip
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  haptics.tick();
-                  setShowAiMealModal(true);
-                }}
-                className="min-h-[34px] px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-lime-500 via-emerald-500 to-teal-500 text-slate-950 shadow-xs hover:opacity-95 inline-flex items-center gap-1.5 cursor-pointer transition-all border border-lime-300"
-                title="Type what you ate and let AI auto-calculate nutrients & log it"
-              >
-                <Zap className="w-3.5 h-3.5 fill-slate-950 text-slate-950" />
-                <span>AI Quick Log</span>
-              </button>
-
-              <button
-                type="button"
-                disabled={copyYesterdayMealsMutation.isPending}
-                onClick={() => copyYesterdayMealsMutation.mutate()}
-                className="min-h-[34px] px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer transition-colors"
-                title="Copy yesterday's meals in 1 tap"
-              >
-                <Copy className="w-3 h-3 text-lime-600" />
-                Same as Yesterday
-              </button>
-              <span className="text-xs font-extrabold text-lime-800 bg-lime-100 px-3 py-1 rounded-full border border-lime-300 shadow-xs">
-                {eatenMealsCount} / {totalMealsCount} Done
-              </span>
-            </div>
-          </div>
-
-          {/* Perfect Day Banner */}
-          <AnimatePresence>
-            {isPerfectDay && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="p-3.5 sm:p-4 rounded-3xl bg-gradient-to-r from-lime-100 via-emerald-50 to-teal-100 border border-lime-300 shadow-sm flex items-center justify-between gap-3 backdrop-blur-xl"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#84CC16] text-white flex items-center justify-center font-black shadow-md shadow-lime-500/30">
-                    <Trophy className="w-5 h-5 stroke-[2.5]" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-black text-slate-900 uppercase tracking-wider">
-                      Perfect Fuel Day Unlocked! ⚡
-                    </h4>
-                    <p className="text-xs text-slate-600 font-medium">
-                      100% meal target hit. Streak and bonus points applied!
-                    </p>
-                  </div>
-                </div>
-                <Sparkles className="w-6 h-6 text-lime-600 animate-spin" style={{ animationDuration: "8s" }} />
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Meal Cards List */}
-          {meals.length > 0 ? (
-            <div className="space-y-3">
-              {meals.map((meal) => (
-                <MealSwipeCard
-                  key={meal.mealId || meal._id}
-                  meal={meal}
-                  onStatusChange={(mealId, status) => {
-                    mealStatusMutation.mutate({ mealId, status });
-                  }}
-                  isUpdating={mealStatusMutation.isPending}
-                />
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              icon={UtensilsCrossed}
-              title="No Meal Plan for Today"
-              description="Activate a weekly diet plan to view and swipe your scheduled meals here."
-              actionLabel="Go to Diet Planner"
-              onAction={() => navigate("/diet")}
-            />
-          )}
-        </div>
-      </FadeUp>
-
-      {/* 4. BENTO TILES ROW: WATER, WORKOUT, WEIGHT & MEASUREMENTS (Balanced 2x2 Bento Grid on Desktop) */}
-      <FadeUp delay={0.2}>
+      {/* 3. BENTO TILES ROW: WATER, WORKOUT, WEIGHT & MEASUREMENTS (Balanced 2x2 Bento Grid on Desktop) */}
+      <FadeUp delay={0.16}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6">
           {/* Tile 1: Hydration Tile (Cool Cyan) */}
           <GlassCard glow="cyan" className="flex flex-col justify-between p-4 sm:p-6 h-full shadow-sm hover:shadow-md transition-shadow">
@@ -1029,12 +844,6 @@ export const DashboardPage = () => {
           </GlassCard>
         </FadeUp>
       )}
-
-      {/* 8. AI MEAL QUICK-LOG MODAL */}
-      <AiMealQuickLogModal
-        isOpen={showAiMealModal}
-        onClose={() => setShowAiMealModal(false)}
-      />
     </div>
   );
 };

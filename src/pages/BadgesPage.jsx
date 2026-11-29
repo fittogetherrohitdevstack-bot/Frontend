@@ -25,6 +25,7 @@ import {
 import { motion } from "motion/react";
 import confetti from "canvas-confetti";
 import { haptics } from "../motion/Haptics";
+import { staggerContainerVariants, cardItemVariants, cardHoverProps } from "../motion";
 import { toast } from "sonner";
 import { NotificationCenter } from "../components/notifications/NotificationCenter";
 
@@ -185,55 +186,61 @@ export const BadgesPage = () => {
               <Skeleton className="h-28 w-full rounded-3xl" />
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <motion.div
+              variants={staggerContainerVariants}
+              initial="hidden"
+              animate="visible"
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3.5"
+            >
               {badges.map((b) => (
-                <GlassCard
-                  key={b.code}
-                  className={`p-4 sm:p-5 transition-all flex items-start gap-3.5 ${
-                    b.isEarned
-                      ? "border-amber-300/80 bg-amber-50/40 shadow-xs"
-                      : "border-slate-200 bg-white/70 opacity-65"
-                  }`}
-                >
-                  <div
-                    className={`w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 border ${
+                <motion.div key={b.code} variants={cardItemVariants} whileHover={cardHoverProps}>
+                  <GlassCard
+                    className={`p-4 sm:p-5 transition-all flex items-start gap-3.5 h-full ${
                       b.isEarned
-                        ? "bg-amber-100 border-amber-300 shadow-sm"
-                        : "bg-slate-100 border-slate-200 text-slate-400"
+                        ? "border-amber-300/80 bg-amber-50/40 shadow-xs"
+                        : "border-slate-200 bg-white/70 opacity-65"
                     }`}
                   >
-                    {b.isEarned ? (
-                      getBadgeIcon(b.icon)
-                    ) : (
-                      <Lock className="w-5 h-5 text-slate-400 stroke-[2.5]" />
-                    )}
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <h4 className="font-extrabold text-slate-900 text-sm leading-tight">
-                        {b.name}
-                      </h4>
+                    <div
+                      className={`w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 border ${
+                        b.isEarned
+                          ? "bg-amber-100 border-amber-300 shadow-sm"
+                          : "bg-slate-100 border-slate-200 text-slate-400"
+                      }`}
+                    >
                       {b.isEarned ? (
-                        <span className="text-[10px] text-amber-800 font-black bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full shrink-0">
-                          Unlocked
-                        </span>
+                        getBadgeIcon(b.icon)
                       ) : (
-                        <span className="text-[10px] text-slate-400 font-bold bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
-                          Locked
+                        <Lock className="w-5 h-5 text-slate-400 stroke-[2.5]" />
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <h4 className="font-extrabold text-slate-900 text-sm leading-tight">
+                          {b.name}
+                        </h4>
+                        {b.isEarned ? (
+                          <span className="text-[10px] text-amber-800 font-black bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full shrink-0">
+                            Unlocked
+                          </span>
+                        ) : (
+                          <span className="text-[10px] text-slate-400 font-bold bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
+                            Locked
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1 leading-snug">{b.description}</p>
+                      {b.earnedAt && (
+                        <span className="text-[10px] font-medium text-slate-400 mt-2 block">
+                          Unlocked on {new Date(b.earnedAt).toLocaleDateString()}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 mt-1 leading-snug">{b.description}</p>
-                    {b.earnedAt && (
-                      <span className="text-[10px] font-medium text-slate-400 mt-2 block">
-                        Unlocked on {new Date(b.earnedAt).toLocaleDateString()}
-                      </span>
-                    )}
-                  </div>
-                </GlassCard>
+                  </GlassCard>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           )}
         </div>
       )}

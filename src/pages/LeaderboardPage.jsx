@@ -21,6 +21,7 @@ import {
 import { motion } from "motion/react";
 import { haptics } from "../motion/Haptics";
 import AnimatedNumber from "../motion/AnimatedNumber";
+import { staggerContainerVariants, cardItemVariants, cardHoverProps } from "../motion";
 
 export const LeaderboardPage = () => {
   const { activeGroup } = useGroup();
@@ -220,110 +221,120 @@ export const LeaderboardPage = () => {
           )}
 
           {/* Full Rankings List */}
-          <div className="space-y-2.5">
+          <motion.div
+            variants={staggerContainerVariants}
+            initial="hidden"
+            animate="visible"
+            className="space-y-2.5"
+          >
             {leaderboardData.map((item) => {
               const isFirst = item.rank === 1;
               return (
-                <GlassCard
+                <motion.div
                   key={item.userId}
-                  className={`p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${
-                    isFirst
-                      ? "bg-amber-50/40 border-amber-300/80 shadow-xs"
-                      : "bg-white/95 border-slate-200/90"
-                  }`}
+                  variants={cardItemVariants}
+                  {...cardHoverProps}
                 >
-                  {/* Left: Rank & User */}
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 flex items-center justify-center shrink-0">
-                      {item.rank === 1 ? (
-                        <span className="text-xl">🥇</span>
-                      ) : item.rank === 2 ? (
-                        <span className="text-xl">🥈</span>
-                      ) : item.rank === 3 ? (
-                        <span className="text-xl">🥉</span>
-                      ) : (
-                        <span className="text-xs font-black text-slate-400">#{item.rank}</span>
-                      )}
-                    </div>
-
-                    <div
-                      className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs shrink-0 ${
-                        isFirst
-                          ? "bg-amber-100 text-amber-800 border border-amber-300"
-                          : "bg-slate-100 text-slate-700 border border-slate-200"
-                      }`}
-                    >
-                      {item.name?.slice(0, 2).toUpperCase()}
-                    </div>
-
-                    <div>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <h4 className="font-extrabold text-slate-900 text-sm leading-tight">
-                          {item.name}
-                        </h4>
-                        {item.rankDelta > 0 && (
-                          <motion.span
-                            initial={{ scale: 0.8, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700"
-                          >
-                            ▲ +{item.rankDelta}
-                          </motion.span>
-                        )}
-                        {item.rankDelta < 0 && (
-                          <motion.span
-                            initial={{ scale: 0.8, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700"
-                          >
-                            ▼ {item.rankDelta}
-                          </motion.span>
+                  <GlassCard
+                    className={`p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${
+                      isFirst
+                        ? "bg-amber-50/40 border-amber-300/80 shadow-xs"
+                        : "bg-white/95 border-slate-200/90"
+                    }`}
+                  >
+                    {/* Left: Rank & User */}
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 flex items-center justify-center shrink-0">
+                        {item.rank === 1 ? (
+                          <span className="text-xl">🥇</span>
+                        ) : item.rank === 2 ? (
+                          <span className="text-xl">🥈</span>
+                        ) : item.rank === 3 ? (
+                          <span className="text-xl">🥉</span>
+                        ) : (
+                          <span className="text-xs font-black text-slate-400">#{item.rank}</span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                        <span className="text-[10px] font-bold text-lime-800 bg-lime-100 px-2 py-0.2 rounded-full border border-lime-300">
-                          {item.consistencyPercent}% Consistency
-                        </span>
-                        {item.currentStreak > 0 && (
-                          <span className="text-[10px] font-bold text-orange-700 bg-orange-50 px-1.5 py-0.2 rounded-full border border-orange-200 inline-flex items-center gap-0.5">
-                            <Flame className="w-2.5 h-2.5 fill-orange-500 text-orange-500" />
-                            {item.currentStreak}d
+
+                      <div
+                        className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs shrink-0 ${
+                          isFirst
+                            ? "bg-amber-100 text-amber-800 border border-amber-300"
+                            : "bg-slate-100 text-slate-700 border border-slate-200"
+                        }`}
+                      >
+                        {item.name?.slice(0, 2).toUpperCase()}
+                      </div>
+
+                      <div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h4 className="font-extrabold text-slate-900 text-sm leading-tight">
+                            {item.name}
+                          </h4>
+                          {item.rankDelta > 0 && (
+                            <motion.span
+                              initial={{ scale: 0.8, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700"
+                            >
+                              ▲ +{item.rankDelta}
+                            </motion.span>
+                          )}
+                          {item.rankDelta < 0 && (
+                            <motion.span
+                              initial={{ scale: 0.8, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-700"
+                            >
+                              ▼ {item.rankDelta}
+                            </motion.span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                          <span className="text-[10px] font-bold text-lime-800 bg-lime-100 px-2 py-0.2 rounded-full border border-lime-300">
+                            {item.consistencyPercent}% Consistency
                           </span>
-                        )}
-                        <span className="text-[10px] font-medium text-slate-500">
-                          {item.loggedDays} days logged
+                          {item.currentStreak > 0 && (
+                            <span className="text-[10px] font-bold text-orange-700 bg-orange-50 px-1.5 py-0.2 rounded-full border border-orange-200 inline-flex items-center gap-0.5">
+                              <Flame className="w-2.5 h-2.5 fill-orange-500 text-orange-500" />
+                              {item.currentStreak}d
+                            </span>
+                          )}
+                          <span className="text-[10px] font-medium text-slate-500">
+                            {item.loggedDays} days logged
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right: Points Breakdown */}
+                    <div className="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                      <div className="flex items-center gap-3 text-xs text-slate-500 font-semibold">
+                        <span className="flex items-center gap-1" title="Meal Points">
+                          <UtensilsCrossed className="w-3.5 h-3.5 text-lime-600" />
+                          {item.mealPoints}
+                        </span>
+                        <span className="flex items-center gap-1" title="Workout Points">
+                          <Dumbbell className="w-3.5 h-3.5 text-purple-600" />
+                          {item.workoutPoints}
+                        </span>
+                        <span className="flex items-center gap-1" title="Water Points">
+                          <Droplets className="w-3.5 h-3.5 text-cyan-600" />
+                          {item.waterPoints}
+                        </span>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <span className="text-base font-black text-amber-600 block tabular-nums">
+                          {item.totalPoints} <span className="text-xs font-normal text-slate-400">pts</span>
                         </span>
                       </div>
                     </div>
-                  </div>
-
-                  {/* Right: Points Breakdown */}
-                  <div className="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                    <div className="flex items-center gap-3 text-xs text-slate-500 font-semibold">
-                      <span className="flex items-center gap-1" title="Meal Points">
-                        <UtensilsCrossed className="w-3.5 h-3.5 text-lime-600" />
-                        {item.mealPoints}
-                      </span>
-                      <span className="flex items-center gap-1" title="Workout Points">
-                        <Dumbbell className="w-3.5 h-3.5 text-purple-600" />
-                        {item.workoutPoints}
-                      </span>
-                      <span className="flex items-center gap-1" title="Water Points">
-                        <Droplets className="w-3.5 h-3.5 text-cyan-600" />
-                        {item.waterPoints}
-                      </span>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <span className="text-base font-black text-amber-600 block tabular-nums">
-                        {item.totalPoints} <span className="text-xs font-normal text-slate-400">pts</span>
-                      </span>
-                    </div>
-                  </div>
-                </GlassCard>
+                  </GlassCard>
+                </motion.div>
               );
             })}
-          </div>
+          </motion.div>
 
           {period === "week" && weeklyStakes?.enabled && weeklyStakes?.forfeitText && (
             <GlassCard className="p-4 bg-gradient-to-r from-rose-50 to-amber-50 border-rose-200">

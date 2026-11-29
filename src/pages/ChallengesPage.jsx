@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import { haptics } from "../motion/Haptics";
+import { staggerContainerVariants, cardItemVariants, cardHoverProps } from "../motion";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
 
@@ -159,81 +160,89 @@ export const ChallengesPage = () => {
             <p className="text-slate-400 text-xs mt-1">Tap the button above to launch one for your squad!</p>
           </GlassCard>
         ) : (
-          challenges.map((c) => {
-            const percent = Math.min(100, Math.round(((c.myProgress || 0) / c.target) * 100));
+          <motion.div
+            variants={staggerContainerVariants}
+            initial="hidden"
+            animate="visible"
+            className="space-y-4"
+          >
+            {challenges.map((c) => {
+              const percent = Math.min(100, Math.round(((c.myProgress || 0) / c.target) * 100));
 
-            return (
-              <GlassCard
-                key={c._id}
-                className="p-4 sm:p-6 bg-white/95 border-slate-200 shadow-[0_8px_30px_rgba(15,23,42,0.06)] space-y-4"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] uppercase font-black text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full border border-purple-300">
-                        {c.challengeType.replace("_", " ")}
-                      </span>
-                      <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                        {c.startDate} to {c.endDate}
-                      </span>
+              return (
+                <motion.div key={c._id} variants={cardItemVariants} whileHover={cardHoverProps}>
+                  <GlassCard
+                    className="p-4 sm:p-6 bg-white/95 border-slate-200 shadow-[0_8px_30px_rgba(15,23,42,0.06)] space-y-4"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[11px] uppercase font-black text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full border border-purple-300">
+                            {c.challengeType.replace("_", " ")}
+                          </span>
+                          <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
+                            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                            {c.startDate} to {c.endDate}
+                          </span>
+                        </div>
+
+                        <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mt-1">{c.title}</h3>
+                        <p className="text-xs text-slate-500 leading-relaxed max-w-xl">{c.description}</p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => {
+                            haptics.tick();
+                            setSelectedChallengeId(c._id);
+                          }}
+                          className="text-xs font-bold flex-1 sm:flex-initial min-h-[44px]"
+                        >
+                          Standings
+                        </Button>
+                        {!c.isJoined ? (
+                          <Button
+                            size="sm"
+                            isLoading={joinMutation.isPending}
+                            onClick={() => joinMutation.mutate(c._id)}
+                            className="text-xs font-bold shadow-xs flex-1 sm:flex-initial min-h-[44px]"
+                          >
+                            Join Challenge
+                          </Button>
+                        ) : (
+                          <span className="flex items-center justify-center gap-1.5 text-xs text-emerald-800 font-black bg-emerald-100 px-3.5 py-2.5 rounded-xl border border-emerald-300 flex-1 sm:flex-initial min-h-[44px]">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 stroke-[2.5]" /> Participating
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mt-1">{c.title}</h3>
-                    <p className="text-xs text-slate-500 leading-relaxed max-w-xl">{c.description}</p>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => {
-                        haptics.tick();
-                        setSelectedChallengeId(c._id);
-                      }}
-                      className="text-xs font-bold flex-1 sm:flex-initial min-h-[44px]"
-                    >
-                      Standings
-                    </Button>
-                    {!c.isJoined ? (
-                      <Button
-                        size="sm"
-                        isLoading={joinMutation.isPending}
-                        onClick={() => joinMutation.mutate(c._id)}
-                        className="text-xs font-bold shadow-xs flex-1 sm:flex-initial min-h-[44px]"
-                      >
-                        Join Challenge
-                      </Button>
-                    ) : (
-                      <span className="flex items-center justify-center gap-1.5 text-xs text-emerald-800 font-black bg-emerald-100 px-3.5 py-2.5 rounded-xl border border-emerald-300 flex-1 sm:flex-initial min-h-[44px]">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 stroke-[2.5]" /> Participating
-                      </span>
+                    {/* Progress bar */}
+                    {c.isJoined && (
+                      <div className="pt-3 border-t border-slate-100">
+                        <div className="flex justify-between items-center text-xs mb-1.5">
+                          <span className="font-bold text-slate-600">Your Progress</span>
+                          <span className="font-black text-emerald-600 tabular-nums">
+                            {c.myProgress} / {c.target} days ({percent}%)
+                          </span>
+                        </div>
+                        <div className="w-full h-2.5 rounded-full overflow-hidden bg-slate-100 border border-slate-200">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${percent}%` }}
+                            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                            className="h-full bg-gradient-to-r from-purple-500 to-emerald-500 rounded-full"
+                          />
+                        </div>
+                      </div>
                     )}
-                  </div>
-                </div>
-
-                {/* Progress bar */}
-                {c.isJoined && (
-                  <div className="pt-3 border-t border-slate-100">
-                    <div className="flex justify-between items-center text-xs mb-1.5">
-                      <span className="font-bold text-slate-600">Your Progress</span>
-                      <span className="font-black text-emerald-600 tabular-nums">
-                        {c.myProgress} / {c.target} days ({percent}%)
-                      </span>
-                    </div>
-                    <div className="w-full h-2.5 rounded-full overflow-hidden bg-slate-100 border border-slate-200">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${percent}%` }}
-                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                        className="h-full bg-gradient-to-r from-purple-500 to-emerald-500 rounded-full"
-                      />
-                    </div>
-                  </div>
-                )}
-              </GlassCard>
-            );
-          })
+                  </GlassCard>
+                </motion.div>
+              );
+            })}
+          </motion.div>
         )}
       </div>
 

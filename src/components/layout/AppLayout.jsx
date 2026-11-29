@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { haptics } from "../../motion/Haptics";
+import { pageVariants } from "../../motion/animationSystem";
 import { toast } from "sonner";
 import { NotificationPermissionPrompt } from "../notifications/NotificationPermissionPrompt";
 import { notificationManager } from "../../services/notifications/notificationManager";
@@ -303,9 +304,10 @@ export const AppLayout = () => {
         >
           <motion.div
             key={location.pathname}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
+            variants={pageVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             className="w-full"
           >
             <Outlet />

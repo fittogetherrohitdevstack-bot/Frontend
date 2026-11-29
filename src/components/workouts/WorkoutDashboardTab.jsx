@@ -366,6 +366,108 @@ export const WorkoutDashboardTab = ({
         </GlassCard>
       </div>
 
+      {/* 4.5. Fitness Visualizers & Strength Analytics Spotlight */}
+      <GlassCard className="p-4 sm:p-5 bg-gradient-to-br from-purple-500/5 via-indigo-500/5 to-white border border-purple-200/90 rounded-3xl shadow-sm space-y-3.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+              <TrendingUp className="w-4 h-4 stroke-[2.5]" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">
+                  Strength & Progress Visualizers
+                </h3>
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                  New
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">
+                Exercise curves, 14-muscle anatomy map & 52-week activity heatmap
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              haptics.tick();
+              onNavigateTab("analytics", "overview");
+            }}
+            className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-purple-700 hover:text-purple-900 cursor-pointer"
+          >
+            <span>Open Hub</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* 3 Mobile-first Touch Tiles */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+          {/* Tile 1: Strength Progress */}
+          <button
+            type="button"
+            onClick={() => {
+              haptics.selection();
+              onNavigateTab("analytics", "strength");
+            }}
+            className="p-3.5 rounded-2xl bg-white border border-purple-200/80 hover:border-purple-300 shadow-2xs hover:shadow-xs text-left transition-all cursor-pointer flex items-center justify-between min-h-[52px] group"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <Dumbbell className="w-4 h-4 stroke-[2.5]" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-xs font-extrabold text-slate-900 leading-tight">Strength Curves</h4>
+                <p className="text-[11px] text-slate-500 truncate">Max weight, 1RM & volume</p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-purple-400 group-hover:text-purple-700 shrink-0" />
+          </button>
+
+          {/* Tile 2: Muscle Map */}
+          <button
+            type="button"
+            onClick={() => {
+              haptics.selection();
+              onNavigateTab("analytics", "muscle_map");
+            }}
+            className="p-3.5 rounded-2xl bg-white border border-indigo-200/80 hover:border-indigo-300 shadow-2xs hover:shadow-xs text-left transition-all cursor-pointer flex items-center justify-between min-h-[52px] group"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <Sparkles className="w-4 h-4 stroke-[2.5]" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-xs font-extrabold text-slate-900 leading-tight">Muscle Heat Map</h4>
+                <p className="text-[11px] text-slate-500 truncate">14 anatomical muscle zones</p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-indigo-400 group-hover:text-indigo-700 shrink-0" />
+          </button>
+
+          {/* Tile 3: Activity Heatmap */}
+          <button
+            type="button"
+            onClick={() => {
+              haptics.selection();
+              onNavigateTab("analytics", "heatmap");
+            }}
+            className="p-3.5 rounded-2xl bg-white border border-emerald-200/80 hover:border-emerald-300 shadow-2xs hover:shadow-xs text-left transition-all cursor-pointer flex items-center justify-between min-h-[52px] group"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <Calendar className="w-4 h-4 stroke-[2.5]" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-xs font-extrabold text-slate-900 leading-tight">Activity Heatmap</h4>
+                <p className="text-[11px] text-slate-500 truncate">52-week streak & consistency</p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-emerald-400 group-hover:text-emerald-700 shrink-0" />
+          </button>
+        </div>
+      </GlassCard>
+
       {/* 5. Quick Access Shortcuts */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div

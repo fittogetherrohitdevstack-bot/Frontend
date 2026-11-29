@@ -127,6 +127,7 @@ export const AppLayout = () => {
     { label: "Photos", to: "/photos", icon: Camera, color: "text-sky-600" },
     { label: "Water", to: "/water", icon: Droplets, color: "text-cyan-600" },
     { label: "Progress", to: "/progress", icon: TrendingUp, color: "text-emerald-600" },
+    { label: "Strength & Visuals", to: "/workouts?tab=analytics", icon: Sparkles, color: "text-purple-600" },
     { label: "Rankings", to: "/leaderboard", icon: Trophy, color: "text-amber-500" },
     { label: "Challenges", to: "/challenges", icon: Award, color: "text-purple-600" },
     { label: "Reminders", to: "/settings/reminders", icon: Bell, color: "text-indigo-600" },
@@ -402,7 +403,19 @@ export const AppLayout = () => {
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-2 px-1">
                 More Destinations
               </span>
-              <div className="grid grid-cols-4 gap-1.5 text-center">
+              <div className="grid grid-cols-5 gap-1 text-center">
+                <button
+                  onClick={() => {
+                    haptics.tick();
+                    setQuickMenuOpen(false);
+                    navigate("/workouts?tab=analytics");
+                  }}
+                  className="p-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-slate-700 hover:text-purple-800 flex flex-col items-center gap-1 transition-colors cursor-pointer border border-purple-200/60"
+                >
+                  <TrendingUp className="w-4 h-4 text-purple-600" />
+                  <span className="text-[10px] font-bold">Visuals</span>
+                </button>
+
                 <button
                   onClick={() => {
                     haptics.tick();

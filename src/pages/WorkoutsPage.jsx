@@ -37,10 +37,10 @@ import ReusePreviousExercisesModal from "../components/workouts/ReusePreviousExe
 
 const TABS = [
   { id: "dashboard", label: "Dashboard", icon: Activity },
+  { id: "analytics", label: "Analytics & Visuals", icon: TrendingUp, badge: "New" },
   { id: "plans", label: "Plans", icon: Calendar },
   { id: "exercises", label: "Exercises", icon: Dumbbell },
   { id: "history", label: "History", icon: History },
-  { id: "analytics", label: "Analytics", icon: TrendingUp },
   { id: "records", label: "PRs", icon: Trophy },
 ];
 
@@ -386,6 +386,17 @@ export const WorkoutsPage = () => {
                 >
                   <Icon className="w-4 h-4 stroke-[2.5]" />
                   <span>{tab.label}</span>
+                  {tab.badge && (
+                    <span
+                      className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full ${
+                        isActive
+                          ? "bg-white/25 text-white"
+                          : "bg-purple-100 text-purple-700 animate-pulse"
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                  )}
                 </motion.button>
               );
             })}
@@ -407,7 +418,22 @@ export const WorkoutsPage = () => {
                   onStartTodayWorkout={handleStartTodayWorkout}
                   onResumeActiveWorkout={() => setIsLiveTrackerOpen(true)}
                   onMarkRestDay={() => markAttendanceMutation.mutate("rest")}
-                  onNavigateTab={(tabId) => setActiveTab(tabId)}
+                  onNavigateTab={(tabId, subtabId) => {
+                    setActiveTab(tabId);
+                    setSearchParams(
+                      (prev) => {
+                        const next = new URLSearchParams(prev);
+                        next.set("tab", tabId);
+                        if (subtabId) {
+                          next.set("subtab", subtabId);
+                        } else {
+                          next.delete("subtab");
+                        }
+                        return next;
+                      },
+                      { replace: true }
+                    );
+                  }}
                 />
               )}
 

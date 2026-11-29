@@ -18,6 +18,7 @@ import { MealSwipeCard } from "../components/dashboard/MealSwipeCard";
 import { AiMealQuickLogModal } from "../components/dashboard/AiMealQuickLogModal";
 import { ThisWeekCard } from "../components/targets/ThisWeekCard";
 import { DueTodayStrip } from "../components/reminders/DueTodayStrip";
+import { FitnessActivityHeatmap } from "../components/workouts/FitnessActivityHeatmap";
 import { haptics } from "../motion/Haptics";
 import { motion, AnimatePresence } from "motion/react";
 import { toast } from "sonner";
@@ -286,9 +287,17 @@ export const DashboardPage = () => {
             </p>
           </div>
 
-          {/* Quick Streak Flame + Squad Streak + Freeze Card */}
+          {/* Quick Streak Flame (Tap to jump to Heatmap) + Squad Streak + Freeze Card */}
           <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5 bg-white/90 backdrop-blur-xl border border-slate-200/90 px-4 py-2.5 rounded-2xl shadow-[0_2px_12px_rgba(15,23,42,0.05)] w-full sm:w-auto">
-            <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                haptics.selection();
+                document.getElementById("fitness-heatmap")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              title="View full fitness activity heatmap"
+              className="flex items-center gap-3 text-left cursor-pointer hover:opacity-85 transition-opacity"
+            >
               <motion.div
                 whileTap={{ scale: 0.9 }}
                 className="w-10 h-10 rounded-xl bg-orange-100 border border-orange-200 flex items-center justify-center text-orange-600 shadow-xs shrink-0"
@@ -307,7 +316,7 @@ export const DashboardPage = () => {
                   Your Streak {summary?.streakDetails?.longestStreak > 0 ? `· Best ${summary.streakDetails.longestStreak}d` : ""}
                 </p>
               </div>
-            </div>
+            </button>
 
             {activeGroup && (
               <Link
@@ -823,6 +832,13 @@ export const DashboardPage = () => {
               </Link>
             </div>
           </GlassCard>
+        </div>
+      </FadeUp>
+
+      {/* 4.5. INTERACTIVE FITNESS ACTIVITY HEATMAP */}
+      <FadeUp delay={0.23}>
+        <div id="fitness-heatmap" className="scroll-mt-20">
+          <FitnessActivityHeatmap />
         </div>
       </FadeUp>
 

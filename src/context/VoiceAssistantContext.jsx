@@ -310,9 +310,9 @@ export const VoiceAssistantProvider = ({ children }) => {
     [isProcessing, pendingAction, confirmAction, cancelPendingAction, speech]
   );
 
-  // Initialize Speech Recognition Hook
+  // Initialize Speech Recognition Hook (en-IN captures Indian Hinglish + gym terms reliably)
   const recognition = useSpeechRecognition({
-    language: "hi-IN",
+    language: "en-IN",
     continuous: false,
     onFinalResult: (finalText) => {
       processMessage(finalText);

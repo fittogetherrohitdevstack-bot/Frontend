@@ -79,10 +79,10 @@ export const SleepDashboardHero = ({
 
         <div className="relative z-10 space-y-5">
           {/* Top Pill & Action Row */}
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-black uppercase tracking-wider text-indigo-200">
               <Moon className="w-3.5 h-3.5 text-indigo-400 stroke-[2.5]" />
-              <span>Night Recovery & Sleep</span>
+              <span>Night Recovery &amp; Sleep</span>
             </div>
 
             <button
@@ -144,7 +144,7 @@ export const SleepDashboardHero = ({
             </div>
 
             {/* Circular Recovery / Readiness Gauge */}
-            <div className="flex items-center gap-4 bg-white/5 border border-white/10 p-3.5 sm:p-4 rounded-2xl backdrop-blur-md shrink-0">
+            <div className="flex items-center gap-4 bg-white/5 border border-white/10 p-3.5 sm:p-4 rounded-2xl backdrop-blur-md w-full sm:w-auto shrink-0 justify-between sm:justify-start">
               <div className="relative w-16 h-16 sm:w-18 sm:h-18 flex items-center justify-center">
                 <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
                   <path

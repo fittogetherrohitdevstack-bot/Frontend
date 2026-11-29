@@ -214,10 +214,14 @@ export const VoiceAssistantOverlay = () => {
 
           {/* Live Status / Transcript Pill */}
           <div className="min-h-[30px] flex items-center justify-center text-center px-4 max-w-sm mt-1">
-            {recognitionError === "not-allowed" ? (
+            {recognitionError ? (
               <span className="text-xs text-rose-600 font-bold flex items-center gap-1">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                Mic permission denied. Allow mic access in browser settings or type below.
+                {recognitionError === "not-allowed"
+                  ? "Mic permission denied. Allow mic in browser settings or type below."
+                  : typeof recognitionError === "string"
+                  ? recognitionError
+                  : "Tap mic and speak again, or type below."}
               </span>
             ) : isListening ? (
               <span className="text-xs font-black text-lime-700 bg-lime-50 px-3 py-1 rounded-full border border-lime-200 animate-pulse">

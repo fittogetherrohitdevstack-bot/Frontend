@@ -5,7 +5,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
  * Resilient Web Speech API abstraction with real audio volume waveform extraction
  */
 export function useSpeechRecognition({
-  language = "hi-IN",
+  language = "en-IN",
   continuous = false,
   onFinalResult = null,
 } = {}) {
@@ -21,6 +21,8 @@ export function useSpeechRecognition({
   const mediaStreamRef = useRef(null);
   const animFrameRef = useRef(null);
   const isStartingRef = useRef(false);
+  const latestTranscriptRef = useRef("");
+  const hasSubmittedRef = useRef(false);
 
   // Check browser speech recognition support
   const isSupported =
@@ -110,6 +112,8 @@ export function useSpeechRecognition({
 
     setError(null);
     setInterimTranscript("");
+    latestTranscriptRef.current = "";
+    hasSubmittedRef.current = false;
     isStartingRef.current = true;
 
     try {
@@ -118,7 +122,7 @@ export function useSpeechRecognition({
 
       recognition.continuous = continuous;
       recognition.interimResults = true;
-      recognition.lang = language || "hi-IN";
+      recognition.lang = language || "en-IN";
       recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
@@ -140,6 +144,11 @@ export function useSpeechRecognition({
           }
         }
 
+        const candidate = final || interim;
+        if (candidate) {
+          latestTranscriptRef.current = candidate.trim();
+        }
+
         if (interim) {
           setInterimTranscript(interim);
         }
@@ -148,6 +157,7 @@ export function useSpeechRecognition({
           const cleanFinal = final.trim();
           setTranscript(cleanFinal);
           setInterimTranscript("");
+          hasSubmittedRef.current = true;
           onFinalResult?.(cleanFinal);
         }
       };
@@ -156,11 +166,11 @@ export function useSpeechRecognition({
         isStartingRef.current = false;
         const errType = event.error || "unknown";
         if (errType === "not-allowed" || errType === "permission-denied") {
-          setError("not-allowed");
+          setError("Microphone permission denied. Please allow microphone access in browser settings.");
         } else if (errType === "no-speech") {
-          setError("no-speech");
+          setError("No speech was detected. Tap the mic and try again.");
         } else if (errType === "network") {
-          setError("network");
+          setError("Speech network connection issue. You can also type your message below.");
         } else {
           setError(errType);
         }
@@ -171,13 +181,23 @@ export function useSpeechRecognition({
         isStartingRef.current = false;
         setIsListening(false);
         cleanupAudioAnalyser();
+
+        // If recognition finished without isFinal being marked, but speech was captured, submit candidate
+        if (!hasSubmittedRef.current && latestTranscriptRef.current) {
+          const capturedText = latestTranscriptRef.current;
+          latestTranscriptRef.current = "";
+          hasSubmittedRef.current = true;
+          setTranscript(capturedText);
+          setInterimTranscript("");
+          onFinalResult?.(capturedText);
+        }
       };
 
       recognitionRef.current = recognition;
       recognition.start();
     } catch (err) {
       isStartingRef.current = false;
-      setError("start-failed");
+      setError("Microphone access failed. Please ensure permissions are granted.");
       cleanupAudioAnalyser();
       setIsListening(false);
     }

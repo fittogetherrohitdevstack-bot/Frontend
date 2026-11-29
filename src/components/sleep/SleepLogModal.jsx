@@ -1,29 +1,26 @@
 import React, { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Moon,
   Sun,
   Clock,
-  Sparkles,
   Calendar,
   X,
   Check,
   AlertCircle,
   Zap,
-  Coffee,
-  Heart,
-  Smile,
   ShieldCheck,
 } from "lucide-react";
 import { haptics } from "../../motion/Haptics";
 import { Button } from "../ui/Button";
 
 const QUALITY_OPTIONS = [
-  { value: 1, label: "Poor", emoji: "😫", desc: "Restless & interrupted" },
-  { value: 2, label: "Fair", emoji: "🥱", desc: "Light & groggy" },
-  { value: 3, label: "Good", emoji: "🙂", desc: "Adequate rest" },
-  { value: 4, label: "Great", emoji: "😊", desc: "Deep & restful" },
-  { value: 5, label: "Optimal", emoji: "⚡", desc: "Peak recovery" },
+  { value: 1, label: "Poor", emoji: "😫" },
+  { value: 2, label: "Fair", emoji: "🥱" },
+  { value: 3, label: "Good", emoji: "🙂" },
+  { value: 4, label: "Great", emoji: "😊" },
+  { value: 5, label: "Peak", emoji: "⚡" },
 ];
 
 const FEELING_OPTIONS = [
@@ -44,16 +41,12 @@ export const calculateDurationFromTimes = (dateStr, bedTimeStr, wakeTimeStr, ses
   const [bH, bM] = bedTimeStr.split(":").map(Number);
   const [wH, wM] = wakeTimeStr.split(":").map(Number);
 
-  // For night sleep, if wakeTime <= bedTime, bedtime occurred the previous evening
-  // e.g., bedtime 23:00 on Nov 29, wake 07:00 on Nov 30 (dateStr = 2026-11-30)
   let bedDate = new Date(`${dateStr}T${bedTimeStr}:00`);
   let wakeDate = new Date(`${dateStr}T${wakeTimeStr}:00`);
 
   if (sessionType === "night" && (wH < bH || (wH === bH && wM <= bM))) {
-    // Bedtime was yesterday evening
     bedDate = new Date(bedDate.getTime() - 24 * 60 * 60 * 1000);
   } else if (sessionType === "nap" && wakeDate <= bedDate) {
-    // For daytime naps, wake must strictly be after bed on the same calendar day
     return 0;
   }
 
@@ -100,7 +93,7 @@ export const SleepLogModal = ({
   const [notes, setNotes] = useState(() => initialData?.notes || "");
   const [errorMsg, setErrorMsg] = useState("");
 
-  // Sync state if initialData changes
+  // Sync when initialData changes
   useEffect(() => {
     if (initialData) {
       setDate(initialData.date || new Date().toISOString().slice(0, 10));
@@ -128,7 +121,19 @@ export const SleepLogModal = ({
     setErrorMsg("");
   }, [initialData, open]);
 
-  // Real-time calculated duration
+  // Lock body scroll while modal is open
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  // Live duration calculations
   const calculatedMinutes = useMemo(() => {
     return calculateDurationFromTimes(date, bedtimeTime, wakeTimeTime, sessionType);
   }, [date, bedtimeTime, wakeTimeTime, sessionType]);
@@ -140,19 +145,34 @@ export const SleepLogModal = ({
     e.preventDefault();
     setErrorMsg("");
 
-    if (calculatedMinutes < 10) {
-      setErrorMsg("Wake-up time must be at least 10 minutes after bedtime");
+    if (!date) {
+      setErrorMsg("Please select a tracking date");
       haptics.warning();
       return;
     }
 
-    if (calculatedMinutes > 1440) {
+    if (!bedtimeTime || !wakeTimeTime) {
+      setErrorMsg("Both bedtime and wake time are required");
+      haptics.warning();
+      return;
+    }
+
+    if (calculatedMinutes <= 0) {
+      setErrorMsg(
+        sessionType === "nap"
+          ? "Nap wake-up time must be after bedtime on the same day"
+          : "Invalid sleep times. Calculated sleep duration must be greater than 0 minutes"
+      );
+      haptics.warning();
+      return;
+    }
+
+    if (calculatedMinutes > 24 * 60) {
       setErrorMsg("A single sleep session cannot exceed 24 hours");
       haptics.warning();
       return;
     }
 
-    // Convert local date + time strings to ISO Timestamps
     const [bH, bM] = bedtimeTime.split(":").map(Number);
     const [wH, wM] = wakeTimeTime.split(":").map(Number);
 
@@ -164,278 +184,282 @@ export const SleepLogModal = ({
     }
 
     haptics.tick();
-    onSubmit({
-      id: initialData?._id,
-      date,
-      sessionType,
-      bedtime: bedDate.toISOString(),
-      wakeTime: wakeDate.toISOString(),
-      quality: Number(quality),
-      morningFeeling,
-      notes: notes.trim(),
-    });
+    onSubmit(
+      {
+        date,
+        sessionType,
+        bedtime: bedDate.toISOString(),
+        wakeTime: wakeDate.toISOString(),
+        quality: Number(quality),
+        morningFeeling,
+        notes: notes.trim(),
+      },
+      isEditing,
+      initialData?._id
+    );
   };
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+  const content = (
+    <div className="fixed inset-0 z-[999] bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden">
+      {/* Backdrop tap to close */}
+      <div className="absolute inset-0" onClick={onClose} />
+
       <motion.div
         initial={{ y: "100%", opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: "100%", opacity: 0 }}
-        transition={{ type: "spring", damping: 28, stiffness: 300 }}
-        className="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 pb-8 sm:pb-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto"
+        transition={{ type: "spring", damping: 28, stiffness: 320 }}
+        className="relative z-10 w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col max-h-[84vh] sm:max-h-[88vh] overflow-hidden"
       >
+        {/* Mobile top grabber pill */}
+        <div className="w-12 h-1.5 rounded-full bg-slate-300 mx-auto mt-2.5 mb-1 sm:hidden shrink-0" />
+
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center shadow-xs">
-              <Moon className="w-5 h-5 stroke-[2.5]" />
+        <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 sm:py-3 border-b border-slate-100 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0">
+              <Moon className="w-4 h-4 stroke-[2.5]" />
             </div>
-            <div>
-              <h3 className="text-base font-black text-slate-900 tracking-tight">
+            <div className="min-w-0">
+              <h3 className="text-base font-black text-slate-900 tracking-tight truncate">
                 {isEditing ? "Edit Sleep Record" : "Log Sleep Session"}
               </h3>
-              <p className="text-xs text-slate-500 font-medium">
-                {sessionType === "night" ? "Track overnight sleep & recovery" : "Log afternoon power nap"}
+              <p className="text-[11px] text-slate-500 font-medium truncate">
+                {sessionType === "night" ? "Overnight recovery & rest" : "Daytime power nap"}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {errorMsg && (
-          <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-            <span>{errorMsg}</span>
-          </div>
-        )}
+        {/* Scrollable Form Body */}
+        <form onSubmit={handleFormSubmit} className="flex-1 flex flex-col min-h-0">
+          <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-3.5 space-y-3.5 overscroll-contain">
+            {errorMsg && (
+              <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
 
-        <form onSubmit={handleFormSubmit} className="space-y-4">
-          {/* Session Type Segmented Switcher */}
-          <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 border border-slate-200/80">
-            <button
-              type="button"
-              onClick={() => {
-                haptics.tick();
-                setSessionType("night");
-              }}
-              className={`py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                sessionType === "night"
-                  ? "bg-white text-indigo-900 shadow-xs border border-slate-200/70"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <Moon className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Night Sleep</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                haptics.tick();
-                setSessionType("nap");
-                if (bedtimeTime === "23:00") setBedtimeTime("14:00");
-                if (wakeTimeTime === "07:00") setWakeTimeTime("14:45");
-              }}
-              className={`py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                sessionType === "nap"
-                  ? "bg-white text-amber-900 shadow-xs border border-slate-200/70"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              <span>Daytime Nap</span>
-            </button>
-          </div>
+            {/* Session Type Switcher */}
+            <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 border border-slate-200/80">
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tick();
+                  setSessionType("night");
+                }}
+                className={`py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  sessionType === "night"
+                    ? "bg-white text-indigo-900 shadow-xs border border-slate-200/70"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Moon className="w-3.5 h-3.5 text-indigo-600" />
+                <span>Night Sleep</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.tick();
+                  setSessionType("nap");
+                  if (bedtimeTime === "23:00") setBedtimeTime("14:00");
+                  if (wakeTimeTime === "07:00") setWakeTimeTime("14:45");
+                }}
+                className={`py-2 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  sessionType === "nap"
+                    ? "bg-white text-amber-900 shadow-xs border border-slate-200/70"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                <span>Daytime Nap</span>
+              </button>
+            </div>
 
-          {/* Wake-Up / Target Date */}
-          <div className="space-y-1">
-            <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 block">
-              Tracking Date
-            </label>
-            <div className="relative">
+            {/* Date Input */}
+            <div className="space-y-1">
+              <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                Tracking Date
+              </label>
               <input
                 type="date"
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full min-h-[46px] px-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold focus:outline-none focus:border-indigo-500 focus:bg-white"
-              />
-            </div>
-          </div>
-
-          {/* Bedtime & Wake Time Grid */}
-          <div className="grid grid-cols-2 gap-3">
-            {/* Bedtime Input */}
-            <div className="space-y-1">
-              <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                <Moon className="w-3.5 h-3.5 text-indigo-600" />
-                <span>Bedtime</span>
-              </label>
-              <input
-                type="time"
-                required
-                value={bedtimeTime}
-                onChange={(e) => setBedtimeTime(e.target.value)}
-                className="w-full min-h-[46px] px-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-black focus:outline-none focus:border-indigo-500 focus:bg-white tabular-nums"
+                className="w-full min-h-[44px] px-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold focus:outline-none focus:border-indigo-500 focus:bg-white"
               />
             </div>
 
-            {/* Wake-Up Time Input */}
-            <div className="space-y-1">
-              <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                <Sun className="w-3.5 h-3.5 text-amber-500" />
-                <span>Wake-up</span>
-              </label>
-              <input
-                type="time"
-                required
-                value={wakeTimeTime}
-                onChange={(e) => setWakeTimeTime(e.target.value)}
-                className="w-full min-h-[46px] px-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-black focus:outline-none focus:border-indigo-500 focus:bg-white tabular-nums"
-              />
-            </div>
-          </div>
-
-          {/* Real-time Sleep Duration HUD Card */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-indigo-50 border border-indigo-200/90 flex items-center justify-between shadow-2xs">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black">
-                <Clock className="w-4 h-4 stroke-[2.5]" />
+            {/* Bedtime & Wake-up Time Row */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="space-y-1">
+                <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                  <Moon className="w-3 h-3 text-indigo-600" />
+                  <span>Bedtime</span>
+                </label>
+                <input
+                  type="time"
+                  required
+                  value={bedtimeTime}
+                  onChange={(e) => setBedtimeTime(e.target.value)}
+                  className="w-full min-h-[44px] px-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-black focus:outline-none focus:border-indigo-500 focus:bg-white tabular-nums"
+                />
               </div>
-              <div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 block">
-                  Calculated Duration
-                </span>
-                <span className="text-sm font-black text-slate-900">
-                  {calculatedMinutes > 0 ? (
-                    <>
-                      {durationHours}h {durationRemainderMins}m{" "}
-                      <span className="text-xs text-slate-500 font-medium">({calculatedMinutes} mins)</span>
-                    </>
-                  ) : (
-                    "0h 0m"
-                  )}
-                </span>
+
+              <div className="space-y-1">
+                <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                  <Sun className="w-3 h-3 text-amber-500" />
+                  <span>Wake-up</span>
+                </label>
+                <input
+                  type="time"
+                  required
+                  value={wakeTimeTime}
+                  onChange={(e) => setWakeTimeTime(e.target.value)}
+                  className="w-full min-h-[44px] px-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-black focus:outline-none focus:border-indigo-500 focus:bg-white tabular-nums"
+                />
               </div>
             </div>
 
-            {calculatedMinutes >= targetHours * 60 ? (
-              <span className="text-[10px] font-black text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-full flex items-center gap-1">
-                <Check className="w-3 h-3 stroke-[3]" /> Target Met
-              </span>
-            ) : (
-              <span className="text-[10px] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
-                Target: {targetHours}h
-              </span>
-            )}
-          </div>
+            {/* Real-time Duration Card */}
+            <div className="p-3 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-indigo-50 border border-indigo-200/90 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black shrink-0">
+                  <Clock className="w-4 h-4 stroke-[2.5]" />
+                </div>
+                <div>
+                  <span className="text-[9px] font-black uppercase tracking-wider text-indigo-700 block">
+                    Calculated Duration
+                  </span>
+                  <span className="text-sm font-black text-slate-900">
+                    {calculatedMinutes > 0 ? (
+                      <>
+                        {durationHours}h {durationRemainderMins}m{" "}
+                        <span className="text-xs text-slate-500 font-medium">({calculatedMinutes} mins)</span>
+                      </>
+                    ) : (
+                      "0h 0m"
+                    )}
+                  </span>
+                </div>
+              </div>
 
-          {/* Sleep Quality Selector (1-5) */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 block">
-              Sleep Quality Rating
-            </label>
-            <div className="grid grid-cols-5 gap-1.5">
-              {QUALITY_OPTIONS.map((opt) => {
-                const isSelected = quality === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => {
-                      haptics.selection();
-                      setQuality(opt.value);
-                    }}
-                    className={`py-2 px-1 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center gap-0.5 ${
-                      isSelected
-                        ? "bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/20 scale-[1.02]"
-                        : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-                    }`}
-                  >
-                    <span className="text-base">{opt.emoji}</span>
-                    <span className="text-[10px] font-black leading-tight">{opt.label}</span>
-                  </button>
-                );
-              })}
+              {calculatedMinutes >= targetHours * 60 ? (
+                <span className="text-[10px] font-black text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+                  <Check className="w-3 h-3 stroke-[3]" /> Target Met
+                </span>
+              ) : (
+                <span className="text-[10px] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full shrink-0">
+                  Target: {targetHours}h
+                </span>
+              )}
+            </div>
+
+            {/* Quality Rating (1 to 5) */}
+            <div className="space-y-1">
+              <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                Sleep Quality
+              </label>
+              <div className="grid grid-cols-5 gap-1.5">
+                {QUALITY_OPTIONS.map((opt) => {
+                  const isSelected = quality === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        haptics.selection();
+                        setQuality(opt.value);
+                      }}
+                      className={`py-2 px-1 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center gap-0.5 ${
+                        isSelected
+                          ? "bg-indigo-600 text-white border-indigo-600 shadow-sm font-black"
+                          : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                      }`}
+                    >
+                      <span className="text-base">{opt.emoji}</span>
+                      <span className="text-[10px] font-extrabold leading-tight">{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Morning Feeling Chips */}
+            <div className="space-y-1">
+              <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                Morning Feeling
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {FEELING_OPTIONS.map((opt) => {
+                  const isSelected = morningFeeling === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        haptics.selection();
+                        setMorningFeeling(opt.id);
+                      }}
+                      className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                        isSelected
+                          ? "bg-slate-900 text-white border-slate-900 shadow-xs"
+                          : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
+                      }`}
+                    >
+                      <span>{opt.emoji}</span>
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Optional Notes */}
+            <div className="space-y-1">
+              <label className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                Notes (Optional)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. read 20 mins, light caffeine at 4 PM..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                maxLength={500}
+                className="w-full px-3.5 py-2 text-xs rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-indigo-500 focus:bg-white text-slate-800"
+              />
             </div>
           </div>
 
-          {/* Morning Feeling Chips */}
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 block">
-              Morning Feeling
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {FEELING_OPTIONS.map((opt) => {
-                const isSelected = morningFeeling === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => {
-                      haptics.selection();
-                      setMorningFeeling(opt.id);
-                    }}
-                    className={`px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                      isSelected
-                        ? "bg-slate-900 text-white border-slate-900 shadow-xs"
-                        : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
-                    }`}
-                  >
-                    <span>{opt.emoji}</span>
-                    <span>{opt.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Optional Notes */}
-          <div className="space-y-1">
-            <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 block">
-              Session Notes (Optional)
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. read 20 mins before bed, slight caffeine at 4 PM..."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              maxLength={500}
-              className="w-full px-3.5 py-2 text-xs rounded-2xl bg-slate-50 border border-slate-200 focus:outline-none focus:border-indigo-500 focus:bg-white text-slate-800"
-            />
-          </div>
-
-          {/* Privacy Note */}
-          <div className="flex items-center gap-2 text-[10px] text-slate-500 px-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            <span>Sleep records are 100% private to you and never shared with squads.</span>
-          </div>
-
-          {/* Submit Action Button */}
-          <div className="pt-2">
+          {/* Sticky Bottom Action Bar — Always accessible and never covered */}
+          <div className="p-3 sm:p-4 bg-white/95 backdrop-blur-md border-t border-slate-100 shrink-0 pb-5 sm:pb-4">
             <Button
               type="submit"
               variant="violet"
               size="lg"
               isLoading={isSubmitting}
-              className="w-full min-h-[50px] font-black text-sm shadow-xl shadow-purple-600/20 cursor-pointer justify-center rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white"
+              className="w-full min-h-[48px] font-black text-xs sm:text-sm shadow-lg shadow-indigo-600/25 cursor-pointer justify-center rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white active:scale-98"
             >
               <Moon className="w-4 h-4 mr-1.5 stroke-[2.5]" />
-              <span>{isEditing ? "Save Sleep Changes" : "Log Sleep Record"}</span>
+              <span>{isEditing ? "Save Sleep Changes" : "Save Sleep Session"}</span>
             </Button>
           </div>
         </form>
       </motion.div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(content, document.body) : null;
 };
 
 export default SleepLogModal;

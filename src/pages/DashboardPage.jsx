@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { dietApi, progressApi, workoutApi, groupApi, weightApi, measurementApi, authApi, mealChartApi } from "../api/endpoints";
+import { dietApi, progressApi, workoutApi, groupApi, weightApi, measurementApi, authApi, mealChartApi, sleepApi } from "../api/endpoints";
 import { getLocalDateString } from "../utils/date";
 import { useGroup } from "../context/GroupContext";
 import { useAuth } from "../context/AuthContext";
@@ -39,6 +39,7 @@ import {
   Ruler,
   Snowflake,
   Copy,
+  Moon,
 } from "lucide-react";
 
 export const DashboardPage = () => {
@@ -96,6 +97,16 @@ export const DashboardPage = () => {
       const res = await measurementApi.getSummary("12w");
       return res.data?.data;
     },
+  });
+
+  // 6. Fetch sleep & recovery summary
+  const { data: sleepData } = useQuery({
+    queryKey: ["sleep-dashboard"],
+    queryFn: async () => {
+      const res = await sleepApi.getDashboard();
+      return res.data?.data;
+    },
+    staleTime: 60000,
   });
 
   const invalidateSquadQueries = () => {
@@ -716,6 +727,73 @@ export const DashboardPage = () => {
                   </Button>
                 </Link>
               )}
+            </div>
+          </GlassCard>
+
+          {/* Tile 2.5: Sleep & Recovery Tile (Celestial Indigo) */}
+          <GlassCard glow="indigo" className="flex flex-col justify-between p-4 sm:p-6 h-full shadow-sm hover:shadow-md transition-shadow">
+            <div className="space-y-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-2xl bg-indigo-100 border border-indigo-300 text-indigo-700 flex items-center justify-center shadow-xs shrink-0">
+                    <Moon className="w-5 h-5 stroke-[2.5]" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-base font-extrabold text-slate-900 tracking-tight truncate">Sleep &amp; Recovery</h3>
+                    <span className="text-xs text-slate-500 font-medium truncate block">
+                      Target: {sleepData?.targetHours || 8}h · {sleepData?.readiness?.readinessScore ? `${sleepData.readiness.readinessScore}% Readiness` : "Not logged yet"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="shrink-0">
+                  {sleepData?.lastNight ? (
+                    <Chip variant="lime" active>
+                      <CheckCircle2 className="w-3 h-3" /> Logged
+                    </Chip>
+                  ) : (
+                    <span className="text-xs text-indigo-700 font-bold bg-indigo-100 px-2.5 py-1 rounded-full border border-indigo-200">
+                      Pending
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Sleep Duration & Readiness Headline */}
+              <div className="my-2 flex items-baseline justify-between flex-wrap gap-2">
+                <div>
+                  <span className="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">
+                    {sleepData?.lastNight?.durationMinutes
+                      ? `${Math.floor(sleepData.lastNight.durationMinutes / 60)}h ${sleepData.lastNight.durationMinutes % 60}m`
+                      : "--"}
+                  </span>
+                  <p className="text-xs text-slate-500 font-medium mt-0.5">
+                    {sleepData?.lastNight ? (
+                      <>
+                        Morning: <strong className="text-indigo-800 capitalize">{sleepData.lastNight.morningFeeling || "Good"}</strong>
+                      </>
+                    ) : (
+                      "Record last night to see recovery & readiness"
+                    )}
+                  </p>
+                </div>
+
+                <div className="text-right">
+                  {sleepData?.readiness?.readinessScore !== undefined && (
+                    <span className="text-xs font-black text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-xl">
+                      ⚡ {sleepData.readiness.readinessScore} Readiness
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 sm:mt-5 pt-3.5 sm:pt-4 border-t border-slate-100">
+              <Link to="/sleep" onClick={() => haptics.tick()} className="w-full block">
+                <Button variant="secondary" size="sm" className="w-full text-xs font-bold shadow-xs min-h-[44px] flex items-center justify-center cursor-pointer">
+                  {sleepData?.lastNight ? "View Sleep & Recovery Hub" : "Record Sleep Session"} <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+                </Button>
+              </Link>
             </div>
           </GlassCard>
 

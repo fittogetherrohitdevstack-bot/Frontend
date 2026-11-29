@@ -30,6 +30,7 @@ import {
   Camera,
   Copy,
   Dumbbell,
+  Moon,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -188,7 +189,16 @@ export const ProgressPage = () => {
       <DueTodayStrip />
 
       {/* Quick Action Floating Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <Button
+          variant="secondary"
+          onClick={() => navigate("/sleep")}
+          className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
+        >
+          <Moon className="w-4 h-4 text-indigo-600" />
+          <span>Sleep &amp; Rest</span>
+        </Button>
+
         <Button
           variant="secondary"
           onClick={() => navigate("/weight")}
@@ -219,7 +229,7 @@ export const ProgressPage = () => {
         <Button
           variant="secondary"
           onClick={() => navigate("/tracker")}
-          className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
+          className="col-span-2 sm:col-span-1 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
         >
           <UtensilsCrossed className="w-4 h-4 text-emerald-600" />
           <span>Diet Tracker</span>

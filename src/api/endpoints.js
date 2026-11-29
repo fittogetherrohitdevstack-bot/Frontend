@@ -292,3 +292,13 @@ export const chatApi = {
   getUnreadCounts: () => api.get("/chat/unread-counts"),
   getSquadInfo: (squadId) => api.get(`/chat/squads/${squadId}/info`),
 };
+
+// Sleep & Recovery Tracking
+export const sleepApi = {
+  getDashboard: (params = {}) => api.get("/sleep/dashboard", { params }),
+  getHistory: (params = {}) => api.get("/sleep/history", { params }),
+  getAnalytics: (params = {}) => api.get("/sleep/analytics", { params }),
+  logSleep: (data) => api.post("/sleep", data),
+  updateSleep: (id, data) => api.put(`/sleep/${id}`, data),
+  deleteSleep: (id) => api.delete(`/sleep/${id}`),
+};

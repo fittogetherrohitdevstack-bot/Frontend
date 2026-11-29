@@ -27,6 +27,7 @@ import {
   Camera,
   EyeOff,
   Copy,
+  Moon,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { haptics } from "../motion/Haptics";
@@ -76,6 +77,7 @@ export const ProfilePage = () => {
       carbs: profile?.targets?.carbs || 250,
       fats: profile?.targets?.fats || 60,
       waterMl: profile?.targets?.waterMl || 3000,
+      sleepHours: profile?.targets?.sleepHours || 8,
     },
     privacy: {
       weight: profile?.privacy?.weight || "private",
@@ -98,6 +100,8 @@ export const ProfilePage = () => {
         queryClient.invalidateQueries({ queryKey: ["my-dashboard-summary"] });
         queryClient.invalidateQueries({ queryKey: ["today-water"] });
         queryClient.invalidateQueries({ queryKey: ["meal-day-chart"] });
+        queryClient.invalidateQueries({ queryKey: ["sleep-dashboard"] });
+        queryClient.invalidateQueries({ queryKey: ["sleep-analytics"] });
         queryClient.invalidateQueries({ queryKey: ["group-dashboard"] });
         queryClient.invalidateQueries({ queryKey: ["group-leaderboard"] });
         toast.success("Profile & targets updated successfully! 🎉");
@@ -281,7 +285,7 @@ export const ProfilePage = () => {
                 className="w-full min-h-[46px] px-3 rounded-2xl bg-slate-50 border border-slate-200 text-rose-600 font-black text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-400"
               />
             </div>
-            <div className="col-span-2 sm:col-span-1">
+            <div className="col-span-1">
               <label className="block text-xs font-bold text-slate-700 mb-1">Water (ml)</label>
               <input
                 type="number"
@@ -293,6 +297,23 @@ export const ProfilePage = () => {
                   })
                 }
                 className="w-full min-h-[46px] px-3 rounded-2xl bg-slate-50 border border-slate-200 text-cyan-600 font-black text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-400"
+              />
+            </div>
+            <div className="col-span-1">
+              <label className="block text-xs font-bold text-slate-700 mb-1">Sleep Target (Hours)</label>
+              <input
+                type="number"
+                step="0.5"
+                min="4"
+                max="14"
+                value={form.targets.sleepHours}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    targets: { ...form.targets, sleepHours: Number(e.target.value) },
+                  })
+                }
+                className="w-full min-h-[46px] px-3 rounded-2xl bg-slate-50 border border-slate-200 text-indigo-600 font-black text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400"
               />
             </div>
           </div>

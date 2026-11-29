@@ -23,6 +23,7 @@ import {
   Camera,
   Bell,
   MessageSquare,
+  Moon,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { haptics } from "../../motion/Haptics";
@@ -140,6 +141,7 @@ export const AppLayout = () => {
     { label: "Moments", to: "/moments", icon: Camera },
     { label: "Diet Plan", to: "/diet", icon: UtensilsCrossed },
     { label: "Workouts", to: "/workouts", icon: Dumbbell },
+    { label: "Sleep & Recovery", to: "/sleep", icon: Moon },
     { label: "Squad", to: "/group", icon: Users },
     { label: "Profile", to: "/profile", icon: User },
   ];
@@ -148,6 +150,7 @@ export const AppLayout = () => {
     { label: "Squad Chat", to: "/chat", icon: MessageSquare, color: "text-blue-600", badge: totalChatUnread },
     { label: "Squad Moments", to: "/moments", icon: Camera, color: "text-lime-600" },
     { label: "Daily Tracker", to: "/tracker", icon: UtensilsCrossed, color: "text-lime-600" },
+    { label: "Sleep & Recovery", to: "/sleep", icon: Moon, color: "text-indigo-600" },
     { label: "Weight", to: "/weight", icon: Scale, color: "text-lime-600" },
     { label: "Measurements", to: "/measurements", icon: Ruler, color: "text-violet-600" },
     { label: "Photos", to: "/photos", icon: Camera, color: "text-sky-600" },
@@ -484,14 +487,14 @@ export const AppLayout = () => {
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-2 px-1">
                 More Destinations
               </span>
-              <div className="grid grid-cols-5 gap-1 text-center">
+              <div className="grid grid-cols-6 gap-1 text-center">
                 <button
                   onClick={() => {
                     haptics.tick();
                     setQuickMenuOpen(false);
                     navigate("/workouts?tab=analytics");
                   }}
-                  className="p-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-slate-700 hover:text-purple-800 flex flex-col items-center gap-1 transition-colors cursor-pointer border border-purple-200/60"
+                  className="p-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-slate-700 hover:text-purple-800 flex flex-col items-center gap-1 transition-colors cursor-pointer border border-purple-200/60"
                 >
                   <TrendingUp className="w-4 h-4 text-purple-600" />
                   <span className="text-[10px] font-bold">Visuals</span>
@@ -501,9 +504,21 @@ export const AppLayout = () => {
                   onClick={() => {
                     haptics.tick();
                     setQuickMenuOpen(false);
+                    navigate("/sleep");
+                  }}
+                  className="p-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 flex flex-col items-center gap-1 transition-colors cursor-pointer border border-indigo-200/60"
+                >
+                  <Moon className="w-4 h-4 text-indigo-600" />
+                  <span className="text-[10px] font-bold">Sleep</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    haptics.tick();
+                    setQuickMenuOpen(false);
                     navigate("/water");
                   }}
-                  className="p-2 rounded-xl bg-slate-100/70 hover:bg-cyan-100 text-slate-700 hover:text-cyan-800 flex flex-col items-center gap-1 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-xl bg-slate-100/70 hover:bg-cyan-100 text-slate-700 hover:text-cyan-800 flex flex-col items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Droplets className="w-4 h-4 text-cyan-600" />
                   <span className="text-[10px] font-bold">Water</span>
@@ -515,7 +530,7 @@ export const AppLayout = () => {
                     setQuickMenuOpen(false);
                     navigate("/leaderboard");
                   }}
-                  className="p-2 rounded-xl bg-slate-100/70 hover:bg-amber-100 text-slate-700 hover:text-amber-800 flex flex-col items-center gap-1 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-xl bg-slate-100/70 hover:bg-amber-100 text-slate-700 hover:text-amber-800 flex flex-col items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Trophy className="w-4 h-4 text-amber-500" />
                   <span className="text-[10px] font-bold">Ranks</span>
@@ -527,7 +542,7 @@ export const AppLayout = () => {
                     setQuickMenuOpen(false);
                     navigate("/challenges");
                   }}
-                  className="p-2 rounded-xl bg-slate-100/70 hover:bg-purple-100 text-slate-700 hover:text-purple-800 flex flex-col items-center gap-1 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-xl bg-slate-100/70 hover:bg-purple-100 text-slate-700 hover:text-purple-800 flex flex-col items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Award className="w-4 h-4 text-purple-600" />
                   <span className="text-[10px] font-bold">Goals</span>
@@ -539,7 +554,7 @@ export const AppLayout = () => {
                     setQuickMenuOpen(false);
                     navigate("/profile");
                   }}
-                  className="p-2 rounded-xl bg-slate-100/70 hover:bg-slate-200 text-slate-700 flex flex-col items-center gap-1 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-xl bg-slate-100/70 hover:bg-slate-200 text-slate-700 flex flex-col items-center gap-1 transition-colors cursor-pointer"
                 >
                   <User className="w-4 h-4 text-slate-700" />
                   <span className="text-[10px] font-bold">Profile</span>

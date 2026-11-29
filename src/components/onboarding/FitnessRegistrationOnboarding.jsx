@@ -544,6 +544,167 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
   // Selected primary goal object
   const primaryGoalObj = FITNESS_GOALS.find((g) => g.id === formData.fitnessGoals?.[0]) || FITNESS_GOALS[0];
 
+  // ==============================================================
+  // SCREEN 0: CINEMATIC VISUAL-FIRST WELCOME SCREEN
+  // ==============================================================
+  if (step === 0) {
+    return (
+      <div className="min-h-[100dvh] w-full bg-[#080B13] text-white flex flex-col justify-between relative overflow-hidden selection:bg-lime-400 selection:text-slate-950">
+        {/* Full-Screen Immersive Athletic Fitness Imagery & Vignette */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <img
+            src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1600&q=80"
+            alt="Athletic Workout"
+            className="w-full h-full object-cover object-center opacity-30 mix-blend-luminosity scale-105"
+            loading="eager"
+          />
+          {/* Multi-layer Cinematic Shadows */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080B13] via-[#080B13]/70 to-[#080B13]/90" />
+          <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-purple-600/35 blur-[140px]" />
+          <div className="absolute top-1/2 -right-32 w-96 h-96 rounded-full bg-lime-500/25 blur-[150px]" />
+          <div className="absolute -bottom-32 left-1/3 w-80 h-80 rounded-full bg-cyan-500/20 blur-[130px]" />
+        </div>
+
+        {/* Top Header Branding */}
+        <header className="relative z-10 w-full pt-[max(env(safe-area-inset-top),18px)] px-5 sm:px-8 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-2 flex items-center justify-center shadow-lg">
+              <img
+                src="/apple-touch-icon.png"
+                alt="FitTogether"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <span className="font-display font-black text-lg tracking-tight text-white">
+              FitTogether
+            </span>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-black uppercase tracking-wider text-lime-400 shadow-xs">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Fitness Evolved</span>
+          </div>
+        </header>
+
+        {/* Center Visual Composition with Interactive Floating HUD Pills */}
+        <main className="relative z-10 flex-1 flex flex-col justify-center items-center px-5 sm:px-8 py-6 max-w-lg mx-auto w-full text-center">
+          {/* Animated Kinetic Athlete Silhouette Visual */}
+          <div className="relative w-full max-w-[320px] aspect-square flex items-center justify-center my-2">
+            {/* Glowing Pulse Rings */}
+            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-purple-600/20 via-lime-500/15 to-transparent blur-2xl animate-pulse" />
+            <div className="absolute w-64 h-64 rounded-full border border-white/10 animate-spin" style={{ animationDuration: "35s" }} />
+            <div className="absolute w-48 h-48 rounded-full border border-purple-500/25 border-dashed animate-spin" style={{ animationDuration: "25s", animationDirection: "reverse" }} />
+
+            {/* Central Athletic Medallion */}
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="relative w-36 h-36 rounded-3xl bg-gradient-to-tr from-slate-900 to-slate-800 border-2 border-white/20 flex flex-col items-center justify-center shadow-2xl p-4 group"
+            >
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-lime-400 to-emerald-500 flex items-center justify-center text-slate-950 shadow-lg shadow-lime-400/20">
+                <Dumbbell className="w-8 h-8 stroke-[2.5]" />
+              </div>
+              <span className="text-[11px] font-black uppercase tracking-widest text-slate-300 mt-2">
+                Squad Ready
+              </span>
+            </motion.div>
+
+            {/* Floating HUD Pill 1: Overload Detected (Top Left) */}
+            <motion.button
+              type="button"
+              animate={{ y: [0, -7, 0] }}
+              transition={{ repeat: Infinity, duration: 3.5, ease: "easeInOut" }}
+              onClick={() => haptics.selection()}
+              className="absolute -top-1 -left-3 sm:-left-6 px-3.5 py-2 rounded-2xl bg-slate-900/90 backdrop-blur-md border border-purple-500/40 shadow-xl flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95 transition-transform"
+            >
+              <div className="w-6 h-6 rounded-lg bg-purple-600 text-white flex items-center justify-center">
+                <Zap className="w-3.5 h-3.5 fill-white" />
+              </div>
+              <div className="text-left">
+                <span className="text-[10px] font-bold text-slate-400 block uppercase leading-none">PR Overload</span>
+                <span className="text-xs font-black text-white leading-none">+5 kg Ready</span>
+              </div>
+            </motion.button>
+
+            {/* Floating HUD Pill 2: Squad Streak (Top Right) */}
+            <motion.button
+              type="button"
+              animate={{ y: [0, 8, 0] }}
+              transition={{ repeat: Infinity, duration: 4.2, ease: "easeInOut", delay: 0.5 }}
+              onClick={() => haptics.selection()}
+              className="absolute top-4 -right-3 sm:-right-6 px-3.5 py-2 rounded-2xl bg-slate-900/90 backdrop-blur-md border border-orange-500/40 shadow-xl flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95 transition-transform"
+            >
+              <div className="w-6 h-6 rounded-lg bg-orange-500 text-white flex items-center justify-center">
+                <Flame className="w-3.5 h-3.5 fill-white" />
+              </div>
+              <div className="text-left">
+                <span className="text-[10px] font-bold text-slate-400 block uppercase leading-none">Squad Streak</span>
+                <span className="text-xs font-black text-white leading-none">14 Days Live</span>
+              </div>
+            </motion.button>
+
+            {/* Floating HUD Pill 3: Precision Macro Fuel (Bottom Center) */}
+            <motion.button
+              type="button"
+              animate={{ y: [0, -6, 0] }}
+              transition={{ repeat: Infinity, duration: 3.8, ease: "easeInOut", delay: 1 }}
+              onClick={() => haptics.selection()}
+              className="absolute -bottom-2 px-3.5 py-2 rounded-2xl bg-slate-900/90 backdrop-blur-md border border-lime-500/40 shadow-xl flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95 transition-transform"
+            >
+              <div className="w-6 h-6 rounded-lg bg-lime-400 text-slate-950 flex items-center justify-center font-bold">
+                <UtensilsCrossed className="w-3.5 h-3.5 stroke-[2.5]" />
+              </div>
+              <div className="text-left">
+                <span className="text-[10px] font-bold text-slate-400 block uppercase leading-none">Smart TDEE</span>
+                <span className="text-xs font-black text-white leading-none">Mifflin Precision</span>
+              </div>
+            </motion.button>
+          </div>
+
+          {/* High-Impact Punchy Typography (No Text Overload) */}
+          <div className="space-y-2 mt-4 max-w-sm">
+            <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight leading-[1.12] font-display">
+              Your journey. <br />
+              Your pace. <br />
+              <span className="bg-gradient-to-r from-lime-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent">
+                Your progress.
+              </span>
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-400 font-medium leading-relaxed px-1">
+              Build a fitness experience that moves with you. Track heavy lifts, calculate exact macros, and train together.
+            </p>
+          </div>
+        </main>
+
+        {/* Bottom Action Area */}
+        <footer className="relative z-10 w-full max-w-lg mx-auto px-5 sm:px-8 pb-[max(env(safe-area-inset-bottom),20px)] space-y-3">
+          <button
+            type="button"
+            onClick={handleNext}
+            className="w-full min-h-[56px] rounded-2xl bg-gradient-to-r from-lime-400 via-lime-300 to-emerald-400 text-slate-950 font-black text-base shadow-xl shadow-lime-400/20 hover:shadow-lime-400/35 active:scale-[0.99] transition-all cursor-pointer flex items-center justify-center gap-2 group"
+          >
+            <span>Let's Get Started</span>
+            <ArrowRight className="w-5 h-5 stroke-[2.5] group-hover:translate-x-1 transition-transform" />
+          </button>
+
+          <div className="text-center">
+            <p className="text-xs text-slate-400 font-medium">
+              Already have an account?{" "}
+              <button
+                type="button"
+                onClick={onSwitchToLogin}
+                className="text-lime-400 font-black hover:underline cursor-pointer py-1"
+              >
+                Sign In
+              </button>
+            </p>
+          </div>
+        </footer>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-[100dvh] bg-[#F8FAFC] text-slate-900 flex flex-col relative overflow-x-hidden selection:bg-purple-600 selection:text-white">
       {/* Refined Ambient Athletic Background Lighting */}
@@ -610,108 +771,6 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
       {/* ============================================================== */}
       <main className="flex-1 flex flex-col justify-start sm:justify-center items-center w-full px-4 sm:px-6 py-6 sm:py-8 max-w-xl mx-auto relative z-10 pb-28">
         <AnimatePresence mode="wait">
-          {/* ============================================================== */}
-          {/* SCREEN 0: WELCOME HERO */}
-          {/* ============================================================== */}
-          {step === 0 && (
-            <motion.div
-              key="step0"
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -18 }}
-              transition={{ duration: 0.28, ease: "easeOut" }}
-              className="w-full space-y-6 sm:space-y-8 my-auto"
-            >
-              {/* Brand Emblem & Athletic Visual Composition */}
-              <div className="flex flex-col items-center text-center space-y-4">
-                <div className="relative">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-slate-950 flex items-center justify-center p-3.5 shadow-2xl shadow-slate-950/25 ring-1 ring-slate-800">
-                    <img
-                      src="/apple-touch-icon.png"
-                      alt="FitTogether Emblem"
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
-                  <span className="absolute -top-1.5 -right-1.5 px-2 py-0.5 rounded-full bg-lime-400 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-md animate-pulse">
-                    v2.0
-                  </span>
-                </div>
-
-                <div className="space-y-2 max-w-md">
-                  <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-[1.1] font-display">
-                    Your journey. <br className="hidden sm:inline" />
-                    Your pace. <br className="hidden sm:inline" />
-                    <span className="bg-gradient-to-r from-purple-600 via-indigo-600 to-lime-600 bg-clip-text text-transparent">
-                      Your progress.
-                    </span>
-                  </h1>
-                  <p className="text-sm sm:text-base text-slate-600 font-medium leading-relaxed px-2">
-                    Build a fitness experience that moves with you. Track strength overload, calculate exact nutrition fuel, and conquer squad streaks.
-                  </p>
-                </div>
-              </div>
-
-              {/* 3 Athletic Feature Cards (Visual Hierarchy) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-purple-300 transition-colors space-y-1.5">
-                  <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
-                    <Dumbbell className="w-4 h-4 stroke-[2.5]" />
-                  </div>
-                  <h3 className="text-xs font-black text-slate-900">Overload & PRs</h3>
-                  <p className="text-[11px] text-slate-500 leading-snug">
-                    Strength curves, 14-muscle anatomy map & rep history.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-lime-300 transition-colors space-y-1.5">
-                  <div className="w-8 h-8 rounded-xl bg-lime-100 text-lime-800 flex items-center justify-center font-bold">
-                    <UtensilsCrossed className="w-4 h-4 stroke-[2.5]" />
-                  </div>
-                  <h3 className="text-xs font-black text-slate-900">Nutrition Fuel</h3>
-                  <p className="text-[11px] text-slate-500 leading-snug">
-                    Mifflin TDEE math & 1-tap macro logging templates.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-cyan-300 transition-colors space-y-1.5">
-                  <div className="w-8 h-8 rounded-xl bg-cyan-100 text-cyan-800 flex items-center justify-center font-bold">
-                    <Flame className="w-4 h-4 stroke-[2.5]" />
-                  </div>
-                  <h3 className="text-xs font-black text-slate-900">Squad Streaks</h3>
-                  <p className="text-[11px] text-slate-500 leading-snug">
-                    52-week activity heatmap & friend accountability.
-                  </p>
-                </div>
-              </div>
-
-              {/* Primary Call to Action */}
-              <div className="space-y-3 pt-2">
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="lg"
-                  onClick={handleNext}
-                  className="w-full min-h-[56px] font-black text-base shadow-xl shadow-purple-600/20 cursor-pointer justify-center rounded-2xl"
-                >
-                  <span>Let's Get Started</span>
-                  <ArrowRight className="w-5 h-5 ml-2 stroke-[2.5]" />
-                </Button>
-
-                <div className="text-center">
-                  <p className="text-xs text-slate-500 font-medium">
-                    Already have an account?{" "}
-                    <button
-                      type="button"
-                      onClick={onSwitchToLogin}
-                      className="text-purple-700 font-extrabold hover:underline cursor-pointer py-1"
-                    >
-                      Sign In
-                    </button>
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          )}
 
           {/* ============================================================== */}
           {/* SCREEN 1: PERSONAL IDENTITY */}

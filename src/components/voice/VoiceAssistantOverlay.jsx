@@ -28,6 +28,7 @@ import { VoiceSettingsModal } from "./VoiceSettingsModal";
 import { haptics } from "../../motion/Haptics";
 
 const SUGGESTED_CHIPS = [
+  "💧 1 liter pani add kar",
   "⏱️ Rest timer 90s laga",
   "🏋️ 40 kg ke 10 reps",
   "✅ Set complete",
@@ -310,6 +311,7 @@ export const VoiceAssistantOverlay = () => {
                       {m.action.intent === "COMPLETE_SET" && `✅ Set Completed`}
                       {m.action.intent === "LOG_MEAL" && `🥗 Meal: ${m.action.entities?.foodDescription}`}
                       {m.action.intent === "LOG_SLEEP" && `🌙 Sleep: ${m.action.entities?.durationHours}h`}
+                      {m.action.intent === "LOG_WATER" && `💧 Water: ${m.action.entities?.amountMl >= 1000 ? (m.action.entities?.amountMl / 1000) + "L" : m.action.entities?.amountMl + "ml"}`}
                     </span>
                   </div>
                 )}

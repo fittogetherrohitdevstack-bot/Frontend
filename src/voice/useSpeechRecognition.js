@@ -2,7 +2,11 @@ import { useState, useEffect, useRef, useCallback } from "react";
 
 /**
  * useSpeechRecognition
- * Resilient Web Speech API abstraction with real audio volume waveform extraction
+ * Resilient Web Speech API abstraction with:
+ * - Native microphone permission prompting via getUserMedia
+ * - Stale-closure prevention with ref-backed callbacks
+ * - Silence auto-commit timeout (1.2s debounce)
+ * - Real decibel waveform audio level analysis
  */
 export function useSpeechRecognition({
   language = "en-IN",
@@ -23,6 +27,13 @@ export function useSpeechRecognition({
   const isStartingRef = useRef(false);
   const latestTranscriptRef = useRef("");
   const hasSubmittedRef = useRef(false);
+  const silenceTimerRef = useRef(null);
+  const onFinalResultRef = useRef(onFinalResult);
+
+  // Keep callback ref updated to prevent stale closures
+  useEffect(() => {
+    onFinalResultRef.current = onFinalResult;
+  }, [onFinalResult]);
 
   // Check browser speech recognition support
   const isSupported =
@@ -47,10 +58,9 @@ export function useSpeechRecognition({
   }, []);
 
   // Initialize Web Audio API to calculate real decibel audio level
-  const startAudioAnalyser = useCallback(async () => {
+  const startAudioAnalyserWithStream = useCallback((stream) => {
     try {
-      if (!navigator.mediaDevices?.getUserMedia) return;
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      if (!stream) return;
       mediaStreamRef.current = stream;
 
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -76,7 +86,6 @@ export function useSpeechRecognition({
           sum += dataArray[i];
         }
         const avg = sum / dataArray.length;
-        // Normalize roughly between 0 and 100
         const normalized = Math.min(100, Math.round((avg / 128) * 100));
         setAudioLevel(normalized);
 
@@ -91,6 +100,10 @@ export function useSpeechRecognition({
 
   const stopListening = useCallback(() => {
     isStartingRef.current = false;
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
@@ -100,7 +113,22 @@ export function useSpeechRecognition({
     setIsListening(false);
   }, [cleanupAudioAnalyser]);
 
-  const startListening = useCallback(() => {
+  const commitTranscript = useCallback((text) => {
+    if (!text || !text.trim() || hasSubmittedRef.current) return;
+    hasSubmittedRef.current = true;
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+    const clean = text.trim();
+    setTranscript(clean);
+    setInterimTranscript("");
+    latestTranscriptRef.current = "";
+    stopListening();
+    onFinalResultRef.current?.(clean);
+  }, [stopListening]);
+
+  const startListening = useCallback(async () => {
     if (!isSupported) {
       setError("unsupported");
       return;
@@ -110,12 +138,37 @@ export function useSpeechRecognition({
       return;
     }
 
+    // Abort any old recognition instance before starting anew
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.abort();
+      } catch (_) {}
+      recognitionRef.current = null;
+    }
+
     setError(null);
     setInterimTranscript("");
     latestTranscriptRef.current = "";
     hasSubmittedRef.current = false;
     isStartingRef.current = true;
 
+    // 1. Explicit microphone permission check & stream acquisition
+    let micStream = null;
+    try {
+      if (navigator.mediaDevices?.getUserMedia) {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
+    } catch (permErr) {
+      isStartingRef.current = false;
+      if (permErr.name === "NotAllowedError" || permErr.name === "PermissionDeniedError") {
+        setError("Microphone permission denied. Allow mic access in your browser site settings.");
+      } else {
+        setError("Microphone access failed: " + (permErr.message || "Device unavailable"));
+      }
+      return;
+    }
+
+    // 2. Initialize SpeechRecognition
     try {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       const recognition = new SpeechRecognition();
@@ -128,7 +181,9 @@ export function useSpeechRecognition({
       recognition.onstart = () => {
         isStartingRef.current = false;
         setIsListening(true);
-        startAudioAnalyser();
+        if (micStream) {
+          startAudioAnalyserWithStream(micStream);
+        }
       };
 
       recognition.onresult = (event) => {
@@ -144,33 +199,56 @@ export function useSpeechRecognition({
           }
         }
 
-        const candidate = final || interim;
+        const candidate = (final || interim).trim();
         if (candidate) {
-          latestTranscriptRef.current = candidate.trim();
+          latestTranscriptRef.current = candidate;
         }
 
         if (interim) {
           setInterimTranscript(interim);
         }
 
-        if (final) {
-          const cleanFinal = final.trim();
-          setTranscript(cleanFinal);
-          setInterimTranscript("");
-          hasSubmittedRef.current = true;
-          onFinalResult?.(cleanFinal);
+        // Reset silence timer on every speech event
+        if (silenceTimerRef.current) {
+          clearTimeout(silenceTimerRef.current);
+        }
+
+        if (final && final.trim()) {
+          commitTranscript(final.trim());
+        } else if (candidate) {
+          // If speaker pauses for 1400ms after interim speech, auto-commit
+          silenceTimerRef.current = setTimeout(() => {
+            if (latestTranscriptRef.current && !hasSubmittedRef.current) {
+              commitTranscript(latestTranscriptRef.current);
+            }
+          }, 1400);
         }
       };
 
       recognition.onerror = (event) => {
         isStartingRef.current = false;
         const errType = event.error || "unknown";
+
         if (errType === "not-allowed" || errType === "permission-denied") {
-          setError("Microphone permission denied. Please allow microphone access in browser settings.");
+          setError("Microphone permission denied. Please allow mic in browser settings.");
         } else if (errType === "no-speech") {
-          setError("No speech was detected. Tap the mic and try again.");
+          // Non-fatal if we already have captured text
+          if (latestTranscriptRef.current && !hasSubmittedRef.current) {
+            commitTranscript(latestTranscriptRef.current);
+            return;
+          }
+          setError("No speech detected. Tap mic and speak again, or type below.");
         } else if (errType === "network") {
-          setError("Speech network connection issue. You can also type your message below.");
+          setError("Speech network connection issue. You can also type your command below.");
+        } else if (errType === "language-not-supported") {
+          // Fall back to default browser language
+          try {
+            recognition.lang = navigator.language || "en-US";
+            recognition.start();
+            return;
+          } catch (_) {
+            setError("Language not supported by your browser. Please type below.");
+          }
         } else {
           setError(errType);
         }
@@ -182,14 +260,9 @@ export function useSpeechRecognition({
         setIsListening(false);
         cleanupAudioAnalyser();
 
-        // If recognition finished without isFinal being marked, but speech was captured, submit candidate
+        // If recognition closed without isFinal being marked, but speech was captured, commit candidate
         if (!hasSubmittedRef.current && latestTranscriptRef.current) {
-          const capturedText = latestTranscriptRef.current;
-          latestTranscriptRef.current = "";
-          hasSubmittedRef.current = true;
-          setTranscript(capturedText);
-          setInterimTranscript("");
-          onFinalResult?.(capturedText);
+          commitTranscript(latestTranscriptRef.current);
         }
       };
 
@@ -201,11 +274,23 @@ export function useSpeechRecognition({
       cleanupAudioAnalyser();
       setIsListening(false);
     }
-  }, [isSupported, isListening, continuous, language, onFinalResult, startAudioAnalyser, stopListening, cleanupAudioAnalyser]);
+  }, [
+    isSupported,
+    isListening,
+    continuous,
+    language,
+    commitTranscript,
+    startAudioAnalyserWithStream,
+    stopListening,
+    cleanupAudioAnalyser,
+  ]);
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
+      if (silenceTimerRef.current) {
+        clearTimeout(silenceTimerRef.current);
+      }
       stopListening();
     };
   }, [stopListening]);

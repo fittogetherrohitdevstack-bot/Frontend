@@ -141,6 +141,16 @@ export const VoiceAssistantProvider = ({ children }) => {
       const res = await voiceApi.confirmAction({ action });
       const messageText = res.data?.data?.message || "Action executed successfully! ✅";
 
+      if (action.intent === "LOG_WATER") {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("fit:water-updated", {
+              detail: { amountMl: action.entities?.amountMl },
+            })
+          );
+        }
+      }
+
       haptics.goal();
       toast.success(messageText);
 
@@ -281,6 +291,17 @@ export const VoiceAssistantProvider = ({ children }) => {
           setPendingAction(proposedAction);
         } else {
           setPendingAction(null);
+        }
+
+        if (intent === "LOG_WATER") {
+          haptics.goal();
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(
+              new CustomEvent("fit:water-updated", {
+                detail: { amountMl: entities?.amountMl },
+              })
+            );
+          }
         }
 
         // Speak response out loud if audio not muted

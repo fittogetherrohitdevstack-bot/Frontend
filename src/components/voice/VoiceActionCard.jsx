@@ -9,6 +9,7 @@ import {
   Timer,
   Trophy,
   Sparkles,
+  Droplets,
 } from "lucide-react";
 import { Button } from "../ui/Button";
 import { haptics } from "../../motion/Haptics";
@@ -122,6 +123,28 @@ export const VoiceActionCard = ({ action, onConfirm, onCancel, isProcessing = fa
             </div>
           </div>
         );
+
+      case "LOG_WATER": {
+        const amt = Number(entities.amountMl) || 250;
+        const disp = amt >= 1000 ? `${(amt / 1000).toFixed(amt % 1000 === 0 ? 0 : 1)}L` : `${amt}ml`;
+        return (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center">
+                <Droplets className="w-4 h-4 stroke-[2.5]" />
+              </div>
+              <div>
+                <span className="text-[10px] uppercase font-black tracking-wider text-cyan-700 block">
+                  Log Hydration Intake
+                </span>
+                <h4 className="text-sm font-black text-slate-900">
+                  {disp} ({amt} ml) Water
+                </h4>
+              </div>
+            </div>
+          </div>
+        );
+      }
 
       case "START_REST_TIMER":
         return (

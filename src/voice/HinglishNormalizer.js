@@ -100,6 +100,12 @@ export function normalizeHinglishTranscript(transcript = "") {
   cleaned = cleaned.replace(/\b(second|seconds|sec|secs|s)\b/gi, "seconds");
   cleaned = cleaned.replace(/\b(minute|minutes|min|mins|m)\b/gi, "minutes");
 
+  // Normalize water & hydration terms
+  cleaned = cleaned.replace(/\b(litres|litre|liters|liter|ltrs|ltr)\b/gi, "liter");
+  cleaned = cleaned.replace(/\b(milliliters|milliliter|milli|mls|ml)\b/gi, "ml");
+  cleaned = cleaned.replace(/\b(gilaas|glass|glasses|cup|cups)\b/gi, "glass");
+  cleaned = cleaned.replace(/\b(paani|pani)\b/gi, "pani");
+
   return cleaned;
 }
 

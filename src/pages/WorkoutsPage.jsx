@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { workoutApi } from "../api/endpoints";
 import { GlassCard } from "../components/ui/GlassCard";
@@ -45,7 +46,21 @@ const TABS = [
 
 export const WorkoutsPage = () => {
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlTab = searchParams.get("tab");
+  const urlSubTab = searchParams.get("subtab");
+
+  const [activeTab, setActiveTab] = useState(
+    ["dashboard", "plans", "exercises", "history", "analytics", "records"].includes(urlTab)
+      ? urlTab
+      : "dashboard"
+  );
+
+  useEffect(() => {
+    if (urlTab && ["dashboard", "plans", "exercises", "history", "analytics", "records"].includes(urlTab)) {
+      setActiveTab(urlTab);
+    }
+  }, [urlTab]);
 
   // Live session state
   const [isLiveTrackerOpen, setIsLiveTrackerOpen] = useState(false);
@@ -351,6 +366,17 @@ export const WorkoutsPage = () => {
                   onClick={() => {
                     haptics.selection();
                     setActiveTab(tab.id);
+                    setSearchParams(
+                      (prev) => {
+                        const next = new URLSearchParams(prev);
+                        next.set("tab", tab.id);
+                        if (tab.id !== "analytics") {
+                          next.delete("subtab");
+                        }
+                        return next;
+                      },
+                      { replace: true }
+                    );
                   }}
                   className={`flex items-center gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-extrabold whitespace-nowrap transition-all cursor-pointer shrink-0 min-h-[44px] ${
                     isActive
@@ -395,7 +421,9 @@ export const WorkoutsPage = () => {
 
               {activeTab === "history" && <WorkoutHistoryTab />}
 
-              {activeTab === "analytics" && <WorkoutAnalyticsTab />}
+              {activeTab === "analytics" && (
+                <WorkoutAnalyticsTab initialSubTab={urlSubTab || "overview"} />
+              )}
 
               {activeTab === "records" && <PersonalRecordsTab />}
             </motion.div>

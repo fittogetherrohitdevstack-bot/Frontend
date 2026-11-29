@@ -29,6 +29,7 @@ import {
   Percent,
   Camera,
   Copy,
+  Dumbbell,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -356,6 +357,121 @@ export const ProgressPage = () => {
           </div>
         </GlassCard>
       </div>
+
+      {/* Workout & Strength Analytics Spotlight */}
+      <GlassCard className="p-4 sm:p-5 bg-gradient-to-br from-purple-500/5 via-indigo-500/5 to-white border border-purple-200/70 rounded-2xl shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="p-1.5 rounded-lg bg-purple-600/10 text-purple-600">
+                <Activity className="w-4 h-4 stroke-[2.5]" />
+              </span>
+              <h3 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">
+                Strength & Workout Progress
+              </h3>
+              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                Visualizer
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 mt-1">
+              Analyze exercise-wise progression curves, 14-muscle training heat, and annual workout streaks
+            </p>
+          </div>
+
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              haptics.tick();
+              navigate("/workouts?tab=analytics");
+            }}
+            className="flex items-center gap-1.5 text-xs font-bold text-purple-700 hover:text-purple-900 border-purple-200 bg-white hover:bg-purple-50 rounded-xl min-h-[44px] shrink-0"
+          >
+            <span>Open Analytics Hub</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          {/* Tile 1: Strength Progress */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.98 }}
+            onClick={() => {
+              haptics.selection();
+              navigate("/workouts?tab=analytics&subtab=strength");
+            }}
+            className="p-3.5 rounded-xl border border-purple-200/80 bg-white/90 hover:bg-purple-50/70 text-left transition-all space-y-1.5 group cursor-pointer shadow-xs min-h-[44px]"
+          >
+            <div className="flex items-center justify-between">
+              <span className="p-1.5 rounded-lg bg-purple-100 text-purple-700 group-hover:scale-110 transition-transform">
+                <Dumbbell className="w-4 h-4 stroke-[2.5]" />
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-purple-600 group-hover:translate-x-0.5 transition-all" />
+            </div>
+            <div>
+              <h4 className="text-xs font-extrabold text-slate-900 group-hover:text-purple-700 transition-colors">
+                Strength Progress Curves
+              </h4>
+              <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                Max weight, 1RM & volume trends across 7D to 1Y
+              </p>
+            </div>
+          </motion.button>
+
+          {/* Tile 2: Muscle Map */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.98 }}
+            onClick={() => {
+              haptics.selection();
+              navigate("/workouts?tab=analytics&subtab=muscle_map");
+            }}
+            className="p-3.5 rounded-xl border border-indigo-200/80 bg-white/90 hover:bg-indigo-50/70 text-left transition-all space-y-1.5 group cursor-pointer shadow-xs min-h-[44px]"
+          >
+            <div className="flex items-center justify-between">
+              <span className="p-1.5 rounded-lg bg-indigo-100 text-indigo-700 group-hover:scale-110 transition-transform">
+                <Sparkles className="w-4 h-4 stroke-[2.5]" />
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 transition-all" />
+            </div>
+            <div>
+              <h4 className="text-xs font-extrabold text-slate-900 group-hover:text-indigo-700 transition-colors">
+                Interactive Muscle Map
+              </h4>
+              <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                Front & back 14-muscle volume & recovery heat
+              </p>
+            </div>
+          </motion.button>
+
+          {/* Tile 3: Activity Heatmap */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.98 }}
+            onClick={() => {
+              haptics.selection();
+              navigate("/workouts?tab=analytics&subtab=heatmap");
+            }}
+            className="p-3.5 rounded-xl border border-emerald-200/80 bg-white/90 hover:bg-emerald-50/70 text-left transition-all space-y-1.5 group cursor-pointer shadow-xs min-h-[44px]"
+          >
+            <div className="flex items-center justify-between">
+              <span className="p-1.5 rounded-lg bg-emerald-100 text-emerald-700 group-hover:scale-110 transition-transform">
+                <Calendar className="w-4 h-4 stroke-[2.5]" />
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all" />
+            </div>
+            <div>
+              <h4 className="text-xs font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors">
+                Fitness Activity Heatmap
+              </h4>
+              <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                52-week consistency matrix, streaks & active days
+              </p>
+            </div>
+          </motion.button>
+        </div>
+      </GlassCard>
 
       {/* Combined Chart: Weekly Calories vs Weekly Weight Trend */}
       <GlassCard className="p-4 sm:p-5 bg-white border border-gray-200/80 rounded-2xl shadow-sm space-y-4">

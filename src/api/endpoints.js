@@ -112,7 +112,9 @@ export const workoutApi = {
   updateCompletedSession: (id, data) => api.put(`/workouts/sessions/${id}`, data),
   deleteCompletedSession: (id) => api.delete(`/workouts/sessions/${id}`),
   getAnalytics: () => api.get("/workouts/analytics"),
-  getMuscleMap: () => api.get("/workouts/analytics/muscle-map"),
+  getMuscleMap: (params) => api.get("/workouts/analytics/muscle-map", { params }),
+  getStrengthProgression: (params) => api.get("/workouts/analytics/strength-progression", { params }),
+  getActivityHeatmap: (params) => api.get("/workouts/analytics/activity-heatmap", { params }),
   getRecords: () => api.get("/workouts/records"),
 
   // Legacy (Preserved)

@@ -7,19 +7,20 @@ import {
   Maximize2,
   Sparkles,
   Dumbbell,
-  User,
-  Users,
+  Video,
+  Zap,
   Image as ImageIcon,
   RotateCcw,
+  AlertCircle,
 } from "lucide-react";
 
 /**
  * Reusable ExerciseMedia Component
- * Automatically resolves media priority:
- * 1. MP4 Video (with Male/Female toggle, loop, muted autoplay, controls)
- * 2. Animated GIF (lazy loaded with skeleton & fallback)
- * 3. Start/Peak WebP Illustrations (side-by-side or toggleable)
- * 4. Text/Anatomical Placeholder
+ * Automatically resolves media priority with fault-tolerant fallbacks:
+ * 1. MP4 Video (with loop, muted autoplay, controls, auto-fallback on error)
+ * 2. Animated GIF (high-res loop demonstration)
+ * 3. Start/Peak WebP Illustrations (with interactive position toggle)
+ * 4. Movement Form Card (graceful graphic placeholder with coaching cues)
  */
 export const ExerciseMedia = ({
   exercise,
@@ -28,38 +29,72 @@ export const ExerciseMedia = ({
   showControls = true,
   aspectRatio = "aspect-video",
 }) => {
-  const hasMaleAndFemale = Boolean(exercise?.videoUrl && exercise?.videoUrlFemale);
-  const defaultGender = exercise?.videoUrl ? "male" : (exercise?.videoUrlFemale ? "female" : "male");
-  const [isPlaying, setIsPlaying] = useState(autoPlay);
-  const [isMuted, setIsMuted] = useState(true);
-  const [activeGender, setActiveGender] = useState(defaultGender); // 'male' | 'female'
-  const [imageTab, setImageTab] = useState("start"); // 'start' | 'peak'
-  const [hasError, setHasError] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const videoRef = useRef(null);
-
   if (!exercise) return null;
 
   const {
-    mediaType = "none",
     videoUrl,
     videoUrlFemale,
     gifUrl,
     thumbnailUrl,
     images = [],
     name,
+    primaryMuscle,
+    equipment,
+    formCues = [],
     attribution,
   } = exercise;
 
-  // Determine current active video URL based on selected gender
+  const hasMaleAndFemale = Boolean(videoUrl && videoUrlFemale);
+  const defaultGender = videoUrl ? "male" : videoUrlFemale ? "female" : "male";
+
+  // Active states
+  const [activeGender, setActiveGender] = useState(defaultGender);
+  const [isPlaying, setIsPlaying] = useState(autoPlay);
+  const [isMuted, setIsMuted] = useState(true);
+  const [imageTab, setImageTab] = useState("start"); // 'start' | 'peak'
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Separate, independent error states
+  const [videoError, setVideoError] = useState(false);
+  const [gifError, setGifError] = useState(false);
+  const [thumbError, setThumbError] = useState(false);
+
+  // Active media format: 'video' | 'gif' | 'diagram'
+  const initialFormat = (videoUrl || videoUrlFemale) ? "video" : gifUrl ? "gif" : images.length > 0 ? "diagram" : "placeholder";
+  const [selectedFormat, setSelectedFormat] = useState(initialFormat);
+
+  const videoRef = useRef(null);
+
+  // Determine current active video URL
   const currentVideoUrl =
     activeGender === "female"
-      ? (videoUrlFemale || videoUrl)
-      : (videoUrl || videoUrlFemale);
+      ? videoUrlFemale || videoUrl
+      : videoUrl || videoUrlFemale;
 
-  const hasVideo = Boolean((videoUrl || videoUrlFemale) && !hasError);
+  // Has playable video (URL present and not errored out)
+  const canPlayVideo = Boolean(currentVideoUrl && !videoError);
+  // Has playable GIF
+  const canPlayGif = Boolean(gifUrl && !gifError);
+  // Has diagrams
+  const canShowDiagrams = Boolean(images && images.length > 0);
 
+  // Reset errors when exercise changes
+  useEffect(() => {
+    setVideoError(false);
+    setGifError(false);
+    setThumbError(false);
+    setIsLoading(true);
+    const nextFormat = (exercise.videoUrl || exercise.videoUrlFemale)
+      ? "video"
+      : exercise.gifUrl
+      ? "gif"
+      : exercise.images?.length > 0
+      ? "diagram"
+      : "placeholder";
+    setSelectedFormat(nextFormat);
+  }, [exercise._id, exercise.name, currentVideoUrl]);
+
+  // Handle Video Play / Pause
   const togglePlay = (e) => {
     e?.stopPropagation();
     if (!videoRef.current) return;
@@ -72,21 +107,47 @@ export const ExerciseMedia = ({
     }
   };
 
+  // Handle Mute Toggle
   const toggleMute = (e) => {
     e?.stopPropagation();
     if (!videoRef.current) return;
-    videoRef.current.muted = !isMuted;
-    setIsMuted(!isMuted);
+    const nextMuted = !isMuted;
+    videoRef.current.muted = nextMuted;
+    setIsMuted(nextMuted);
   };
 
-  // Reset loading state when source changes
+  // Autoplay management for mobile browsers (requires muted + playsInline)
   useEffect(() => {
-    setIsLoading(true);
-    setHasError(false);
-  }, [currentVideoUrl, gifUrl, exercise._id]);
+    if (canPlayVideo && selectedFormat === "video" && videoRef.current) {
+      videoRef.current.muted = isMuted;
+      videoRef.current.playsInline = true;
+      if (autoPlay) {
+        videoRef.current
+          .play()
+          .then(() => setIsPlaying(true))
+          .catch(() => setIsPlaying(false));
+      }
+    }
+  }, [canPlayVideo, selectedFormat, autoPlay, currentVideoUrl]);
 
-  // 1. TIER 1: MP4 VIDEO
-  if (hasVideo) {
+  // Fallback handler when video fails
+  const handleVideoError = () => {
+    setVideoError(true);
+    setIsLoading(false);
+    // If GIF is available, seamlessly fall back to it
+    if (gifUrl && !gifError) {
+      setSelectedFormat("gif");
+    } else if (images && images.length > 0) {
+      setSelectedFormat("diagram");
+    } else {
+      setSelectedFormat("placeholder");
+    }
+  };
+
+  // -------------------------------------------------------------
+  // TIER 1: MP4 VIDEO PLAYER
+  // -------------------------------------------------------------
+  if (selectedFormat === "video" && canPlayVideo) {
     return (
       <div
         className={`relative overflow-hidden rounded-2xl bg-slate-950 flex items-center justify-center ${aspectRatio} ${className} group select-none`}
@@ -95,14 +156,15 @@ export const ExerciseMedia = ({
           ref={videoRef}
           key={currentVideoUrl}
           src={currentVideoUrl}
-          poster={thumbnailUrl || undefined}
+          poster={!thumbError && thumbnailUrl ? thumbnailUrl : undefined}
           loop
           muted={isMuted}
           playsInline
+          webkit-playsinline="true"
           autoPlay={autoPlay}
           preload="metadata"
           onLoadedData={() => setIsLoading(false)}
-          onError={() => setHasError(true)}
+          onError={handleVideoError}
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
           className="w-full h-full object-contain cursor-pointer"
@@ -111,17 +173,35 @@ export const ExerciseMedia = ({
 
         {/* Loading Spinner */}
         {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs">
+          <div className="absolute inset-0 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs z-10">
             <div className="w-8 h-8 rounded-full border-2 border-white/20 border-t-purple-500 animate-spin" />
           </div>
         )}
 
-        {/* Video Overlay Top Badges */}
-        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none z-10">
-          <span className="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 border border-white/10">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            HD Video Demo
-          </span>
+        {/* Video Overlay Top Badges & Format Switcher */}
+        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none z-20">
+          <div className="flex items-center gap-1.5 pointer-events-auto">
+            <span className="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 border border-white/10">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              HD Video
+            </span>
+
+            {/* Quick Switch to GIF if available */}
+            {canPlayGif && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedFormat("gif");
+                }}
+                className="px-2 py-0.5 rounded-md bg-black/60 hover:bg-black/80 backdrop-blur-md text-amber-300 text-[10px] font-bold flex items-center gap-1 border border-white/10 transition-colors cursor-pointer"
+                title="Switch to Animated GIF Demo"
+              >
+                <Zap className="w-2.5 h-2.5 fill-current" />
+                GIF
+              </button>
+            )}
+          </div>
 
           {/* Gender Switcher if both male and female are available */}
           {hasMaleAndFemale && (
@@ -162,7 +242,7 @@ export const ExerciseMedia = ({
         {!isPlaying && !isLoading && (
           <div
             onClick={togglePlay}
-            className="absolute inset-0 flex items-center justify-center bg-black/30 cursor-pointer transition-opacity"
+            className="absolute inset-0 flex items-center justify-center bg-black/35 cursor-pointer transition-opacity z-10"
           >
             <div className="w-12 h-12 rounded-full bg-white/90 text-slate-900 flex items-center justify-center shadow-lg transform transition-transform hover:scale-110">
               <Play className="w-5 h-5 fill-slate-900 ml-0.5" />
@@ -172,7 +252,7 @@ export const ExerciseMedia = ({
 
         {/* Bottom Controls Bar */}
         {showControls && (
-          <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/60 backdrop-blur-md border border-white/10 text-white text-xs z-10">
+          <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/70 backdrop-blur-md border border-white/10 text-white text-xs z-20">
             <button
               type="button"
               onClick={togglePlay}
@@ -182,7 +262,7 @@ export const ExerciseMedia = ({
             </button>
 
             <span className="text-[10px] text-slate-300 font-medium truncate max-w-[200px]">
-              {exercise.name}
+              {name}
             </span>
 
             <button
@@ -199,8 +279,10 @@ export const ExerciseMedia = ({
     );
   }
 
-  // 2. TIER 2: ANIMATED GIF
-  if (gifUrl && !hasError) {
+  // -------------------------------------------------------------
+  // TIER 2: ANIMATED GIF DEMONSTRATION
+  // -------------------------------------------------------------
+  if ((selectedFormat === "gif" || (!canPlayVideo && canPlayGif)) && canPlayGif) {
     return (
       <div
         className={`relative overflow-hidden rounded-2xl bg-white border border-slate-200 flex items-center justify-center ${aspectRatio} ${className} group`}
@@ -210,27 +292,58 @@ export const ExerciseMedia = ({
           alt={`${name} animated demonstration`}
           loading="lazy"
           onLoad={() => setIsLoading(false)}
-          onError={() => setHasError(true)}
-          className="w-full h-full object-contain"
+          onError={() => {
+            setGifError(true);
+            setIsLoading(false);
+            if (images && images.length > 0) setSelectedFormat("diagram");
+            else setSelectedFormat("placeholder");
+          }}
+          className="w-full h-full object-contain p-1"
         />
 
         {/* Loading placeholder */}
         {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-slate-100 animate-pulse">
-            <Dumbbell className="w-6 h-6 text-slate-300 animate-bounce" />
+          <div className="absolute inset-0 flex items-center justify-center bg-slate-100 animate-pulse z-10">
+            <Dumbbell className="w-7 h-7 text-slate-300 animate-bounce" />
           </div>
         )}
 
-        {/* Top GIF badge */}
-        <div className="absolute top-2.5 left-2.5 pointer-events-none z-10">
-          <span className="px-2 py-0.5 rounded-md bg-purple-600/90 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-xs">
-            ⚡ Animated Demo
-          </span>
+        {/* Top Badges & Video Re-toggle */}
+        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none z-20">
+          <div className="flex items-center gap-1.5 pointer-events-auto">
+            <span className="px-2 py-0.5 rounded-md bg-purple-600/95 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-xs">
+              <Zap className="w-2.5 h-2.5 fill-current text-amber-300" />
+              Animated Loop Demo
+            </span>
+
+            {/* If video is also available, allow switching back */}
+            {canPlayVideo && (
+              <button
+                type="button"
+                onClick={() => setSelectedFormat("video")}
+                className="px-2 py-0.5 rounded-md bg-black/60 hover:bg-black/80 backdrop-blur-md text-white text-[10px] font-bold flex items-center gap-1 border border-white/10 transition-colors cursor-pointer"
+              >
+                <Video className="w-2.5 h-2.5" />
+                HD Video
+              </button>
+            )}
+          </div>
+
+          {canShowDiagrams && (
+            <button
+              type="button"
+              onClick={() => setSelectedFormat("diagram")}
+              className="pointer-events-auto px-2 py-0.5 rounded-md bg-slate-800/80 backdrop-blur-md text-slate-200 hover:text-white text-[10px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              <ImageIcon className="w-2.5 h-2.5" />
+              Diagram
+            </button>
+          )}
         </div>
 
         {/* Attribution watermark */}
         {attribution && (
-          <div className="absolute bottom-1 right-2 pointer-events-none text-[9px] text-slate-400/80 bg-white/70 px-1 rounded">
+          <div className="absolute bottom-1.5 right-2 pointer-events-none text-[9px] text-slate-400 bg-white/85 px-1.5 py-0.5 rounded border border-slate-200/50">
             {attribution}
           </div>
         )}
@@ -238,8 +351,10 @@ export const ExerciseMedia = ({
     );
   }
 
-  // 3. TIER 3: START / PEAK ILLUSTRATIONS (RepDB / yuhonas)
-  if (images && images.length > 0) {
+  // -------------------------------------------------------------
+  // TIER 3: START / PEAK POSITION ILLUSTRATIONS
+  // -------------------------------------------------------------
+  if ((selectedFormat === "diagram" || (!canPlayVideo && !canPlayGif && canShowDiagrams)) && canShowDiagrams) {
     const hasMultiple = images.length > 1;
     const currentImg = hasMultiple ? (imageTab === "start" ? images[0] : images[1]) : images[0];
 
@@ -254,16 +369,27 @@ export const ExerciseMedia = ({
           className="w-full h-full object-contain p-2"
         />
 
-        {/* Top Badge */}
-        <div className="absolute top-2.5 left-2.5 pointer-events-none z-10">
-          <span className="px-2 py-0.5 rounded-md bg-slate-800/80 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider">
+        {/* Top Badges */}
+        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none z-20">
+          <span className="px-2 py-0.5 rounded-md bg-slate-800/90 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider">
             Movement Diagram
           </span>
+
+          {canPlayGif && (
+            <button
+              type="button"
+              onClick={() => setSelectedFormat("gif")}
+              className="pointer-events-auto px-2 py-0.5 rounded-md bg-purple-600 text-white text-[10px] font-bold flex items-center gap-1 shadow-xs cursor-pointer"
+            >
+              <Zap className="w-2.5 h-2.5 fill-current" />
+              Watch GIF
+            </button>
+          )}
         </div>
 
         {/* Start / Peak position switcher */}
         {hasMultiple && (
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 inline-flex rounded-xl bg-black/60 backdrop-blur-md p-1 border border-white/10 z-10">
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 inline-flex rounded-xl bg-black/70 backdrop-blur-md p-1 border border-white/10 z-20">
             <button
               type="button"
               onClick={() => setImageTab("start")}
@@ -292,8 +418,10 @@ export const ExerciseMedia = ({
     );
   }
 
-  // Fallback: Static Thumbnail if available
-  if (thumbnailUrl && !hasError) {
+  // -------------------------------------------------------------
+  // TIER 4: STATIC THUMBNAIL POSTER
+  // -------------------------------------------------------------
+  if (thumbnailUrl && !thumbError) {
     return (
       <div
         className={`relative overflow-hidden rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center ${aspectRatio} ${className}`}
@@ -302,29 +430,37 @@ export const ExerciseMedia = ({
           src={thumbnailUrl}
           alt={name}
           loading="lazy"
+          onError={() => setThumbError(true)}
           className="w-full h-full object-contain"
         />
         <div className="absolute top-2.5 left-2.5 pointer-events-none">
           <span className="px-2 py-0.5 rounded-md bg-slate-700/80 text-white text-[10px] font-bold uppercase">
-            Poster
+            Exercise Poster
           </span>
         </div>
       </div>
     );
   }
 
-  // 4. TIER 4: PLACEHOLDER (Text / Muscle Icon)
+  // -------------------------------------------------------------
+  // TIER 5: FORM COACHING CARD (When no visual assets are loaded)
+  // -------------------------------------------------------------
   return (
     <div
-      className={`rounded-2xl bg-gradient-to-br from-slate-100 to-purple-50 border border-slate-200 flex flex-col items-center justify-center p-6 text-center ${aspectRatio} ${className}`}
+      className={`rounded-2xl bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 border border-purple-500/20 text-white flex flex-col items-center justify-center p-6 text-center ${aspectRatio} ${className} relative overflow-hidden`}
     >
-      <div className="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mb-2 shadow-xs">
-        <Dumbbell className="w-6 h-6 stroke-[2]" />
+      <div className="w-14 h-14 rounded-2xl bg-purple-500/20 border border-purple-400/30 text-purple-300 flex items-center justify-center mb-2 shadow-inner">
+        <Dumbbell className="w-7 h-7 stroke-[2]" />
       </div>
-      <span className="text-xs font-black text-slate-800">{exercise.name}</span>
-      <span className="text-[10px] font-bold text-slate-500 mt-0.5 uppercase tracking-wider">
-        {exercise.primaryMuscle} • {exercise.equipment}
+      <span className="text-sm font-black text-white">{name}</span>
+      <span className="text-[11px] font-bold text-purple-300/90 mt-0.5 uppercase tracking-wider">
+        {primaryMuscle || "Full Body"} {equipment ? `• ${equipment}` : ""}
       </span>
+      {formCues.length > 0 && (
+        <p className="text-[10px] text-slate-300/80 mt-2 line-clamp-2 max-w-xs italic">
+          💡 “{formCues[0]}”
+        </p>
+      )}
     </div>
   );
 };

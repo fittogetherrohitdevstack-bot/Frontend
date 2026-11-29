@@ -334,13 +334,23 @@ export const ExercisePickerModal = ({
                   title="Watch Form Demonstration"
                   className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center relative shadow-2xs group-hover:border-purple-300 transition-colors"
                 >
-                  <ExerciseMedia
-                    exercise={ex}
-                    autoPlay={false}
-                    showControls={false}
-                    aspectRatio="aspect-square"
-                    className="w-full h-full object-cover"
-                  />
+                  {ex.thumbnailUrl || ex.gifUrl || ex.images?.[0] ? (
+                    <img
+                      src={ex.thumbnailUrl || ex.gifUrl || ex.images?.[0]}
+                      alt={ex.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        if (ex.gifUrl && e.target.src !== ex.gifUrl) {
+                          e.target.src = ex.gifUrl;
+                        } else {
+                          e.target.style.display = "none";
+                        }
+                      }}
+                    />
+                  ) : (
+                    <Dumbbell className="w-6 h-6 text-slate-400" />
+                  )}
                   <div className="absolute inset-0 bg-black/20 flex items-center justify-center group-hover:bg-black/10 transition-colors">
                     <span className="w-5 h-5 rounded-full bg-white/90 text-purple-700 flex items-center justify-center shadow-xs">
                       <Film className="w-2.5 h-2.5" />

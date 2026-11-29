@@ -71,13 +71,23 @@ export const LiveWorkoutExerciseCard = ({
           <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-purple-50 border border-purple-200/80 overflow-hidden shrink-0 flex items-center justify-center relative shadow-2xs group-hover:border-purple-400 transition-colors">
             {hasMedia ? (
               <>
-                <ExerciseMedia
-                  exercise={exercise}
-                  autoPlay={false}
-                  showControls={false}
-                  aspectRatio="aspect-square"
-                  className="w-full h-full object-cover"
-                />
+                {exercise.thumbnailUrl || exercise.gifUrl || exercise.images?.[0] ? (
+                  <img
+                    src={exercise.thumbnailUrl || exercise.gifUrl || exercise.images?.[0]}
+                    alt={exercise.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      if (exercise.gifUrl && e.target.src !== exercise.gifUrl) {
+                        e.target.src = exercise.gifUrl;
+                      } else {
+                        e.target.style.display = "none";
+                      }
+                    }}
+                  />
+                ) : (
+                  <Dumbbell className="w-6 h-6 text-purple-600" />
+                )}
                 <div className="absolute inset-0 bg-black/25 flex items-center justify-center group-hover:bg-black/10 transition-colors">
                   <div className="w-5 h-5 rounded-full bg-white/90 text-purple-700 flex items-center justify-center shadow-xs">
                     <Play className="w-2.5 h-2.5 fill-purple-700 ml-0.5" />

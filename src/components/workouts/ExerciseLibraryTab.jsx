@@ -175,7 +175,7 @@ export const ExerciseLibraryTab = ({ onStartWorkoutWithExercise, onAddToPlan }) 
     }
   };
 
-  const mediaCounts = filtersData?.mediaCounts || { video: 314, gif: 1165, images: 448 };
+  const mediaCounts = filtersData?.mediaCounts || { video: 62, gif: 1508, images: 448 };
 
   return (
     <div className="space-y-5">
@@ -436,7 +436,7 @@ export const ExerciseLibraryTab = ({ onStartWorkoutWithExercise, onAddToPlan }) 
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {exercises.map((exercise) => {
-            const hasVideo = Boolean(exercise.videoUrl);
+            const hasVideo = Boolean(exercise.videoUrl && !exercise.videoUrl.includes("r2.dev"));
             const hasGif = Boolean(exercise.gifUrl);
             const hasIllustration = Boolean(exercise.images?.length > 0 || exercise.thumbnailUrl);
 
@@ -452,12 +452,18 @@ export const ExerciseLibraryTab = ({ onStartWorkoutWithExercise, onAddToPlan }) 
                   {hasVideo ? (
                     <>
                       <img
-                        src={exercise.thumbnailUrl}
+                        src={exercise.thumbnailUrl || exercise.gifUrl || exercise.images?.[0]}
                         alt={exercise.name}
                         loading="lazy"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         onError={(e) => {
-                          e.target.style.display = "none";
+                          if (exercise.gifUrl && e.target.src !== exercise.gifUrl) {
+                            e.target.src = exercise.gifUrl;
+                          } else if (exercise.images?.[0] && e.target.src !== exercise.images[0]) {
+                            e.target.src = exercise.images[0];
+                          } else {
+                            e.target.style.display = "none";
+                          }
                         }}
                       />
                       <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
@@ -467,7 +473,7 @@ export const ExerciseLibraryTab = ({ onStartWorkoutWithExercise, onAddToPlan }) 
                       </div>
                       <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md text-white text-[9px] font-black uppercase flex items-center gap-1 border border-white/10">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                        1080p Video
+                        HD Video
                       </span>
                     </>
                   ) : hasGif ? (

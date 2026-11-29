@@ -135,7 +135,7 @@ export const ReusePreviousExercisesModal = ({
         </div>
 
         {/* Exercises Checklist */}
-        <div className="space-y-2 max-h-[50vh] overflow-y-auto pr-0.5">
+        <div className="space-y-2.5 pb-24 sm:pb-2">
           {isLoading ? (
             <div className="space-y-2 py-4">
               {[1, 2, 3].map((i) => (
@@ -160,7 +160,7 @@ export const ReusePreviousExercisesModal = ({
                 <div
                   key={idx}
                   onClick={() => toggleSelect(idx)}
-                  className={`p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer select-none space-y-2 ${
+                  className={`p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer select-none space-y-2 active:scale-[0.99] ${
                     isChecked
                       ? "bg-purple-50/70 border-purple-300 shadow-2xs"
                       : "bg-white border-slate-200 opacity-60 hover:opacity-90"
@@ -168,9 +168,9 @@ export const ReusePreviousExercisesModal = ({
                 >
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="flex items-start gap-3 min-w-0">
-                      {/* Checkbox */}
+                      {/* Mobile-Friendly Checkbox */}
                       <div
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs mt-0.5 shrink-0 transition-colors ${
+                        className={`w-6 h-6 rounded-xl flex items-center justify-center font-bold text-xs mt-0.5 shrink-0 transition-colors ${
                           isChecked
                             ? "bg-purple-600 text-white shadow-xs"
                             : "border-2 border-slate-300 bg-white"
@@ -185,16 +185,16 @@ export const ReusePreviousExercisesModal = ({
                             {ex.name}
                           </h4>
                           {ex.primaryMuscle && (
-                            <span className="text-[10px] font-black uppercase px-2 py-0.2 rounded-md bg-purple-100 text-purple-800">
+                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-purple-100 text-purple-800">
                               {ex.primaryMuscle}
                             </span>
                           )}
                           {ex.videoUrl ? (
-                            <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-slate-900 text-white">
+                            <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-900 text-white">
                               <Video className="w-2.5 h-2.5" /> Video
                             </span>
                           ) : ex.gifUrl ? (
-                            <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-amber-500 text-white">
+                            <span className="inline-flex items-center gap-0.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-500 text-white">
                               <Zap className="w-2.5 h-2.5 fill-current" /> GIF
                             </span>
                           ) : null}
@@ -210,12 +210,12 @@ export const ReusePreviousExercisesModal = ({
                       </div>
                     </div>
 
-                    {/* Expand/Collapse Sets Toggle */}
+                    {/* Touch-Friendly Expand/Collapse Sets Toggle (min 36x36) */}
                     {sets.length > 0 && (
                       <button
                         type="button"
                         onClick={(e) => toggleExpand(idx, e)}
-                        className="text-slate-400 hover:text-slate-700 p-1 rounded-lg shrink-0 cursor-pointer"
+                        className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                         title={isExpanded ? "Hide sets" : "Show sets"}
                       >
                         {isExpanded ? (
@@ -232,12 +232,12 @@ export const ReusePreviousExercisesModal = ({
                     <motion.div
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
-                      className="pt-1.5 border-t border-purple-100/80 flex flex-wrap gap-1.5"
+                      className="pt-2 border-t border-purple-100/80 flex flex-wrap gap-1.5"
                     >
                       {sets.map((s, sIdx) => (
                         <span
                           key={sIdx}
-                          className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white border border-purple-200 text-slate-700 flex items-center gap-1 shadow-2xs"
+                          className="text-[11px] font-bold px-2 py-1 rounded-lg bg-white border border-purple-200 text-slate-800 flex items-center gap-1 shadow-2xs"
                         >
                           <span className="text-[9px] text-slate-400">#{s.setNumber || sIdx + 1}:</span>
                           {s.weight} kg × {s.reps} reps
@@ -251,19 +251,21 @@ export const ReusePreviousExercisesModal = ({
           )}
         </div>
 
-        {/* Action Controls */}
-        <div className="space-y-2 pt-2">
+        {/* Sticky Mobile Bottom Bar (Thumb Ergonomics) */}
+        <div className="sticky bottom-0 -mx-4 sm:-mx-6 -mb-6 px-4 sm:px-6 py-3 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] space-y-2 z-20">
           <Button
             type="button"
             variant="primary"
             disabled={selectedCount === 0 || isLoading}
             onClick={handleApply}
-            className="w-full min-h-[48px] justify-center font-black text-sm shadow-lg shadow-purple-600/20"
+            className="w-full min-h-[48px] justify-center font-black text-xs sm:text-sm shadow-lg shadow-purple-600/20 active:scale-[0.98]"
           >
             <Sparkles className="w-4 h-4 mr-2 fill-current" />
-            {isAllSelected
-              ? `Reuse All Previous Exercises (${exercises.length})`
-              : `Start Workout with Selected (${selectedCount})`}
+            <span className="truncate">
+              {isAllSelected
+                ? `Reuse All Previous Exercises (${exercises.length})`
+                : `Start Workout with Selected (${selectedCount})`}
+            </span>
           </Button>
 
           <Button

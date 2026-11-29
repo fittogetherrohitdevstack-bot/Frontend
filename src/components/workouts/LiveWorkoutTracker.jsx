@@ -718,14 +718,15 @@ export const LiveWorkoutTracker = ({
               Track sets, compare previous performance, and progressively overload
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 w-full sm:w-auto pt-1 sm:pt-0">
             <Button
               size="sm"
               variant="outline"
               onClick={handleOpenReuseModal}
-              className="text-xs font-bold min-h-[38px] shadow-2xs text-purple-700 border-purple-200 hover:bg-purple-50"
+              className="text-xs font-bold min-h-[42px] shadow-2xs text-purple-700 border-purple-200 hover:bg-purple-50 justify-center"
             >
-              <Sparkles className="w-3.5 h-3.5 mr-1 fill-purple-600 text-purple-600" /> Previous Day
+              <Sparkles className="w-3.5 h-3.5 mr-1 fill-purple-600 text-purple-600 shrink-0" />
+              <span className="truncate">Previous Day</span>
             </Button>
             <Button
               size="sm"
@@ -734,16 +735,17 @@ export const LiveWorkoutTracker = ({
                 setReplaceIndex(null);
                 setShowPickerModal(true);
               }}
-              className="text-xs font-bold min-h-[38px] shadow-xs"
+              className="text-xs font-bold min-h-[42px] shadow-xs justify-center"
             >
-              <Plus className="w-3.5 h-3.5 mr-1 stroke-[3]" /> Add Exercise
+              <Plus className="w-3.5 h-3.5 mr-1 stroke-[3] shrink-0" />
+              <span className="truncate">Add Exercise</span>
             </Button>
           </div>
         </div>
 
         {/* Empty state if 0 exercises */}
         {exercises.length === 0 && (
-          <div className="p-8 rounded-3xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-4">
+          <div className="p-5 sm:p-8 rounded-3xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-3.5">
             <div className="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mx-auto">
               <Dumbbell className="w-6 h-6 stroke-[2.5]" />
             </div>
@@ -753,14 +755,15 @@ export const LiveWorkoutTracker = ({
                 Pull in exercises from your previous {session?.workoutName || "session"} or browse our 2,100+ exercise library.
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 pt-1">
               <Button
                 size="md"
                 variant="primary"
                 onClick={handleOpenReuseModal}
-                className="font-black text-xs min-h-[44px] shadow-md shadow-purple-600/20"
+                className="font-black text-xs min-h-[46px] shadow-md shadow-purple-600/20 justify-center"
               >
-                <Sparkles className="w-4 h-4 mr-1.5 fill-current" /> Reuse Previous Day Exercises
+                <Sparkles className="w-4 h-4 mr-1.5 fill-current shrink-0" />
+                <span>Reuse Previous Day Exercises</span>
               </Button>
               <Button
                 size="md"
@@ -769,9 +772,10 @@ export const LiveWorkoutTracker = ({
                   setReplaceIndex(null);
                   setShowPickerModal(true);
                 }}
-                className="font-black text-xs min-h-[44px]"
+                className="font-black text-xs min-h-[46px] justify-center"
               >
-                <Plus className="w-4 h-4 mr-1.5 stroke-[3]" /> Browse Exercise Library
+                <Plus className="w-4 h-4 mr-1.5 stroke-[3] shrink-0" />
+                <span>Browse Exercise Library</span>
               </Button>
             </div>
           </div>

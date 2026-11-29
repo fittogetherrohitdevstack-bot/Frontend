@@ -625,7 +625,7 @@ export const ProfilePage = () => {
                 haptics.tick();
                 setIsCopyHistoryOpen(true);
               }}
-              className="text-xs font-black min-h-[44px] border-purple-200 text-purple-800 bg-purple-50/70 hover:bg-purple-100 shrink-0 self-start sm:self-auto"
+              className="w-full sm:w-auto text-xs font-black min-h-[44px] border-purple-200 text-purple-800 bg-purple-50/70 hover:bg-purple-100 shrink-0 justify-center shadow-2xs"
             >
               <Copy className="w-4 h-4 mr-1.5 text-purple-600" /> Copy All History
             </Button>

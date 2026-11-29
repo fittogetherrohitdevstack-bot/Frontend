@@ -33,8 +33,8 @@ const SCOPES = [
 ];
 
 const FORMATS = [
-  { id: "readable", label: "Notes / WhatsApp", icon: FileText },
-  { id: "markdown", label: "Markdown Report", icon: Share2 },
+  { id: "readable", label: "Notes / Share", icon: FileText },
+  { id: "markdown", label: "Markdown", icon: Share2 },
   { id: "json", label: "Raw JSON", icon: FileCode },
 ];
 
@@ -262,6 +262,8 @@ export const CopyAllHistoryModal = ({
     return "";
   }, [historyRes, selectedScope, selectedFormat, selectedRange]);
 
+  const [isPreviewExpanded, setIsPreviewExpanded] = useState(false);
+
   // One-Step 1-Click Copy Handler
   const handleCopyHistory = async () => {
     if (!activeText) return;
@@ -310,26 +312,26 @@ export const CopyAllHistoryModal = ({
       title="Copy & Export All Fitness History"
       description="Copy your workouts, diet, body measurements and weight logs in 1-click."
     >
-      <div className="space-y-4 pb-6">
-        {/* 1. Hero 1-Step Action Card */}
-        <div className="p-4 rounded-3xl bg-gradient-to-br from-purple-600 via-indigo-600 to-purple-700 text-white shadow-lg space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
+      <div className="space-y-3.5 pb-20 sm:pb-6">
+        {/* 1. Mobile-First Hero Action Card */}
+        <div className="p-3.5 sm:p-4 rounded-3xl bg-gradient-to-br from-purple-600 via-indigo-600 to-purple-700 text-white shadow-lg space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
                 <Sparkles className="w-5 h-5 fill-white" />
               </div>
-              <div>
-                <h3 className="text-sm sm:text-base font-black tracking-tight">
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-base font-black tracking-tight truncate">
                   One-Step History Copy
                 </h3>
-                <p className="text-[11px] text-purple-100 font-medium">
-                  Copies entire history directly to your clipboard
+                <p className="text-[11px] text-purple-100 font-medium truncate">
+                  Copies complete history to clipboard
                 </p>
               </div>
             </div>
 
-            {/* Time range pills */}
-            <div className="flex items-center gap-1 bg-black/20 p-1 rounded-xl">
+            {/* Time range pills: 4 equal columns on mobile */}
+            <div className="grid grid-cols-4 gap-1 bg-black/25 p-1 rounded-xl w-full sm:w-auto">
               {RANGES.map((r) => (
                 <button
                   key={r.id}
@@ -338,7 +340,7 @@ export const CopyAllHistoryModal = ({
                     haptics.tick();
                     setSelectedRange(r.id);
                   }}
-                  className={`px-2 py-1 rounded-lg text-[10px] font-black uppercase transition-all cursor-pointer ${
+                  className={`text-center px-1.5 py-1 rounded-lg text-[10px] font-black uppercase transition-all cursor-pointer min-h-[30px] flex items-center justify-center ${
                     selectedRange === r.id
                       ? "bg-white text-purple-900 shadow-xs"
                       : "text-purple-200 hover:text-white"
@@ -350,53 +352,55 @@ export const CopyAllHistoryModal = ({
             </div>
           </div>
 
-          {/* Quick Metrics Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1 text-center">
-            <div className="p-2 rounded-xl bg-white/10 backdrop-blur-xs">
-              <span className="text-[10px] font-bold text-purple-200 block uppercase">Workouts</span>
-              <strong className="text-sm font-black">{isLoading ? "..." : stats.totalWorkouts || 0}</strong>
+          {/* Quick Metrics Strip: 4 equal cards */}
+          <div className="grid grid-cols-4 gap-1.5 pt-0.5 text-center">
+            <div className="p-1.5 sm:p-2 rounded-xl bg-white/10 backdrop-blur-xs min-w-0">
+              <span className="text-[9px] sm:text-[10px] font-bold text-purple-200 block uppercase truncate">Workouts</span>
+              <strong className="text-xs sm:text-sm font-black block truncate">{isLoading ? "..." : stats.totalWorkouts || 0}</strong>
             </div>
-            <div className="p-2 rounded-xl bg-white/10 backdrop-blur-xs">
-              <span className="text-[10px] font-bold text-purple-200 block uppercase">Diet Days</span>
-              <strong className="text-sm font-black">{isLoading ? "..." : stats.totalDietDays || 0}</strong>
+            <div className="p-1.5 sm:p-2 rounded-xl bg-white/10 backdrop-blur-xs min-w-0">
+              <span className="text-[9px] sm:text-[10px] font-bold text-purple-200 block uppercase truncate">Diet</span>
+              <strong className="text-xs sm:text-sm font-black block truncate">{isLoading ? "..." : stats.totalDietDays || 0}</strong>
             </div>
-            <div className="p-2 rounded-xl bg-white/10 backdrop-blur-xs">
-              <span className="text-[10px] font-bold text-purple-200 block uppercase">Weigh-Ins</span>
-              <strong className="text-sm font-black">{isLoading ? "..." : stats.totalWeightLogs || 0}</strong>
+            <div className="p-1.5 sm:p-2 rounded-xl bg-white/10 backdrop-blur-xs min-w-0">
+              <span className="text-[9px] sm:text-[10px] font-bold text-purple-200 block uppercase truncate">Weight</span>
+              <strong className="text-xs sm:text-sm font-black block truncate">{isLoading ? "..." : stats.totalWeightLogs || 0}</strong>
             </div>
-            <div className="p-2 rounded-xl bg-white/10 backdrop-blur-xs">
-              <span className="text-[10px] font-bold text-purple-200 block uppercase">Measurements</span>
-              <strong className="text-sm font-black">{isLoading ? "..." : stats.totalMeasurementLogs || 0}</strong>
+            <div className="p-1.5 sm:p-2 rounded-xl bg-white/10 backdrop-blur-xs min-w-0">
+              <span className="text-[9px] sm:text-[10px] font-bold text-purple-200 block uppercase truncate">Body</span>
+              <strong className="text-xs sm:text-sm font-black block truncate">{isLoading ? "..." : stats.totalMeasurementLogs || 0}</strong>
             </div>
           </div>
 
-          {/* Big Prominent 1-Step Copy Button */}
+          {/* Primary Top 1-Click Action */}
           <Button
             size="lg"
             disabled={isLoading || !activeText}
             onClick={handleCopyHistory}
-            className="w-full bg-white text-purple-900 hover:bg-purple-50 font-black text-sm min-h-[48px] shadow-md justify-center"
+            className="w-full bg-white text-purple-900 hover:bg-purple-50 font-black text-xs sm:text-sm min-h-[48px] shadow-md justify-center active:scale-[0.98]"
           >
             {copiedRecently ? (
               <>
-                <Check className="w-5 h-5 mr-2 stroke-[3] text-emerald-600" />
-                Copied All History to Clipboard!
+                <Check className="w-5 h-5 mr-1.5 stroke-[3] text-emerald-600 shrink-0" />
+                <span>Copied All History to Clipboard!</span>
               </>
             ) : (
               <>
-                <Copy className="w-4 h-4 mr-2" />
-                Copy {selectedScope === "all" ? "All History" : SCOPES.find((s) => s.id === selectedScope)?.label} in 1-Click
+                <Copy className="w-4 h-4 mr-1.5 shrink-0" />
+                <span className="truncate">
+                  Copy {selectedScope === "all" ? "All History" : SCOPES.find((s) => s.id === selectedScope)?.label} in 1-Click
+                </span>
               </>
             )}
           </Button>
         </div>
 
-        {/* 2. Scope Filter Tabs */}
+        {/* 2. Scope Filter Tabs: Edge-to-edge touch scrolling on mobile */}
         <div className="space-y-1.5">
           <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 block px-0.5">
             Select Data To Copy
           </label>
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none -mx-1 px-1">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
             {SCOPES.map((scope) => {
               const Icon = scope.icon;
               const isSelected = selectedScope === scope.id;
@@ -408,7 +412,7 @@ export const CopyAllHistoryModal = ({
                     haptics.tick();
                     setSelectedScope(scope.id);
                   }}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 min-h-[40px] border ${
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 min-h-[42px] border ${
                     isSelected
                       ? "bg-purple-600 text-white border-purple-600 shadow-xs"
                       : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
@@ -422,7 +426,7 @@ export const CopyAllHistoryModal = ({
           </div>
         </div>
 
-        {/* 3. Output Format Options */}
+        {/* 3. Output Format Options: 3 equal touch targets */}
         <div className="space-y-1.5">
           <label className="text-[11px] font-black uppercase tracking-wider text-slate-500 block px-0.5">
             Format Style
@@ -439,13 +443,13 @@ export const CopyAllHistoryModal = ({
                     haptics.tick();
                     setSelectedFormat(fmt.id);
                   }}
-                  className={`flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-2xl border text-xs font-bold transition-all cursor-pointer min-h-[44px] ${
+                  className={`flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-2xl border text-xs font-bold transition-all cursor-pointer min-h-[44px] ${
                     isSelected
                       ? "bg-slate-900 border-slate-900 text-white shadow-xs"
                       : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{fmt.label}</span>
                 </button>
               );
@@ -453,19 +457,24 @@ export const CopyAllHistoryModal = ({
           </div>
         </div>
 
-        {/* 4. Live Text Preview */}
+        {/* 4. Live Text Preview with Expand/Collapse toggle for mobile comfort */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between px-0.5">
-            <label className="text-[11px] font-black uppercase tracking-wider text-slate-500">
-              Live Preview & Text Content
-            </label>
-            <span className="text-[11px] font-bold text-purple-700">
-              Click box to select all
+            <button
+              type="button"
+              onClick={() => setIsPreviewExpanded(!isPreviewExpanded)}
+              className="text-[11px] font-black uppercase tracking-wider text-purple-700 hover:underline flex items-center gap-1 cursor-pointer"
+            >
+              <span>{isPreviewExpanded ? "Collapse Preview" : "Expand Live Preview"}</span>
+              <span className="text-[10px] text-slate-400">({activeText.length} chars)</span>
+            </button>
+            <span className="text-[10px] font-bold text-slate-500">
+              Tap box to select all
             </span>
           </div>
 
           {isLoading ? (
-            <Skeleton className="h-44 w-full rounded-2xl" />
+            <Skeleton className="h-32 w-full rounded-2xl" />
           ) : (
             <pre
               onClick={(e) => {
@@ -476,25 +485,27 @@ export const CopyAllHistoryModal = ({
                 sel.addRange(range);
                 haptics.tick();
               }}
-              className="w-full max-h-56 overflow-y-auto p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-800 whitespace-pre-wrap font-mono leading-relaxed select-all"
+              className={`w-full overflow-y-auto p-3 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] sm:text-xs text-slate-800 whitespace-pre-wrap font-mono leading-relaxed select-all transition-all ${
+                isPreviewExpanded ? "max-h-72" : "max-h-28"
+              }`}
             >
               {activeText || "No records found for this scope/range."}
             </pre>
           )}
         </div>
 
-        {/* 5. Bottom Secondary Actions */}
-        <div className="flex flex-col sm:flex-row items-center gap-2 pt-1">
+        {/* 5. Sticky Bottom Bar for Mobile Thumb Ergonomics */}
+        <div className="sticky bottom-0 -mx-4 sm:-mx-6 -mb-6 px-4 sm:px-6 py-3 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_24px_rgba(0,0,0,0.06)] flex flex-col sm:flex-row items-center gap-2 z-20">
           <Button
             type="button"
             variant="primary"
             disabled={isLoading || !activeText}
             onClick={handleCopyHistory}
-            className="w-full sm:flex-1 min-h-[46px] justify-center font-black text-xs shadow-md shadow-purple-600/20"
+            className="w-full sm:flex-1 min-h-[48px] justify-center font-black text-xs sm:text-sm shadow-md shadow-purple-600/20 active:scale-[0.98]"
           >
             {copiedRecently ? (
               <>
-                <Check className="w-4 h-4 mr-1.5 stroke-[3] text-emerald-400" /> Copied!
+                <Check className="w-4 h-4 mr-1.5 stroke-[3] text-emerald-400" /> Copied to Clipboard!
               </>
             ) : (
               <>
@@ -508,7 +519,7 @@ export const CopyAllHistoryModal = ({
             variant="outline"
             disabled={isLoading || !activeText}
             onClick={handleDownloadFile}
-            className="w-full sm:w-auto min-h-[46px] justify-center font-bold text-xs text-slate-700 border-slate-200"
+            className="w-full sm:w-auto min-h-[44px] justify-center font-bold text-xs text-slate-700 border-slate-200 hover:bg-slate-50"
           >
             <Download className="w-4 h-4 mr-1.5" /> Download File
           </Button>

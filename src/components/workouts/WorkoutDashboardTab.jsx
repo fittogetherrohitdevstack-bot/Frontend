@@ -218,10 +218,10 @@ export const WorkoutDashboardTab = ({
 
             {/* Recurring day previous workout indicator */}
             {previousDayWorkout?.hasPrevious && !isTodayCompleted && (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200/90 text-purple-900 text-xs font-bold w-fit shadow-2xs">
-                <Sparkles className="w-3.5 h-3.5 text-purple-600 fill-purple-600 shrink-0" />
-                <span>
-                  Previous {previousDayWorkout.workoutName} detected: {previousDayWorkout.exercisesCount} exercises ({previousDayWorkout.date})
+              <div className="flex items-start sm:items-center gap-2 p-2.5 sm:px-3 sm:py-1.5 rounded-xl bg-purple-50/90 border border-purple-200/90 text-purple-900 text-[11px] sm:text-xs font-bold w-full sm:w-fit shadow-2xs">
+                <Sparkles className="w-3.5 h-3.5 text-purple-600 fill-purple-600 shrink-0 mt-0.5 sm:mt-0" />
+                <span className="leading-snug">
+                  Previous <strong>{previousDayWorkout.workoutName}</strong> detected: {previousDayWorkout.exercisesCount} exercises ({previousDayWorkout.date})
                 </span>
               </div>
             )}

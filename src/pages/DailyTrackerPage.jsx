@@ -605,11 +605,7 @@ export const DailyTrackerPage = () => {
               <span>{meals.length > 0 ? "Edit Today's Chart" : "Create Today's Chart"}</span>
             </Button>
 
-            <div
-              className={`grid gap-2 w-full sm:w-auto sm:flex sm:order-1 ${
-                meals.length > 0 ? "grid-cols-2" : "grid-cols-1"
-              }`}
-            >
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto sm:order-1">
               <Button
                 variant="outline"
                 size="sm"
@@ -617,9 +613,9 @@ export const DailyTrackerPage = () => {
                   haptics.tick();
                   setIsCopyAllHistoryOpen(true);
                 }}
-                className="min-h-[44px] w-full sm:w-auto text-xs font-bold rounded-2xl border-purple-200 text-purple-800 bg-purple-50/70 hover:bg-purple-100"
+                className="min-h-[44px] w-full sm:w-auto text-xs font-bold rounded-2xl border-purple-200 text-purple-800 bg-purple-50/70 hover:bg-purple-100 justify-center"
               >
-                <Sparkles className="w-3.5 h-3.5 mr-1 text-purple-600" />
+                <Sparkles className="w-3.5 h-3.5 mr-1 text-purple-600 shrink-0" />
                 <span>Copy All History</span>
               </Button>
 
@@ -627,9 +623,9 @@ export const DailyTrackerPage = () => {
                 variant="secondary"
                 size="sm"
                 onClick={() => setIsCopyModalOpen(true)}
-                className="min-h-[44px] w-full sm:w-auto text-xs font-bold rounded-2xl"
+                className="min-h-[44px] w-full sm:w-auto text-xs font-bold rounded-2xl justify-center"
               >
-                <Copy className="w-3.5 h-3.5 text-slate-500" />
+                <Copy className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                 <span>Copy From...</span>
               </Button>
 
@@ -638,9 +634,9 @@ export const DailyTrackerPage = () => {
                   variant="secondary"
                   size="sm"
                   onClick={() => setIsSaveTemplateOpen(true)}
-                  className="min-h-[44px] w-full sm:w-auto text-xs font-bold rounded-2xl"
+                  className="min-h-[44px] w-full sm:w-auto text-xs font-bold rounded-2xl justify-center"
                 >
-                  <Layers className="w-3.5 h-3.5 text-slate-500" />
+                  <Layers className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                   <span>Save Template</span>
                 </Button>
               )}

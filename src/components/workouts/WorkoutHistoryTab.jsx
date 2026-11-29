@@ -201,9 +201,9 @@ export const WorkoutHistoryTab = () => {
             haptics.tick();
             setIsCopyModalOpen(true);
           }}
-          className="text-xs font-black min-h-[42px] border-purple-200 text-purple-800 bg-purple-50/80 hover:bg-purple-100 self-start sm:self-auto shrink-0 shadow-2xs"
+          className="w-full sm:w-auto text-xs font-black min-h-[44px] border-purple-200 text-purple-800 bg-purple-50/80 hover:bg-purple-100 justify-center shrink-0 shadow-2xs"
         >
-          <Copy className="w-3.5 h-3.5 mr-1.5 text-purple-600" />
+          <Copy className="w-4 h-4 mr-1.5 text-purple-600" />
           <span>Copy All History</span>
         </Button>
       </div>

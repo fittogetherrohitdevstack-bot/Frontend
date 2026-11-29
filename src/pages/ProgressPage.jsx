@@ -155,7 +155,7 @@ export const ProgressPage = () => {
         </div>
 
         {/* Privacy Toggle & Copy History */}
-        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <Button
             size="sm"
             variant="outline"
@@ -163,10 +163,10 @@ export const ProgressPage = () => {
               haptics.tick();
               setIsCopyHistoryOpen(true);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200/90 text-xs font-black text-purple-800 shadow-sm transition-all min-h-[44px]"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200/90 text-xs font-black text-purple-800 shadow-sm transition-all min-h-[44px]"
           >
-            <Copy className="w-3.5 h-3.5 text-purple-600" />
-            <span>Copy All History</span>
+            <Copy className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+            <span className="truncate">Copy All History</span>
           </Button>
 
           <button
@@ -175,10 +175,10 @@ export const ProgressPage = () => {
               haptics.tick();
               setHideNumbers(!hideNumbers);
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-gray-200/80 text-xs font-semibold text-gray-600 hover:text-gray-900 shadow-sm transition-all min-h-[44px]"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-gray-200/80 text-xs font-semibold text-gray-600 hover:text-gray-900 shadow-sm transition-all min-h-[44px]"
           >
-            {isHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-            <span>{isHidden ? "Show Numbers" : "Privacy Mode"}</span>
+            {isHidden ? <EyeOff className="w-3.5 h-3.5 shrink-0" /> : <Eye className="w-3.5 h-3.5 shrink-0" />}
+            <span className="truncate">{isHidden ? "Show Numbers" : "Privacy Mode"}</span>
           </button>
         </div>
       </div>

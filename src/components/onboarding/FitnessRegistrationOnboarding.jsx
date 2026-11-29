@@ -1,10 +1,9 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { authApi } from "../../api/endpoints";
 import { PRESET_AVATARS } from "../../utils/avatars";
 import { Button } from "../ui/Button";
-import { GlassCard } from "../ui/GlassCard";
 import { haptics } from "../../motion/Haptics";
 import confetti from "canvas-confetti";
 import { motion, AnimatePresence } from "motion/react";
@@ -28,96 +27,118 @@ import {
   UtensilsCrossed,
   ShieldCheck,
   AlertCircle,
-  RotateCcw,
-  User,
-  Activity,
-  CheckCircle2,
+  Plus,
+  Minus,
+  Award,
 } from "lucide-react";
 
-const DRAFT_STORAGE_KEY = "ft_onboarding_draft_v1";
+const DRAFT_STORAGE_KEY = "ft_onboarding_draft_v2";
 
-// 7 Fitness Goals
+// 7 Comprehensive Fitness Goals with Athletic Visual Accents
 const FITNESS_GOALS = [
   {
     id: "muscle_gain",
-    label: "Build Muscle",
-    desc: "Hypertrophy, strength & lean muscle mass",
+    title: "Build Muscle",
+    tagline: "Hypertrophy & Mass",
+    desc: "Maximize lean muscle tissue, progressive overload & hypertrophy volume.",
     icon: Dumbbell,
-    color: "from-violet-500 to-indigo-600",
-    borderActive: "border-purple-500 ring-2 ring-purple-500/30 bg-purple-50/70",
+    accentGradient: "from-violet-600 to-indigo-600",
+    glowColor: "rgba(124, 58, 237, 0.25)",
+    borderSelected: "border-purple-600 bg-purple-50/80 ring-2 ring-purple-600/30",
   },
   {
     id: "fat_loss",
-    label: "Lose Weight",
-    desc: "Targeted calorie deficit & sustainable fat loss",
+    title: "Lose Weight",
+    tagline: "Calorie Deficit",
+    desc: "Targeted fat burn, metabolic conditioning & sustainable caloric deficit.",
     icon: Flame,
-    color: "from-orange-500 to-rose-600",
-    borderActive: "border-rose-500 ring-2 ring-rose-500/30 bg-rose-50/70",
+    accentGradient: "from-orange-500 to-rose-600",
+    glowColor: "rgba(225, 29, 72, 0.25)",
+    borderSelected: "border-rose-500 bg-rose-50/80 ring-2 ring-rose-500/30",
   },
   {
     id: "weight_gain",
-    label: "Gain Weight",
-    desc: "Healthy caloric surplus & mass building",
+    title: "Gain Weight",
+    tagline: "Healthy Surplus",
+    desc: "Nutrient-dense caloric surplus, mass building & physical resilience.",
     icon: Scale,
-    color: "from-amber-400 to-orange-500",
-    borderActive: "border-amber-500 ring-2 ring-amber-500/30 bg-amber-50/70",
+    accentGradient: "from-amber-500 to-orange-500",
+    glowColor: "rgba(245, 158, 11, 0.25)",
+    borderSelected: "border-amber-500 bg-amber-50/80 ring-2 ring-amber-500/30",
   },
   {
     id: "strength",
-    label: "Improve Strength",
-    desc: "Heavy lifting power, PRs & progressive overload",
+    title: "Improve Strength",
+    tagline: "Power & PRs",
+    desc: "Heavy compound lifting, personal records & maximum neuromuscular force.",
     icon: Zap,
-    color: "from-yellow-400 to-amber-600",
-    borderActive: "border-yellow-500 ring-2 ring-yellow-500/30 bg-yellow-50/70",
+    accentGradient: "from-yellow-400 to-amber-600",
+    glowColor: "rgba(234, 179, 8, 0.25)",
+    borderSelected: "border-amber-600 bg-amber-50/80 ring-2 ring-amber-600/30",
   },
   {
     id: "endurance",
-    label: "Improve Endurance",
-    desc: "Stamina, cardiovascular fitness & lung capacity",
+    title: "Improve Endurance",
+    tagline: "Stamina & Cardio",
+    desc: "Cardiovascular health, VO2 max, stamina & sustained high energy output.",
     icon: Heart,
-    color: "from-rose-500 to-pink-600",
-    borderActive: "border-pink-500 ring-2 ring-pink-500/30 bg-pink-50/70",
+    accentGradient: "from-rose-500 to-pink-600",
+    glowColor: "rgba(244, 63, 94, 0.25)",
+    borderSelected: "border-pink-500 bg-pink-50/80 ring-2 ring-pink-500/30",
   },
   {
     id: "general_fitness",
-    label: "Stay Fit & Healthy",
-    desc: "Daily mobility, energy levels & healthy longevity",
+    title: "Stay Active & Fit",
+    tagline: "Mobility & Health",
+    desc: "Daily functional movement, joint mobility, posture & healthy longevity.",
     icon: Sparkles,
-    color: "from-lime-400 to-emerald-500",
-    borderActive: "border-lime-500 ring-2 ring-lime-500/30 bg-lime-50/70",
+    accentGradient: "from-lime-500 to-emerald-600",
+    glowColor: "rgba(132, 204, 22, 0.25)",
+    borderSelected: "border-lime-600 bg-lime-50/80 ring-2 ring-lime-600/30",
   },
   {
     id: "overall_fitness",
-    label: "Overall Fitness",
-    desc: "Balanced body composition, nutrition & habits",
+    title: "Improve Overall Fitness",
+    tagline: "Balanced Habits",
+    desc: "Holistic synergy of strength, nutrition fuel, recovery & habit consistency.",
     icon: Trophy,
-    color: "from-cyan-400 to-blue-600",
-    borderActive: "border-cyan-500 ring-2 ring-cyan-500/30 bg-cyan-50/70",
+    accentGradient: "from-cyan-500 to-blue-600",
+    glowColor: "rgba(6, 182, 212, 0.25)",
+    borderSelected: "border-cyan-600 bg-cyan-50/80 ring-2 ring-cyan-600/30",
   },
 ];
 
-// Experience Levels
+// 3 Distinct Athletic Experience Tiers
 const EXPERIENCE_LEVELS = [
   {
     id: "beginner",
-    title: "Beginner",
-    subtitle: "Just getting started",
-    description: "Learning fundamental exercises, building form and forming a consistent routine.",
-    badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    levelBadge: "Tier 1 · Foundation",
+    title: "Just Getting Started",
+    subtitle: "New to structured training",
+    desc: "Mastering fundamental lifting form, building consistency & safe gym habits with guided cues.",
+    highlight: "Form focus & steady habit building",
+    badgeTheme: "bg-emerald-100 text-emerald-800 border-emerald-300",
+    activeRing: "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-600/25",
   },
   {
     id: "intermediate",
-    title: "Intermediate",
-    subtitle: "I work out regularly",
-    description: "Familiar with lifting splits, tracking progressive overload, and gym equipment.",
-    badgeColor: "bg-purple-100 text-purple-800 border-purple-200",
+    levelBadge: "Tier 2 · Progressive",
+    title: "I Work Out Regularly",
+    subtitle: "Consistent gym-goer",
+    desc: "Familiar with lifting splits, progressive overload, barbell lifts & tracking weight/reps.",
+    highlight: "Hypertrophy splits & overload tracking",
+    badgeTheme: "bg-purple-100 text-purple-800 border-purple-300",
+    activeRing: "border-purple-600 bg-purple-50/80 ring-2 ring-purple-600/25",
   },
   {
     id: "advanced",
-    title: "Advanced",
-    subtitle: "Consistent training experience",
-    description: "Years of dedicated training with deep understanding of periodization and technique.",
-    badgeColor: "bg-amber-100 text-amber-800 border-amber-200",
+    levelBadge: "Tier 3 · High Performance",
+    title: "Consistent Training Experience",
+    subtitle: "Years of dedicated lifting",
+    desc: "Years of dedicated training with deep knowledge of periodization, RPE, volume & recovery.",
+    highlight: "Periodization & personal records (PRs)",
+    badgeTheme: "bg-amber-100 text-amber-800 border-amber-300",
+    activeRing: "border-amber-600 bg-amber-50/80 ring-2 ring-amber-600/25",
   },
 ];
 
@@ -128,7 +149,7 @@ const EQUIPMENT_OPTIONS = [
   "Resistance Bands",
   "Pull-up Bar",
   "Kettlebells",
-  "Bench",
+  "Adjustable Bench",
   "Cable Machine",
   "Bodyweight Only",
 ];
@@ -155,12 +176,12 @@ const INITIAL_FORM = {
   // Step 2: Body Details
   weightUnit: "kg",
   heightUnit: "cm",
-  currentWeight: "",
+  currentWeight: "70",
   targetWeight: "",
-  height: "",
+  height: "175",
 
   // Step 3: Fitness Goals
-  fitnessGoals: ["maintenance"],
+  fitnessGoals: ["muscle_gain"],
 
   // Step 4: Experience
   experienceLevel: "beginner",
@@ -173,7 +194,7 @@ const INITIAL_FORM = {
 
   // Step 6: Nutrition Preferences
   dietaryPreference: "non_vegetarian",
-  nutritionGoal: "maintenance",
+  nutritionGoal: "muscle_gain",
   foodRestrictions: [],
 
   // Step 7: Account Credentials (never saved to draft)
@@ -188,15 +209,23 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
   const navigate = useNavigate();
 
   // Wizard Step:
-  // 0: Intro, 1: Identity, 2: Body, 3: Goals, 4: Experience, 5: Workout, 6: Nutrition, 7: Account, 8: Welcome Screen
+  // 0: Welcome Screen
+  // 1: Personal Identity
+  // 2: Body Details
+  // 3: Fitness Goals
+  // 4: Fitness Experience
+  // 5: Workout Preferences
+  // 6: Nutrition Preferences
+  // 7: Account Creation
+  // 8: Celebratory Completion Screen
   const [step, setStep] = useState(0);
+
   const [formData, setFormData] = useState(() => {
     try {
       const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && typeof parsed === "object") {
-          // Never restore credentials from draft
           return {
             ...INITIAL_FORM,
             ...parsed,
@@ -208,7 +237,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
         }
       }
     } catch (e) {
-      // Ignore localStorage parse errors
+      // Ignore parse errors
     }
     return INITIAL_FORM;
   });
@@ -218,7 +247,11 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [emailStatus, setEmailStatus] = useState({ checking: false, available: null, message: "" });
-  const [hasDraftRestored, setHasDraftRestored] = useState(false);
+
+  // Scroll to top instantly whenever step changes so user starts at the top of the next screen
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [step]);
 
   // Autosave non-sensitive inputs to draft
   useEffect(() => {
@@ -262,10 +295,10 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
       } catch (err) {
         setEmailStatus({ checking: false, available: null, message: "" });
       }
-    }, 500);
+    }, 450);
   };
 
-  // Password strength calculation
+  // Password strength assessment
   const passwordStrength = useMemo(() => {
     const pw = formData.password || "";
     if (!pw) return { score: 0, label: "", color: "bg-slate-200" };
@@ -290,9 +323,9 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
     }
   }, [formData.password]);
 
-  // Profile completion estimate
+  // Profile readiness percentage
   const profileCompletionPercent = useMemo(() => {
-    let filled = 1; // Name is filled by step 1
+    let filled = 1; // Step 1 name
     const total = 7;
     if (formData.currentWeight || formData.height) filled += 1;
     if (formData.fitnessGoals && formData.fitnessGoals.length > 0) filled += 1;
@@ -302,6 +335,71 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
     if (formData.avatarId) filled += 1;
     return Math.round((filled / total) * 100);
   }, [formData]);
+
+  // Unit toggling with smooth conversion
+  const handleToggleUnit = (newWeightUnit, newHeightUnit) => {
+    haptics.tick();
+    setFormData((prev) => {
+      let nextWeight = prev.currentWeight;
+      let nextTarget = prev.targetWeight;
+      let nextHeight = prev.height;
+
+      if (prev.weightUnit !== newWeightUnit) {
+        if (newWeightUnit === "lbs" && prev.currentWeight) {
+          nextWeight = String(Math.round(Number(prev.currentWeight) * 2.20462));
+          if (prev.targetWeight) nextTarget = String(Math.round(Number(prev.targetWeight) * 2.20462));
+        } else if (newWeightUnit === "kg" && prev.currentWeight) {
+          nextWeight = String(Math.round(Number(prev.currentWeight) / 2.20462));
+          if (prev.targetWeight) nextTarget = String(Math.round(Number(prev.targetWeight) / 2.20462));
+        }
+      }
+
+      if (prev.heightUnit !== newHeightUnit) {
+        if (newHeightUnit === "ft" && prev.height) {
+          nextHeight = (Number(prev.height) / 30.48).toFixed(1);
+        } else if (newHeightUnit === "cm" && prev.height) {
+          nextHeight = String(Math.round(Number(prev.height) * 30.48));
+        }
+      }
+
+      return {
+        ...prev,
+        weightUnit: newWeightUnit,
+        heightUnit: newHeightUnit,
+        currentWeight: nextWeight,
+        targetWeight: nextTarget,
+        height: nextHeight,
+      };
+    });
+  };
+
+  // Steppers for Weight
+  const stepWeight = (delta) => {
+    haptics.tick();
+    setFormData((prev) => {
+      const current = Number(prev.currentWeight) || (prev.weightUnit === "kg" ? 70 : 154);
+      const min = prev.weightUnit === "kg" ? 30 : 66;
+      const max = prev.weightUnit === "kg" ? 220 : 485;
+      const next = Math.max(min, Math.min(max, current + delta));
+      return { ...prev, currentWeight: String(next) };
+    });
+  };
+
+  // Steppers for Height
+  const stepHeight = (delta) => {
+    haptics.tick();
+    setFormData((prev) => {
+      if (prev.heightUnit === "cm") {
+        const current = Number(prev.height) || 175;
+        const next = Math.max(100, Math.min(230, current + delta));
+        return { ...prev, height: String(next) };
+      } else {
+        const current = Number(prev.height) || 5.8;
+        const next = Math.max(3.5, Math.min(7.6, current + delta * 0.1)).toFixed(1);
+        return { ...prev, height: String(next) };
+      }
+    });
+  };
 
   // Navigation handlers
   const handleNext = () => {
@@ -349,22 +447,21 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
     }
 
     if (formData.password !== formData.confirmPassword) {
-      setSubmitError("Passwords do not match. Please re-check.");
+      setSubmitError("Passwords do not match. Please verify.");
       return;
     }
 
     if (!formData.termsAccepted) {
-      setSubmitError("Please agree to the Terms of Service & Privacy Policy to continue.");
+      setSubmitError("Please agree to FitTogether's Terms of Service & Privacy Policy.");
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      // Normalize units to metric (cm / kg) for backend calculation if user toggled imperial
+      // Normalize units to metric (cm / kg) for backend calculation
       let heightCm = formData.height ? Number(formData.height) : null;
       if (heightCm && formData.heightUnit === "ft") {
-        // e.g. 5.9 ft -> ~180 cm
         heightCm = Math.round(heightCm * 30.48);
       }
 
@@ -381,7 +478,7 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
       const primaryGoal =
         formData.fitnessGoals && formData.fitnessGoals.length > 0
           ? formData.fitnessGoals[0]
-          : "maintenance";
+          : "muscle_gain";
 
       const payload = {
         name: formData.name.trim(),
@@ -418,21 +515,23 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
         // Ignore
       }
 
-      // Celebrate and show Welcome completion step
+      // Transition to Step 8 (Celebration Screen)
+      setStep(8);
+
+      // Confetti celebration
       confetti({
-        particleCount: 120,
-        spread: 90,
+        particleCount: 140,
+        spread: 80,
         colors: ["#84CC16", "#7C3AED", "#06B6D4", "#EA580C", "#FFD700"],
         origin: { y: 0.5 },
       });
       haptics.goal();
-      setStep(8);
     } catch (err) {
       setSubmitError(
         err.response?.data?.message ||
           (!err.response
             ? "Cannot reach server. Please ensure the backend is running."
-            : "Registration failed. Please check your inputs.")
+            : "Registration failed. Please review your details.")
       );
     } finally {
       setIsSubmitting(false);
@@ -442,185 +541,208 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
   const selectedAvatarObj = PRESET_AVATARS.find((a) => a.id === formData.avatarId) || PRESET_AVATARS[0];
   const AvatarIcon = selectedAvatarObj.Icon;
 
+  // Selected primary goal object
+  const primaryGoalObj = FITNESS_GOALS.find((g) => g.id === formData.fitnessGoals?.[0]) || FITNESS_GOALS[0];
+
   return (
-    <div className="min-h-screen bg-[#F4F6FB] text-slate-900 flex flex-col justify-center items-center px-3 sm:px-4 py-6 sm:py-10 relative overflow-hidden selection:bg-lime-500 selection:text-white">
-      {/* Background Ambient Mesh Blobs */}
-      <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-purple-200/35 blur-[120px] pointer-events-none animate-blob-1" />
-      <div className="absolute top-1/3 -right-32 w-[28rem] h-[28rem] rounded-full bg-lime-200/35 blur-[130px] pointer-events-none animate-blob-2" />
-      <div className="absolute -bottom-32 left-1/4 w-80 h-80 rounded-full bg-cyan-200/30 blur-[120px] pointer-events-none animate-blob-3" />
+    <div className="min-h-[100dvh] bg-[#F8FAFC] text-slate-900 flex flex-col relative overflow-x-hidden selection:bg-purple-600 selection:text-white">
+      {/* Refined Ambient Athletic Background Lighting */}
+      <div className="fixed -top-40 -left-40 w-96 h-96 rounded-full bg-purple-200/40 blur-[130px] pointer-events-none" />
+      <div className="fixed top-1/3 -right-40 w-[28rem] h-[28rem] rounded-full bg-lime-200/35 blur-[140px] pointer-events-none" />
+      <div className="fixed -bottom-40 left-1/4 w-80 h-80 rounded-full bg-cyan-200/30 blur-[120px] pointer-events-none" />
 
-      <div className="max-w-xl w-full relative z-10 space-y-4 sm:space-y-6">
-        {/* Top Header & Step Progress Indicator (Visible from Step 1 to 7) */}
-        {step >= 1 && step <= 7 && (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={handleBack}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 transition-all cursor-pointer min-h-[40px]"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Back</span>
-              </button>
+      {/* ============================================================== */}
+      {/* TOP NAVIGATION BAR (Visible during Steps 1 to 7) */}
+      {/* ============================================================== */}
+      {step >= 1 && step <= 7 && (
+        <header className="sticky top-0 z-30 w-full bg-white/90 backdrop-blur-md border-b border-slate-200/80 pt-[max(env(safe-area-inset-top),10px)] pb-3 px-4 sm:px-6">
+          <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
+            {/* Back Button */}
+            <button
+              type="button"
+              onClick={handleBack}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-all cursor-pointer min-h-[44px]"
+              aria-label="Previous step"
+            >
+              <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
+              <span className="hidden sm:inline">Back</span>
+            </button>
 
-              <span className="text-[11px] font-black uppercase tracking-wider text-purple-800 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
+            {/* Segmented Stepper Indicator */}
+            <div className="flex flex-col items-center gap-1.5 flex-1 max-w-[200px] sm:max-w-[240px]">
+              <div className="grid grid-cols-7 gap-1.5 w-full">
+                {[1, 2, 3, 4, 5, 6, 7].map((s) => (
+                  <div
+                    key={s}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      s < step
+                        ? "bg-purple-600"
+                        : s === step
+                        ? "bg-gradient-to-r from-lime-500 to-purple-600 shadow-xs"
+                        : "bg-slate-200"
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="text-[11px] font-black uppercase tracking-wider text-slate-600">
                 Step {step} of 7
               </span>
-
-              {/* Skip option for optional steps */}
-              {[2, 4, 5, 6].includes(step) ? (
-                <button
-                  type="button"
-                  onClick={handleSkip}
-                  className="text-xs font-bold text-slate-400 hover:text-purple-700 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer min-h-[40px]"
-                >
-                  Skip for now
-                </button>
-              ) : (
-                <div className="w-16" />
-              )}
             </div>
 
-            {/* Smooth Animated Progress Bar */}
-            <div className="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden p-0.5">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${(step / 7) * 100}%` }}
-                transition={{ duration: 0.35, ease: "easeOut" }}
-                className="h-full rounded-full bg-gradient-to-r from-lime-500 via-emerald-500 to-purple-600 shadow-xs"
-              />
-            </div>
+            {/* Skip Button for Optional Steps */}
+            {[2, 4, 5, 6].includes(step) ? (
+              <button
+                type="button"
+                onClick={handleSkip}
+                className="text-xs font-extrabold text-slate-500 hover:text-purple-700 px-3 py-2 rounded-xl hover:bg-purple-50/70 transition-colors cursor-pointer min-h-[44px]"
+              >
+                Skip
+              </button>
+            ) : (
+              <div className="w-[52px]" />
+            )}
           </div>
-        )}
+        </header>
+      )}
 
-        {/* ============================================================== */}
-        {/* STEP 0: INTRO SCREEN */}
-        {/* ============================================================== */}
+      {/* ============================================================== */}
+      {/* MAIN CONTENT AREA */}
+      {/* ============================================================== */}
+      <main className="flex-1 flex flex-col justify-start sm:justify-center items-center w-full px-4 sm:px-6 py-6 sm:py-8 max-w-xl mx-auto relative z-10 pb-28">
         <AnimatePresence mode="wait">
+          {/* ============================================================== */}
+          {/* SCREEN 0: WELCOME HERO */}
+          {/* ============================================================== */}
           {step === 0 && (
             <motion.div
               key="step0"
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.25 }}
+              exit={{ opacity: 0, y: -18 }}
+              transition={{ duration: 0.28, ease: "easeOut" }}
+              className="w-full space-y-6 sm:space-y-8 my-auto"
             >
-              <GlassCard glow="lime" className="p-6 sm:p-10 bg-white/95 border-slate-200 shadow-xl text-center space-y-6">
-                {/* Logo & Animated Hero Visual */}
-                <div className="space-y-4">
-                  <div className="relative inline-flex items-center justify-center">
-                    <div className="w-20 h-20 rounded-3xl bg-slate-900 flex items-center justify-center p-3.5 shadow-xl shadow-slate-900/20 ring-1 ring-slate-800/40">
-                      <img
-                        src="/apple-touch-icon.png"
-                        alt="FitTogether"
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                    <span className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-lime-400 text-slate-950 flex items-center justify-center font-black text-xs shadow-md animate-pulse">
-                      ✨
+              {/* Brand Emblem & Athletic Visual Composition */}
+              <div className="flex flex-col items-center text-center space-y-4">
+                <div className="relative">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-slate-950 flex items-center justify-center p-3.5 shadow-2xl shadow-slate-950/25 ring-1 ring-slate-800">
+                    <img
+                      src="/apple-touch-icon.png"
+                      alt="FitTogether Emblem"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <span className="absolute -top-1.5 -right-1.5 px-2 py-0.5 rounded-full bg-lime-400 text-slate-950 font-black text-[10px] uppercase tracking-wider shadow-md animate-pulse">
+                    v2.0
+                  </span>
+                </div>
+
+                <div className="space-y-2 max-w-md">
+                  <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-[1.1] font-display">
+                    Your journey. <br className="hidden sm:inline" />
+                    Your pace. <br className="hidden sm:inline" />
+                    <span className="bg-gradient-to-r from-purple-600 via-indigo-600 to-lime-600 bg-clip-text text-transparent">
+                      Your progress.
                     </span>
-                  </div>
+                  </h1>
+                  <p className="text-sm sm:text-base text-slate-600 font-medium leading-relaxed px-2">
+                    Build a fitness experience that moves with you. Track strength overload, calculate exact nutrition fuel, and conquer squad streaks.
+                  </p>
+                </div>
+              </div>
 
-                  <div>
-                    <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                      Your Fitness Journey Starts Here.
-                    </h1>
-                    <p className="text-sm sm:text-base text-slate-500 max-w-md mx-auto mt-2 font-medium leading-relaxed">
-                      Let's build your personal fitness identity, calculate your targets, and unlock squad workouts.
-                    </p>
+              {/* 3 Athletic Feature Cards (Visual Hierarchy) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-purple-300 transition-colors space-y-1.5">
+                  <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
+                    <Dumbbell className="w-4 h-4 stroke-[2.5]" />
                   </div>
+                  <h3 className="text-xs font-black text-slate-900">Overload & PRs</h3>
+                  <p className="text-[11px] text-slate-500 leading-snug">
+                    Strength curves, 14-muscle anatomy map & rep history.
+                  </p>
                 </div>
 
-                {/* 3 Interactive Highlight Pills */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 text-left">
-                  <div className="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200/80 space-y-1">
-                    <div className="flex items-center gap-2 text-purple-700 font-extrabold text-xs">
-                      <Dumbbell className="w-4 h-4" />
-                      <span>Strength & Workouts</span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 leading-snug">
-                      Overload tracking, PR curves & 14-muscle anatomy map.
-                    </p>
+                <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-lime-300 transition-colors space-y-1.5">
+                  <div className="w-8 h-8 rounded-xl bg-lime-100 text-lime-800 flex items-center justify-center font-bold">
+                    <UtensilsCrossed className="w-4 h-4 stroke-[2.5]" />
                   </div>
-
-                  <div className="p-3.5 rounded-2xl bg-lime-50/70 border border-lime-200/80 space-y-1">
-                    <div className="flex items-center gap-2 text-lime-800 font-extrabold text-xs">
-                      <UtensilsCrossed className="w-4 h-4" />
-                      <span>Smart Nutrition</span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 leading-snug">
-                      Mifflin-St Jeor TDEE math & 1-tap AI meal logging.
-                    </p>
-                  </div>
-
-                  <div className="p-3.5 rounded-2xl bg-cyan-50/70 border border-cyan-200/80 space-y-1">
-                    <div className="flex items-center gap-2 text-cyan-800 font-extrabold text-xs">
-                      <Flame className="w-4 h-4" />
-                      <span>Squad Consistency</span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 leading-snug">
-                      52-week activity heatmap, streaks & peer accountability.
-                    </p>
-                  </div>
+                  <h3 className="text-xs font-black text-slate-900">Nutrition Fuel</h3>
+                  <p className="text-[11px] text-slate-500 leading-snug">
+                    Mifflin TDEE math & 1-tap macro logging templates.
+                  </p>
                 </div>
 
-                {/* Primary CTA */}
-                <div className="pt-2 space-y-3">
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="lg"
-                    onClick={handleNext}
-                    className="w-full min-h-[52px] font-black text-sm sm:text-base shadow-lg shadow-purple-600/20 cursor-pointer justify-center"
-                  >
-                    <span>Let's Get Started</span>
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
+                <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:border-cyan-300 transition-colors space-y-1.5">
+                  <div className="w-8 h-8 rounded-xl bg-cyan-100 text-cyan-800 flex items-center justify-center font-bold">
+                    <Flame className="w-4 h-4 stroke-[2.5]" />
+                  </div>
+                  <h3 className="text-xs font-black text-slate-900">Squad Streaks</h3>
+                  <p className="text-[11px] text-slate-500 leading-snug">
+                    52-week activity heatmap & friend accountability.
+                  </p>
+                </div>
+              </div>
 
+              {/* Primary Call to Action */}
+              <div className="space-y-3 pt-2">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="lg"
+                  onClick={handleNext}
+                  className="w-full min-h-[56px] font-black text-base shadow-xl shadow-purple-600/20 cursor-pointer justify-center rounded-2xl"
+                >
+                  <span>Let's Get Started</span>
+                  <ArrowRight className="w-5 h-5 ml-2 stroke-[2.5]" />
+                </Button>
+
+                <div className="text-center">
                   <p className="text-xs text-slate-500 font-medium">
                     Already have an account?{" "}
                     <button
                       type="button"
                       onClick={onSwitchToLogin}
-                      className="text-purple-700 font-extrabold hover:underline cursor-pointer"
+                      className="text-purple-700 font-extrabold hover:underline cursor-pointer py-1"
                     >
                       Sign In
                     </button>
                   </p>
                 </div>
-              </GlassCard>
+              </div>
             </motion.div>
           )}
 
           {/* ============================================================== */}
-          {/* STEP 1: PERSONAL IDENTITY */}
+          {/* SCREEN 1: PERSONAL IDENTITY */}
           {/* ============================================================== */}
           {step === 1 && (
             <motion.div
               key="step1"
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
+              exit={{ opacity: 0, x: -24 }}
               transition={{ duration: 0.22 }}
+              className="w-full space-y-6"
             >
-              <GlassCard glow="lime" className="p-5 sm:p-8 bg-white/95 border-slate-200 shadow-xl space-y-5">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
-                    Step 1 · Identity
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1.5">
-                    What should we call you?
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Your name will be visible to your workout partners and squad leaderboard.
-                  </p>
-                </div>
+              <div>
+                <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
+                  Step 1 · Identity
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
+                  What should we call you?
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  Your name will be visible to workout partners and the squad leaderboard.
+                </p>
+              </div>
 
-                {/* Name Input */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider">
-                    Full Name <span className="text-rose-500">*</span>
-                  </label>
+              {/* Bold Athletic Name Input */}
+              <div className="space-y-2">
+                <label className="block text-xs font-black text-slate-700 uppercase tracking-wider">
+                  Full Name <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative">
                   <input
                     type="text"
                     required
@@ -628,1056 +750,1069 @@ export const FitnessRegistrationOnboarding = ({ onSwitchToLogin, initialInviteCo
                     placeholder="e.g. Alex Rivera"
                     value={formData.name}
                     onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
-                    className="w-full min-h-[50px] px-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:bg-white text-base font-semibold shadow-2xs transition-all"
+                    className="w-full min-h-[56px] px-4 rounded-2xl bg-white border-2 border-slate-200 text-slate-900 placeholder:text-slate-300 focus:outline-none focus:border-purple-600 focus:ring-4 focus:ring-purple-600/10 text-lg sm:text-xl font-bold shadow-xs transition-all"
+                  />
+                  {formData.name.trim() && (
+                    <div className="absolute right-3.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black">
+                      ✓
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Athletic Avatar Persona Strip */}
+              <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-black text-slate-800 uppercase tracking-wider">
+                    Athletic Persona Avatar
+                  </label>
+                  <span className="text-xs font-black text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
+                    {selectedAvatarObj.label}
+                  </span>
+                </div>
+
+                {/* Active Avatar Highlight Disc */}
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-md ${selectedAvatarObj.bgClass}`}
+                  >
+                    <AvatarIcon className={`w-7 h-7 ${selectedAvatarObj.iconClass}`} />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="text-sm font-black text-slate-900 truncate">
+                      {selectedAvatarObj.label} Persona
+                    </h4>
+                    <p className="text-[11px] text-slate-500">
+                      Displayed on your profile, workout logs, and squad milestones.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Avatar Preset Grid (Min 44x44 Touch Target) */}
+                <div className="grid grid-cols-6 gap-2 pt-1">
+                  {PRESET_AVATARS.slice(0, 12).map((av) => {
+                    const IconComp = av.Icon;
+                    const isSelected = formData.avatarId === av.id;
+                    return (
+                      <button
+                        key={av.id}
+                        type="button"
+                        onClick={() => {
+                          haptics.selection();
+                          setFormData((p) => ({ ...p, avatarId: av.id }));
+                        }}
+                        className={`aspect-square min-h-[44px] min-w-[44px] rounded-2xl flex items-center justify-center p-2 transition-all cursor-pointer relative ${
+                          av.bgClass
+                        } ${
+                          isSelected
+                            ? "ring-4 ring-purple-600 scale-105 shadow-md"
+                            : "opacity-75 hover:opacity-100 hover:scale-102"
+                        }`}
+                        title={av.label}
+                      >
+                        <IconComp className={`w-5 h-5 ${av.iconClass}`} />
+                        {isSelected && (
+                          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-white flex items-center justify-center text-[10px] font-black">
+                            ✓
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Optional Age & Gender Pills */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-slate-700">
+                    Age <span className="text-slate-400 font-normal">(optional)</span>
+                  </label>
+                  <input
+                    type="number"
+                    min={12}
+                    max={120}
+                    placeholder="e.g. 26"
+                    value={formData.age}
+                    onChange={(e) => setFormData((p) => ({ ...p, age: e.target.value }))}
+                    className="w-full min-h-[48px] px-3.5 rounded-2xl bg-white border border-slate-200 text-slate-900 text-sm font-semibold focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-600/10 shadow-2xs"
                   />
                 </div>
 
-                {/* Avatar Selector Grid */}
-                <div className="space-y-2 pt-1">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
-                      Choose Your Athletic Avatar
-                    </label>
-                    <span className="text-[11px] font-bold text-purple-700">
-                      {selectedAvatarObj.label}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-6 gap-2">
-                    {PRESET_AVATARS.map((av) => {
-                      const IconComp = av.Icon;
-                      const isSelected = formData.avatarId === av.id;
-                      return (
-                        <button
-                          key={av.id}
-                          type="button"
-                          onClick={() => {
-                            haptics.selection();
-                            setFormData((p) => ({ ...p, avatarId: av.id }));
-                          }}
-                          className={`aspect-square rounded-2xl flex items-center justify-center p-2 transition-all cursor-pointer relative ${
-                            av.bgClass
-                          } ${
-                            isSelected
-                              ? "ring-3 ring-purple-600 scale-105 shadow-md"
-                              : "opacity-80 hover:opacity-100 hover:scale-102"
-                          }`}
-                        >
-                          <IconComp className={`w-5 h-5 ${av.iconClass}`} />
-                          {isSelected && (
-                            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-white flex items-center justify-center text-[10px]">
-                              ✓
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Age & Gender (Optional) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-600 mb-1">
-                      Age <span className="text-slate-400 font-normal">(optional)</span>
-                    </label>
-                    <input
-                      type="number"
-                      min={10}
-                      max={120}
-                      placeholder="e.g. 26"
-                      value={formData.age}
-                      onChange={(e) => setFormData((p) => ({ ...p, age: e.target.value }))}
-                      className="w-full min-h-[46px] px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-semibold focus:outline-none focus:border-purple-500 focus:bg-white"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-600 mb-1">
-                      Gender <span className="text-slate-400 font-normal">(optional)</span>
-                    </label>
-                    <select
-                      value={formData.gender}
-                      onChange={(e) => setFormData((p) => ({ ...p, gender: e.target.value }))}
-                      className="w-full min-h-[46px] px-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-semibold focus:outline-none focus:border-purple-500 focus:bg-white"
-                    >
-                      <option value="prefer_not_to_say">Prefer not to say</option>
-                      <option value="male">Male</option>
-                      <option value="female">Female</option>
-                      <option value="other">Other</option>
-                    </select>
-                  </div>
-                </div>
-
-                {/* Continue CTA */}
-                <div className="pt-2">
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="lg"
-                    disabled={!formData.name.trim()}
-                    onClick={handleNext}
-                    className="w-full min-h-[50px] font-black text-sm shadow-md cursor-pointer justify-center"
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-slate-700">
+                    Gender <span className="text-slate-400 font-normal">(optional)</span>
+                  </label>
+                  <select
+                    value={formData.gender}
+                    onChange={(e) => setFormData((p) => ({ ...p, gender: e.target.value }))}
+                    className="w-full min-h-[48px] px-3.5 rounded-2xl bg-white border border-slate-200 text-slate-900 text-sm font-semibold focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-600/10 shadow-2xs"
                   >
-                    <span>Continue to Body Details</span>
-                    <ArrowRight className="w-4 h-4 ml-1.5" />
-                  </Button>
+                    <option value="prefer_not_to_say">Prefer not to say</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                  </select>
                 </div>
-              </GlassCard>
+              </div>
             </motion.div>
           )}
 
           {/* ============================================================== */}
-          {/* STEP 2: BODY DETAILS */}
+          {/* SCREEN 2: BODY BASELINE MEASUREMENTS */}
           {/* ============================================================== */}
           {step === 2 && (
             <motion.div
               key="step2"
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
+              exit={{ opacity: 0, x: -24 }}
               transition={{ duration: 0.22 }}
+              className="w-full space-y-5"
             >
-              <GlassCard glow="lime" className="p-5 sm:p-8 bg-white/95 border-slate-200 shadow-xl space-y-5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
-                      Step 2 · Body Metrics
-                    </span>
-                    <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1.5">
-                      Your Body Baseline
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      Used strictly to estimate basal calories & targets. Non-judgmental and 100% private.
-                    </p>
-                  </div>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
+                    Step 2 · Body Baseline
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
+                    Let's understand your starting point.
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                    Used to calculate baseline calorie expenditure & strength targets. 100% private.
+                  </p>
+                </div>
+              </div>
 
-                  {/* Unit Switcher */}
-                  <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-black">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        haptics.tick();
-                        setFormData((p) => ({ ...p, weightUnit: "kg", heightUnit: "cm" }));
-                      }}
-                      className={`px-2.5 py-1 rounded-lg transition-all ${
-                        formData.weightUnit === "kg"
-                          ? "bg-purple-600 text-white shadow-2xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      Metric (kg/cm)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        haptics.tick();
-                        setFormData((p) => ({ ...p, weightUnit: "lbs", heightUnit: "ft" }));
-                      }}
-                      className={`px-2.5 py-1 rounded-lg transition-all ${
-                        formData.weightUnit === "lbs"
-                          ? "bg-purple-600 text-white shadow-2xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      Imperial (lbs/ft)
-                    </button>
-                  </div>
+              {/* Segmented Metric / Imperial Unit Toggle (>= 44px touch target) */}
+              <div className="flex justify-center pt-1">
+                <div className="inline-flex rounded-2xl bg-slate-200/80 p-1 border border-slate-300/80 text-xs font-black shadow-inner">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleUnit("kg", "cm")}
+                    className={`px-5 py-2.5 min-h-[44px] rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                      formData.weightUnit === "kg"
+                        ? "bg-white text-slate-950 shadow-sm font-black"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    Metric (kg / cm)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleUnit("lbs", "ft")}
+                    className={`px-5 py-2.5 min-h-[44px] rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                      formData.weightUnit === "lbs"
+                        ? "bg-white text-slate-950 shadow-sm font-black"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    Imperial (lbs / ft)
+                  </button>
+                </div>
+              </div>
+
+              {/* Interactive Current Weight Display & Steppers */}
+              <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-3 text-center">
+                <div className="flex items-center justify-between text-xs font-black text-slate-700 uppercase tracking-wider">
+                  <span className="flex items-center gap-1.5 text-purple-700">
+                    <Scale className="w-4 h-4 stroke-[2.5]" /> Current Weight
+                  </span>
+                  <span className="text-slate-400 font-bold lowercase">tap number to type</span>
                 </div>
 
-                {/* Current Weight Slider + Input */}
-                <div className="p-4 rounded-2xl bg-purple-50/50 border border-purple-200/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                      <Scale className="w-4 h-4 text-purple-600" /> Current Weight
-                    </label>
-                    <div className="flex items-baseline gap-1">
-                      <input
-                        type="number"
-                        placeholder="70"
-                        value={formData.currentWeight}
-                        onChange={(e) => setFormData((p) => ({ ...p, currentWeight: e.target.value }))}
-                        className="w-20 text-right min-h-[38px] px-2 rounded-lg bg-white border border-purple-200 text-slate-900 text-base font-black focus:outline-none"
-                      />
-                      <span className="text-xs font-bold text-purple-700">{formData.weightUnit}</span>
-                    </div>
-                  </div>
+                <div className="flex items-center justify-center gap-4 py-2">
+                  <button
+                    type="button"
+                    onClick={() => stepWeight(-1)}
+                    className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 flex items-center justify-center transition-all cursor-pointer shadow-xs min-h-[48px] min-w-[48px]"
+                    aria-label="Decrease weight"
+                  >
+                    <Minus className="w-5 h-5 stroke-[2.5]" />
+                  </button>
 
-                  <input
-                    type="range"
-                    min={formData.weightUnit === "kg" ? 35 : 77}
-                    max={formData.weightUnit === "kg" ? 180 : 400}
-                    value={formData.currentWeight || (formData.weightUnit === "kg" ? 70 : 154)}
-                    onChange={(e) => setFormData((p) => ({ ...p, currentWeight: e.target.value }))}
-                    className="w-full accent-purple-600 cursor-pointer"
-                  />
-                  <div className="flex justify-between text-[10px] font-bold text-slate-400">
-                    <span>{formData.weightUnit === "kg" ? "35 kg" : "77 lbs"}</span>
-                    <span>{formData.weightUnit === "kg" ? "180 kg" : "400 lbs"}</span>
-                  </div>
-                </div>
-
-                {/* Height Slider + Input */}
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
-                      <Ruler className="w-4 h-4 text-lime-600" /> Height
-                    </label>
-                    <div className="flex items-baseline gap-1">
-                      <input
-                        type="number"
-                        step={formData.heightUnit === "ft" ? "0.1" : "1"}
-                        placeholder={formData.heightUnit === "cm" ? "175" : "5.8"}
-                        value={formData.height}
-                        onChange={(e) => setFormData((p) => ({ ...p, height: e.target.value }))}
-                        className="w-20 text-right min-h-[38px] px-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-base font-black focus:outline-none"
-                      />
-                      <span className="text-xs font-bold text-slate-600">{formData.heightUnit}</span>
-                    </div>
-                  </div>
-
-                  <input
-                    type="range"
-                    min={formData.heightUnit === "cm" ? 120 : 4.0}
-                    max={formData.heightUnit === "cm" ? 220 : 7.3}
-                    step={formData.heightUnit === "ft" ? 0.05 : 1}
-                    value={formData.height || (formData.heightUnit === "cm" ? 175 : 5.8)}
-                    onChange={(e) => setFormData((p) => ({ ...p, height: e.target.value }))}
-                    className="w-full accent-lime-600 cursor-pointer"
-                  />
-                </div>
-
-                {/* Target Weight (Optional) */}
-                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                  <div className="space-y-0.5">
-                    <label className="text-xs font-bold text-slate-700 block">
-                      Target Goal Weight <span className="text-slate-400 font-normal">(optional)</span>
-                    </label>
-                    <span className="text-[11px] text-slate-500">Desired bodyweight destination</span>
-                  </div>
-                  <div className="flex items-baseline gap-1">
+                  <div className="flex items-baseline justify-center gap-1.5">
                     <input
                       type="number"
-                      placeholder="68"
-                      value={formData.targetWeight}
-                      onChange={(e) => setFormData((p) => ({ ...p, targetWeight: e.target.value }))}
-                      className="w-20 text-right min-h-[38px] px-2 rounded-lg bg-white border border-slate-300 text-slate-900 text-base font-black focus:outline-none"
+                      value={formData.currentWeight}
+                      onChange={(e) => setFormData((p) => ({ ...p, currentWeight: e.target.value }))}
+                      placeholder="70"
+                      className="w-28 text-center text-5xl font-black text-slate-900 tracking-tight font-display bg-transparent focus:outline-none border-b-2 border-transparent focus:border-purple-600"
                     />
-                    <span className="text-xs font-bold text-slate-600">{formData.weightUnit}</span>
+                    <span className="text-base font-extrabold text-purple-700 uppercase">
+                      {formData.weightUnit}
+                    </span>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() => stepWeight(1)}
+                    className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 flex items-center justify-center transition-all cursor-pointer shadow-xs min-h-[48px] min-w-[48px]"
+                    aria-label="Increase weight"
+                  >
+                    <Plus className="w-5 h-5 stroke-[2.5]" />
+                  </button>
                 </div>
 
-                {/* Navigation CTAs */}
-                <div className="flex items-center gap-3 pt-2">
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="lg"
-                    onClick={handleNext}
-                    className="flex-1 min-h-[50px] font-black text-sm shadow-md cursor-pointer justify-center"
-                  >
-                    <span>Continue to Fitness Goals</span>
-                    <ArrowRight className="w-4 h-4 ml-1.5" />
-                  </Button>
+                {/* Responsive Slider Bar */}
+                <input
+                  type="range"
+                  min={formData.weightUnit === "kg" ? 35 : 77}
+                  max={formData.weightUnit === "kg" ? 180 : 400}
+                  value={Number(formData.currentWeight) || (formData.weightUnit === "kg" ? 70 : 154)}
+                  onChange={(e) => setFormData((p) => ({ ...p, currentWeight: e.target.value }))}
+                  className="w-full accent-purple-600 cursor-pointer h-2 bg-slate-100 rounded-lg"
+                />
+              </div>
+
+              {/* Interactive Height Display & Steppers */}
+              <div className="p-5 rounded-3xl bg-white border border-slate-200/90 shadow-xs space-y-3 text-center">
+                <div className="flex items-center justify-between text-xs font-black text-slate-700 uppercase tracking-wider">
+                  <span className="flex items-center gap-1.5 text-lime-700">
+                    <Ruler className="w-4 h-4 stroke-[2.5]" /> Height
+                  </span>
+                  <span className="text-slate-400 font-bold lowercase">tap number to type</span>
                 </div>
-              </GlassCard>
+
+                <div className="flex items-center justify-center gap-4 py-2">
+                  <button
+                    type="button"
+                    onClick={() => stepHeight(-1)}
+                    className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 flex items-center justify-center transition-all cursor-pointer shadow-xs min-h-[48px] min-w-[48px]"
+                    aria-label="Decrease height"
+                  >
+                    <Minus className="w-5 h-5 stroke-[2.5]" />
+                  </button>
+
+                  <div className="flex items-baseline justify-center gap-1.5">
+                    <input
+                      type="number"
+                      step={formData.heightUnit === "ft" ? "0.1" : "1"}
+                      value={formData.height}
+                      onChange={(e) => setFormData((p) => ({ ...p, height: e.target.value }))}
+                      placeholder={formData.heightUnit === "cm" ? "175" : "5.8"}
+                      className="w-28 text-center text-4xl sm:text-5xl font-black text-slate-900 tracking-tight font-display bg-transparent focus:outline-none border-b-2 border-transparent focus:border-lime-600"
+                    />
+                    <span className="text-base font-extrabold text-lime-800 uppercase">
+                      {formData.heightUnit}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => stepHeight(1)}
+                    className="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 flex items-center justify-center transition-all cursor-pointer shadow-xs min-h-[48px] min-w-[48px]"
+                    aria-label="Increase height"
+                  >
+                    <Plus className="w-5 h-5 stroke-[2.5]" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Target Weight (Optional) with wide unclipped input */}
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between min-h-[56px]">
+                <div>
+                  <h4 className="text-xs font-black text-slate-800">
+                    Target Goal Weight <span className="text-slate-400 font-normal">(optional)</span>
+                  </h4>
+                  <p className="text-[11px] text-slate-500">Your desired destination bodyweight</p>
+                </div>
+                <div className="flex items-baseline gap-1.5">
+                  <input
+                    type="number"
+                    placeholder="68"
+                    value={formData.targetWeight}
+                    onChange={(e) => setFormData((p) => ({ ...p, targetWeight: e.target.value }))}
+                    className="w-24 text-center min-h-[44px] px-2 rounded-xl bg-white border border-slate-300 text-slate-900 font-bold focus:outline-none focus:border-purple-600"
+                  />
+                  <span className="text-xs font-bold text-slate-600 uppercase">{formData.weightUnit}</span>
+                </div>
+              </div>
             </motion.div>
           )}
 
           {/* ============================================================== */}
-          {/* STEP 3: FITNESS GOALS */}
+          {/* SCREEN 3: FITNESS GOALS */}
           {/* ============================================================== */}
           {step === 3 && (
             <motion.div
               key="step3"
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
+              exit={{ opacity: 0, x: -24 }}
               transition={{ duration: 0.22 }}
+              className="w-full space-y-4"
             >
-              <GlassCard glow="lime" className="p-5 sm:p-8 bg-white/95 border-slate-200 shadow-xl space-y-4">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
-                    Step 3 · Goals
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1.5">
-                    What do you want to achieve?
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Select your primary target. You can choose multiple if your goals align.
-                  </p>
-                </div>
+              <div>
+                <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
+                  Step 3 · Focus Targets
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
+                  What are you working towards?
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  Select your primary fitness goals. You can pick multiple to tailor your routine.
+                </p>
+              </div>
 
-                {/* Selectable Goal Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[380px] overflow-y-auto pr-1 scrollbar-thin">
-                  {FITNESS_GOALS.map((goal) => {
-                    const GoalIcon = goal.icon;
-                    const isSelected = formData.fitnessGoals.includes(goal.id);
-                    return (
-                      <button
-                        key={goal.id}
-                        type="button"
-                        onClick={() => {
-                          haptics.selection();
-                          setFormData((p) => {
-                            const exists = p.fitnessGoals.includes(goal.id);
-                            if (exists) {
-                              const filtered = p.fitnessGoals.filter((g) => g !== goal.id);
-                              return {
-                                ...p,
-                                fitnessGoals: filtered.length > 0 ? filtered : [goal.id],
-                              };
-                            } else {
-                              return { ...p, fitnessGoals: [...p.fitnessGoals, goal.id] };
-                            }
-                          });
-                        }}
-                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 shadow-2xs group min-h-[58px] ${
+              {/* High-Impact Selection Cards */}
+              <div className="space-y-2.5 max-h-[460px] overflow-y-auto pr-1 scrollbar-thin">
+                {FITNESS_GOALS.map((goal) => {
+                  const GoalIcon = goal.icon;
+                  const isSelected = formData.fitnessGoals.includes(goal.id);
+                  return (
+                    <button
+                      key={goal.id}
+                      type="button"
+                      onClick={() => {
+                        haptics.selection();
+                        setFormData((p) => {
+                          const exists = p.fitnessGoals.includes(goal.id);
+                          if (exists) {
+                            const filtered = p.fitnessGoals.filter((g) => g !== goal.id);
+                            return {
+                              ...p,
+                              fitnessGoals: filtered.length > 0 ? filtered : [goal.id],
+                            };
+                          } else {
+                            return { ...p, fitnessGoals: [...p.fitnessGoals, goal.id] };
+                          }
+                        });
+                      }}
+                      className={`w-full p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center gap-3.5 shadow-2xs group min-h-[64px] ${
+                        isSelected
+                          ? goal.borderSelected
+                          : "bg-white border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/70"
+                      }`}
+                    >
+                      <div
+                        className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 bg-gradient-to-br ${
+                          goal.accentGradient
+                        } text-white shadow-xs group-hover:scale-105 transition-transform`}
+                      >
+                        <GoalIcon className="w-5 h-5 stroke-[2.5]" />
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between">
+                          <h4 className="text-sm font-black text-slate-900">{goal.title}</h4>
+                          <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+                            {goal.tagline}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{goal.desc}</p>
+                      </div>
+
+                      <div
+                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 transition-all ${
                           isSelected
-                            ? goal.borderActive
-                            : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                            ? "bg-purple-600 text-white shadow-sm"
+                            : "border-2 border-slate-300 text-transparent"
                         }`}
                       >
-                        <div
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 bg-gradient-to-br ${
-                            goal.color
-                          } text-white shadow-xs group-hover:scale-105 transition-transform`}
-                        >
-                          <GoalIcon className="w-4 h-4 stroke-[2.5]" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <h4 className="text-xs font-black text-slate-900 leading-tight">
-                              {goal.label}
-                            </h4>
-                            {isSelected && (
-                              <span className="w-4 h-4 rounded-full bg-purple-600 text-white flex items-center justify-center text-[10px] font-black shrink-0">
-                                ✓
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11px] text-slate-500 mt-0.5 leading-snug line-clamp-2">
-                            {goal.desc}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="pt-2">
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="lg"
-                    onClick={handleNext}
-                    className="w-full min-h-[50px] font-black text-sm shadow-md cursor-pointer justify-center"
-                  >
-                    <span>Continue to Experience Level</span>
-                    <ArrowRight className="w-4 h-4 ml-1.5" />
-                  </Button>
-                </div>
-              </GlassCard>
+                        ✓
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </motion.div>
           )}
 
           {/* ============================================================== */}
-          {/* STEP 4: EXPERIENCE LEVEL */}
+          {/* SCREEN 4: FITNESS EXPERIENCE */}
           {/* ============================================================== */}
           {step === 4 && (
             <motion.div
               key="step4"
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
+              exit={{ opacity: 0, x: -24 }}
               transition={{ duration: 0.22 }}
+              className="w-full space-y-4"
             >
-              <GlassCard glow="lime" className="p-5 sm:p-8 bg-white/95 border-slate-200 shadow-xl space-y-4">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
-                    Step 4 · Experience
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1.5">
-                    What is your fitness experience?
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    We tailor default workout volumes and exercise recommendations to your background.
-                  </p>
-                </div>
+              <div>
+                <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
+                  Step 4 · Experience
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
+                  Where are you in your fitness journey?
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  We adapt initial workout volume, weights, and exercise progression to your background.
+                </p>
+              </div>
 
-                {/* 3 Distinct Experience Cards */}
-                <div className="space-y-3">
-                  {EXPERIENCE_LEVELS.map((exp) => {
-                    const isSelected = formData.experienceLevel === exp.id;
-                    return (
-                      <button
-                        key={exp.id}
-                        type="button"
-                        onClick={() => {
-                          haptics.selection();
-                          setFormData((p) => ({ ...p, experienceLevel: exp.id }));
-                        }}
-                        className={`w-full p-4 rounded-2xl border text-left transition-all cursor-pointer shadow-2xs min-h-[64px] ${
-                          isSelected
-                            ? "bg-purple-50/80 border-purple-500 ring-2 ring-purple-500/25"
-                            : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <div className="flex items-center gap-2">
-                            <h4 className="text-sm font-black text-slate-900">{exp.title}</h4>
-                            <span
-                              className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${exp.badgeColor}`}
-                            >
-                              {exp.subtitle}
-                            </span>
-                          </div>
-                          {isSelected && (
-                            <span className="w-5 h-5 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-black">
-                              ✓
-                            </span>
-                          )}
+              {/* 3 Distinct Athletic Experience Tier Cards */}
+              <div className="space-y-3 pt-1">
+                {EXPERIENCE_LEVELS.map((exp) => {
+                  const isSelected = formData.experienceLevel === exp.id;
+                  return (
+                    <button
+                      key={exp.id}
+                      type="button"
+                      onClick={() => {
+                        haptics.selection();
+                        setFormData((p) => ({ ...p, experienceLevel: exp.id }));
+                      }}
+                      className={`w-full p-4 sm:p-5 rounded-3xl border text-left transition-all cursor-pointer shadow-xs min-h-[80px] ${
+                        isSelected
+                          ? exp.activeRing
+                          : "bg-white border-slate-200/90 hover:border-slate-300 hover:bg-slate-50/70"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span
+                          className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${exp.badgeTheme}`}
+                        >
+                          {exp.levelBadge}
+                        </span>
+                        <div
+                          className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
+                            isSelected
+                              ? "bg-purple-600 text-white shadow-sm"
+                              : "border-2 border-slate-300 text-transparent"
+                          }`}
+                        >
+                          ✓
                         </div>
-                        <p className="text-xs text-slate-500 font-medium leading-relaxed">
-                          {exp.description}
-                        </p>
-                      </button>
-                    );
-                  })}
-                </div>
+                      </div>
 
-                <div className="pt-2">
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="lg"
-                    onClick={handleNext}
-                    className="w-full min-h-[50px] font-black text-sm shadow-md cursor-pointer justify-center"
-                  >
-                    <span>Continue to Workout Preferences</span>
-                    <ArrowRight className="w-4 h-4 ml-1.5" />
-                  </Button>
-                </div>
-              </GlassCard>
+                      <h4 className="text-base font-black text-slate-900">{exp.title}</h4>
+                      <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1">
+                        {exp.desc}
+                      </p>
+
+                      <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-extrabold text-purple-700">
+                        <Award className="w-3.5 h-3.5" />
+                        <span>{exp.highlight}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </motion.div>
           )}
 
           {/* ============================================================== */}
-          {/* STEP 5: WORKOUT PREFERENCES */}
+          {/* SCREEN 5: WORKOUT PREFERENCES */}
           {/* ============================================================== */}
           {step === 5 && (
             <motion.div
               key="step5"
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
+              exit={{ opacity: 0, x: -24 }}
               transition={{ duration: 0.22 }}
+              className="w-full space-y-4"
             >
-              <GlassCard glow="lime" className="p-5 sm:p-8 bg-white/95 border-slate-200 shadow-xl space-y-4">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
-                    Step 5 · Workout Style
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1.5">
-                    How & Where do you train?
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Set up your preferred schedule, environment, and gear.
-                  </p>
-                </div>
+              <div>
+                <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
+                  Step 5 · Workout Style
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
+                  Let's make workouts fit your life.
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  Configure your preferred environment, training frequency, and available gear.
+                </p>
+              </div>
 
-                {/* 1. Location Selector */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-purple-600" /> Training Location
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[
-                      { id: "gym", label: "Commercial Gym" },
-                      { id: "home", label: "Home Workouts" },
-                      { id: "both", label: "Both / Hybrid" },
-                    ].map((loc) => {
-                      const isSel = formData.workoutLocation === loc.id;
-                      return (
-                        <button
-                          key={loc.id}
-                          type="button"
-                          onClick={() => {
-                            haptics.tick();
-                            setFormData((p) => ({ ...p, workoutLocation: loc.id }));
-                          }}
-                          className={`p-2.5 rounded-xl text-xs font-black border transition-all cursor-pointer min-h-[44px] ${
-                            isSel
-                              ? "bg-purple-600 text-white border-purple-600 shadow-xs"
-                              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                          }`}
-                        >
-                          {loc.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+              {/* 1. Location Selector (Segmented) */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-black text-slate-700 flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-purple-600" /> Training Location
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: "gym", label: "Commercial Gym" },
+                    { id: "home", label: "Home Workouts" },
+                    { id: "both", label: "Both / Hybrid" },
+                  ].map((loc) => {
+                    const isSel = formData.workoutLocation === loc.id;
+                    return (
+                      <button
+                        key={loc.id}
+                        type="button"
+                        onClick={() => {
+                          haptics.tick();
+                          setFormData((p) => ({ ...p, workoutLocation: loc.id }));
+                        }}
+                        className={`p-3 rounded-2xl text-xs font-black border transition-all cursor-pointer min-h-[48px] text-center ${
+                          isSel
+                            ? "bg-purple-600 text-white border-purple-600 shadow-sm"
+                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        {loc.label}
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
-                {/* 2. Days Per Week */}
-                <div className="space-y-1.5 pt-1">
-                  <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-lime-600" /> Target Days Per Week
-                  </label>
-                  <div className="grid grid-cols-6 gap-1.5 text-center">
-                    {["2", "3", "4", "5", "6", "Flexible"].map((d) => {
-                      const isSel = formData.workoutDaysPerWeek === d;
-                      return (
-                        <button
-                          key={d}
-                          type="button"
-                          onClick={() => {
-                            haptics.tick();
-                            setFormData((p) => ({ ...p, workoutDaysPerWeek: d }));
-                          }}
-                          className={`p-2 rounded-xl text-xs font-black border transition-all cursor-pointer min-h-[44px] ${
-                            isSel
-                              ? "bg-lime-500 text-slate-950 border-lime-500 shadow-xs"
-                              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                          }`}
-                        >
-                          {d}
-                        </button>
-                      );
-                    })}
-                  </div>
+              {/* 2. Days Per Week (Responsive 3 or 6 columns with no text clipping) */}
+              <div className="space-y-1.5 pt-1">
+                <label className="text-xs font-black text-slate-700 flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-lime-600" /> Weekly Target Days
+                </label>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+                  {["2", "3", "4", "5", "6", "Flexible"].map((d) => {
+                    const isSel = formData.workoutDaysPerWeek === d;
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => {
+                          haptics.tick();
+                          setFormData((p) => ({ ...p, workoutDaysPerWeek: d }));
+                        }}
+                        className={`px-2 py-2.5 rounded-2xl text-xs font-black border transition-all cursor-pointer min-h-[44px] flex items-center justify-center ${
+                          isSel
+                            ? "bg-lime-500 text-slate-950 border-lime-500 shadow-xs font-extrabold"
+                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        {d === "Flexible" ? "Flexible" : `${d} days`}
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
-                {/* 3. Preferred Duration */}
-                <div className="space-y-1.5 pt-1">
-                  <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-cyan-600" /> Session Duration
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {[
-                      { id: "20-30", label: "20–30 mins" },
-                      { id: "30-45", label: "30–45 mins" },
-                      { id: "45-60", label: "45–60 mins" },
-                      { id: "60+", label: "60+ mins" },
-                    ].map((dur) => {
-                      const isSel = formData.workoutDuration === dur.id;
-                      return (
-                        <button
-                          key={dur.id}
-                          type="button"
-                          onClick={() => {
-                            haptics.tick();
-                            setFormData((p) => ({ ...p, workoutDuration: dur.id }));
-                          }}
-                          className={`p-2.5 rounded-xl text-xs font-black border transition-all cursor-pointer min-h-[44px] ${
-                            isSel
-                              ? "bg-cyan-600 text-white border-cyan-600 shadow-xs"
-                              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                          }`}
-                        >
-                          {dur.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+              {/* 3. Preferred Duration */}
+              <div className="space-y-1.5 pt-1">
+                <label className="text-xs font-black text-slate-700 flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-cyan-600" /> Session Duration
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    { id: "20-30", label: "20–30 mins" },
+                    { id: "30-45", label: "30–45 mins" },
+                    { id: "45-60", label: "45–60 mins" },
+                    { id: "60+", label: "60+ mins" },
+                  ].map((dur) => {
+                    const isSel = formData.workoutDuration === dur.id;
+                    return (
+                      <button
+                        key={dur.id}
+                        type="button"
+                        onClick={() => {
+                          haptics.tick();
+                          setFormData((p) => ({ ...p, workoutDuration: dur.id }));
+                        }}
+                        className={`p-2.5 rounded-2xl text-xs font-black border transition-all cursor-pointer min-h-[48px] ${
+                          isSel
+                            ? "bg-cyan-600 text-white border-cyan-600 shadow-xs"
+                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        {dur.label}
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
-                {/* 4. Available Equipment */}
-                <div className="space-y-1.5 pt-1">
-                  <label className="text-xs font-extrabold text-slate-700">
-                    Available Equipment <span className="text-slate-400 font-normal">(optional)</span>
-                  </label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {EQUIPMENT_OPTIONS.map((eq) => {
-                      const isSel = formData.availableEquipment.includes(eq);
-                      return (
-                        <button
-                          key={eq}
-                          type="button"
-                          onClick={() => {
-                            haptics.tick();
-                            setFormData((p) => ({
-                              ...p,
-                              availableEquipment: isSel
-                                ? p.availableEquipment.filter((item) => item !== eq)
-                                : [...p.availableEquipment, eq],
-                            }));
-                          }}
-                          className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer min-h-[36px] ${
-                            isSel
-                              ? "bg-purple-100 text-purple-800 border-purple-300"
-                              : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200/70"
-                          }`}
-                        >
-                          {isSel ? `✓ ${eq}` : eq}
-                        </button>
-                      );
-                    })}
-                  </div>
+              {/* 4. Available Equipment (Min 44px touch targets) */}
+              <div className="space-y-1.5 pt-1">
+                <label className="text-xs font-black text-slate-700">
+                  Available Equipment <span className="text-slate-400 font-normal">(optional)</span>
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {EQUIPMENT_OPTIONS.map((eq) => {
+                    const isSel = formData.availableEquipment.includes(eq);
+                    return (
+                      <button
+                        key={eq}
+                        type="button"
+                        onClick={() => {
+                          haptics.tick();
+                          setFormData((p) => ({
+                            ...p,
+                            availableEquipment: isSel
+                              ? p.availableEquipment.filter((item) => item !== eq)
+                              : [...p.availableEquipment, eq],
+                          }));
+                        }}
+                        className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer min-h-[44px] flex items-center justify-center ${
+                          isSel
+                            ? "bg-purple-100 text-purple-900 border-purple-300 font-extrabold"
+                            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                        }`}
+                      >
+                        {isSel ? `✓ ${eq}` : eq}
+                      </button>
+                    );
+                  })}
                 </div>
-
-                <div className="pt-2">
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="lg"
-                    onClick={handleNext}
-                    className="w-full min-h-[50px] font-black text-sm shadow-md cursor-pointer justify-center"
-                  >
-                    <span>Continue to Nutrition</span>
-                    <ArrowRight className="w-4 h-4 ml-1.5" />
-                  </Button>
-                </div>
-              </GlassCard>
+              </div>
             </motion.div>
           )}
 
           {/* ============================================================== */}
-          {/* STEP 6: NUTRITION PREFERENCES */}
+          {/* SCREEN 6: NUTRITION FUEL PREFERENCES */}
           {/* ============================================================== */}
           {step === 6 && (
             <motion.div
               key="step6"
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
+              exit={{ opacity: 0, x: -24 }}
               transition={{ duration: 0.22 }}
+              className="w-full space-y-4"
             >
-              <GlassCard glow="lime" className="p-5 sm:p-8 bg-white/95 border-slate-200 shadow-xl space-y-4">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-full">
-                    Step 6 · Nutrition Fuel
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1.5">
-                    Dietary & Fuel Preferences
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    We tailor daily macro targets and meal templates to your lifestyle.
-                  </p>
-                </div>
+              <div>
+                <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 border border-purple-200 px-3 py-1 rounded-full">
+                  Step 6 · Nutrition Fuel
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
+                  How do you prefer to fuel your body?
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  We customize daily macro targets, protein goals, and meal templates.
+                </p>
+              </div>
 
-                {/* Dietary Preference Cards */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-                    <UtensilsCrossed className="w-3.5 h-3.5 text-lime-600" /> Diet Style
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {[
-                      { id: "non_vegetarian", label: "Non-Vegetarian", icon: "🍗" },
-                      { id: "vegetarian", label: "Vegetarian", icon: "🥦" },
-                      { id: "eggetarian", label: "Eggetarian", icon: "🍳" },
-                      { id: "vegan", label: "Vegan", icon: "🌱" },
-                      { id: "other", label: "Flexible / Other", icon: "🥑" },
-                    ].map((d) => {
-                      const isSel = formData.dietaryPreference === d.id;
-                      return (
-                        <button
-                          key={d.id}
-                          type="button"
-                          onClick={() => {
-                            haptics.tick();
-                            setFormData((p) => ({ ...p, dietaryPreference: d.id }));
-                          }}
-                          className={`p-3 rounded-2xl border text-left transition-all cursor-pointer min-h-[54px] flex items-center gap-2.5 ${
-                            isSel
-                              ? "bg-lime-50 border-lime-500 ring-2 ring-lime-500/25"
-                              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                          }`}
-                        >
-                          <span className="text-xl">{d.icon}</span>
-                          <span className="text-xs font-extrabold text-slate-900 leading-snug">
-                            {d.label}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+              {/* Dietary Style Cards */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-black text-slate-700 flex items-center gap-1.5">
+                  <UtensilsCrossed className="w-4 h-4 text-lime-600" /> Diet Style
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {[
+                    { id: "non_vegetarian", label: "Non-Vegetarian", badge: "High Protein" },
+                    { id: "vegetarian", label: "Vegetarian", badge: "Plant Based" },
+                    { id: "eggetarian", label: "Eggetarian", badge: "Egg + Veg" },
+                    { id: "vegan", label: "Vegan", badge: "100% Plant" },
+                    { id: "other", label: "Flexible / Other", badge: "Balanced" },
+                  ].map((d) => {
+                    const isSel = formData.dietaryPreference === d.id;
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => {
+                          haptics.tick();
+                          setFormData((p) => ({ ...p, dietaryPreference: d.id }));
+                        }}
+                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer min-h-[56px] flex flex-col justify-between ${
+                          isSel
+                            ? "bg-lime-50/90 border-lime-600 ring-2 ring-lime-600/25"
+                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        <span className="text-xs font-black text-slate-900">{d.label}</span>
+                        <span className="text-[10px] text-slate-400 font-bold uppercase">{d.badge}</span>
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
-                {/* Primary Nutrition Target */}
-                <div className="space-y-1.5 pt-1">
-                  <label className="text-xs font-extrabold text-slate-700">Primary Nutrition Objective</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { id: "muscle_gain", label: "Muscle Gain", desc: "High protein & surplus" },
-                      { id: "weight_loss", label: "Weight Loss", desc: "Calorie deficit focus" },
-                      { id: "maintenance", label: "Maintenance", desc: "Balanced energy intake" },
-                      { id: "general_healthy", label: "Healthy Habits", desc: "Micronutrients & hydration" },
-                    ].map((obj) => {
-                      const isSel = formData.nutritionGoal === obj.id;
-                      return (
-                        <button
-                          key={obj.id}
-                          type="button"
-                          onClick={() => {
-                            haptics.tick();
-                            setFormData((p) => ({ ...p, nutritionGoal: obj.id }));
-                          }}
-                          className={`p-3 rounded-2xl border text-left transition-all cursor-pointer min-h-[50px] ${
-                            isSel
-                              ? "bg-purple-50 border-purple-500 ring-2 ring-purple-500/25"
-                              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                          }`}
-                        >
-                          <h5 className="text-xs font-black text-slate-900">{obj.label}</h5>
-                          <span className="text-[10px] text-slate-500">{obj.desc}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+              {/* Nutrition Objective */}
+              <div className="space-y-1.5 pt-1">
+                <label className="text-xs font-black text-slate-700">Primary Nutrition Objective</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { id: "muscle_gain", label: "Muscle Gain", desc: "High protein & slight surplus" },
+                    { id: "weight_loss", label: "Weight Loss", desc: "Sustainable calorie deficit" },
+                    { id: "maintenance", label: "Maintenance", desc: "Energy balance & recovery" },
+                    { id: "general_healthy", label: "Healthy Habits", desc: "Micros, fiber & hydration" },
+                  ].map((obj) => {
+                    const isSel = formData.nutritionGoal === obj.id;
+                    return (
+                      <button
+                        key={obj.id}
+                        type="button"
+                        onClick={() => {
+                          haptics.tick();
+                          setFormData((p) => ({ ...p, nutritionGoal: obj.id }));
+                        }}
+                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer min-h-[54px] ${
+                          isSel
+                            ? "bg-purple-50/90 border-purple-600 ring-2 ring-purple-600/25"
+                            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        <h5 className="text-xs font-black text-slate-900">{obj.label}</h5>
+                        <span className="text-[11px] text-slate-500 leading-tight block mt-0.5">
+                          {obj.desc}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
-                {/* Allergies / Food restrictions */}
-                <div className="space-y-1.5 pt-1">
-                  <label className="text-xs font-extrabold text-slate-700">
-                    Food Allergies & Restrictions <span className="text-slate-400 font-normal">(optional)</span>
-                  </label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {FOOD_RESTRICTIONS.map((res) => {
-                      const isSel = formData.foodRestrictions.includes(res);
-                      return (
-                        <button
-                          key={res}
-                          type="button"
-                          onClick={() => {
-                            haptics.tick();
-                            setFormData((p) => ({
-                              ...p,
-                              foodRestrictions: isSel
-                                ? p.foodRestrictions.filter((r) => r !== res)
-                                : [...p.foodRestrictions, res],
-                            }));
-                          }}
-                          className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer min-h-[36px] ${
-                            isSel
-                              ? "bg-amber-100 text-amber-900 border-amber-300"
-                              : "bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200/70"
-                          }`}
-                        >
-                          {isSel ? `✓ ${res}` : res}
-                        </button>
-                      );
-                    })}
-                  </div>
+              {/* Food Restrictions / Allergies (Min 44px touch targets) */}
+              <div className="space-y-1.5 pt-1">
+                <label className="text-xs font-black text-slate-700">
+                  Food Allergies & Restrictions <span className="text-slate-400 font-normal">(optional)</span>
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {FOOD_RESTRICTIONS.map((res) => {
+                    const isSel = formData.foodRestrictions.includes(res);
+                    return (
+                      <button
+                        key={res}
+                        type="button"
+                        onClick={() => {
+                          haptics.tick();
+                          setFormData((p) => ({
+                            ...p,
+                            foodRestrictions: isSel
+                              ? p.foodRestrictions.filter((r) => r !== res)
+                              : [...p.foodRestrictions, res],
+                          }));
+                        }}
+                        className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer min-h-[44px] flex items-center justify-center ${
+                          isSel
+                            ? "bg-amber-100 text-amber-900 border-amber-300 font-black"
+                            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                        }`}
+                      >
+                        {isSel ? `✓ ${res}` : res}
+                      </button>
+                    );
+                  })}
                 </div>
-
-                <div className="pt-2">
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="lg"
-                    onClick={handleNext}
-                    className="w-full min-h-[50px] font-black text-sm shadow-md cursor-pointer justify-center"
-                  >
-                    <span>Final Step: Secure Account</span>
-                    <ArrowRight className="w-4 h-4 ml-1.5" />
-                  </Button>
-                </div>
-              </GlassCard>
+              </div>
             </motion.div>
           )}
 
           {/* ============================================================== */}
-          {/* STEP 7: CREATE ACCOUNT & CREDENTIALS */}
+          {/* SCREEN 7: ACCOUNT CREATION & CREDENTIALS */}
           {/* ============================================================== */}
           {step === 7 && (
             <motion.div
               key="step7"
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
+              exit={{ opacity: 0, x: -24 }}
               transition={{ duration: 0.22 }}
+              className="w-full space-y-4"
             >
-              <GlassCard glow="lime" className="p-5 sm:p-8 bg-white/95 border-slate-200 shadow-xl space-y-4">
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
-                    Final Step · Secure Account
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-1.5">
-                    Your Fitness Profile is Ready!
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Create your login credentials to protect your data, streak, and workout records.
-                  </p>
-                </div>
+              <div>
+                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100/90 border border-emerald-300 px-3 py-1 rounded-full">
+                  Step 7 · Secure Account
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2 font-display">
+                  You're almost there.
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                  Create your login credentials to protect your workout records and streak progress.
+                </p>
+              </div>
 
-                {/* Profile Summary Badge */}
-                <div className="p-3 rounded-2xl bg-purple-50/70 border border-purple-200/80 flex items-center justify-between">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${selectedAvatarObj.bgClass}`}
-                    >
-                      <AvatarIcon className={`w-4 h-4 ${selectedAvatarObj.iconClass}`} />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-xs font-black text-slate-900 truncate">{formData.name}</h4>
-                      <p className="text-[10px] text-purple-700 font-bold truncate">
-                        {formData.fitnessGoals?.[0]?.replace("_", " ") || "Maintenance"} · {formData.experienceLevel}
-                      </p>
-                    </div>
+              {/* Profile Summary Strip */}
+              <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 flex items-center justify-between shadow-xs">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-xs ${selectedAvatarObj.bgClass}`}
+                  >
+                    <AvatarIcon className={`w-5 h-5 ${selectedAvatarObj.iconClass}`} />
                   </div>
-                  <span className="text-[11px] font-black text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-300 shrink-0">
-                    {profileCompletionPercent}% Ready
-                  </span>
+                  <div className="min-w-0">
+                    <h4 className="text-xs font-black text-slate-900 truncate">{formData.name}</h4>
+                    <p className="text-[11px] text-purple-700 font-bold truncate">
+                      {primaryGoalObj.title} · {formData.experienceLevel}
+                    </p>
+                  </div>
+                </div>
+                <span className="text-xs font-black text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200 shrink-0">
+                  {profileCompletionPercent}% Ready
+                </span>
+              </div>
+
+              {/* Error Banner */}
+              <AnimatePresence>
+                {submitError && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-start gap-2.5"
+                  >
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <span>{submitError}</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <form onSubmit={handleFinalSubmit} className="space-y-3.5">
+                {/* Email Field with Live Availability Feedback */}
+                <div className="space-y-1">
+                  <label className="block text-xs font-black text-slate-700 uppercase tracking-wider">
+                    Email Address <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder="name@example.com"
+                    value={formData.email}
+                    onChange={(e) => handleEmailChange(e.target.value)}
+                    className={`w-full min-h-[50px] px-4 rounded-2xl bg-white border text-slate-900 placeholder:text-slate-400 focus:outline-none text-base sm:text-sm font-semibold shadow-xs transition-all ${
+                      emailStatus.available === false
+                        ? "border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
+                        : emailStatus.available === true
+                        ? "border-emerald-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                        : "border-slate-200 focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20"
+                    }`}
+                  />
+                  {emailStatus.checking && (
+                    <span className="text-[11px] text-slate-400 font-medium">Checking email availability...</span>
+                  )}
+                  {emailStatus.available === false && (
+                    <span className="text-[11px] text-rose-600 font-bold block">
+                      {emailStatus.message} —{" "}
+                      <button
+                        type="button"
+                        onClick={onSwitchToLogin}
+                        className="underline font-black cursor-pointer"
+                      >
+                        Sign In
+                      </button>
+                    </span>
+                  )}
+                  {emailStatus.available === true && (
+                    <span className="text-[11px] text-emerald-600 font-bold block">✓ Email is available</span>
+                  )}
                 </div>
 
-                {/* Error Banner */}
-                <AnimatePresence>
-                  {submitError && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-start gap-2"
-                    >
-                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                      <span>{submitError}</span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <form onSubmit={handleFinalSubmit} className="space-y-3.5">
-                  {/* Email Input */}
-                  <div className="space-y-1">
-                    <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider">
-                      Email Address <span className="text-rose-500">*</span>
+                {/* Password Field */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <label className="block text-xs font-black text-slate-700 uppercase tracking-wider">
+                      Password <span className="text-rose-500">*</span>
                     </label>
+                    {passwordStrength.label && (
+                      <span className={`text-[11px] font-black ${passwordStrength.textColor}`}>
+                        {passwordStrength.label}
+                      </span>
+                    )}
+                  </div>
+                  <div className="relative">
                     <input
-                      type="email"
+                      type={showPassword ? "text" : "password"}
                       required
-                      inputMode="email"
-                      placeholder="name@example.com"
-                      value={formData.email}
-                      onChange={(e) => handleEmailChange(e.target.value)}
-                      className={`w-full min-h-[48px] px-4 rounded-2xl bg-slate-50 border text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white text-sm font-medium shadow-2xs transition-all ${
-                        emailStatus.available === false
+                      minLength={6}
+                      autoComplete="new-password"
+                      placeholder="At least 6 characters"
+                      value={formData.password}
+                      onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
+                      className="w-full min-h-[50px] pl-4 pr-12 rounded-2xl bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20 text-base sm:text-sm font-semibold shadow-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((p) => !p)}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-xl text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+
+                  {/* 4-Bar Strength Meter */}
+                  {formData.password && (
+                    <div className="grid grid-cols-4 gap-1.5 pt-1">
+                      {[1, 2, 3, 4].map((idx) => (
+                        <div
+                          key={idx}
+                          className={`h-1.5 rounded-full transition-all ${
+                            idx <= passwordStrength.score ? passwordStrength.color : "bg-slate-200"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Confirm Password */}
+                <div className="space-y-1">
+                  <label className="block text-xs font-black text-slate-700 uppercase tracking-wider">
+                    Confirm Password <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showConfirmPassword ? "text" : "password"}
+                      required
+                      minLength={6}
+                      autoComplete="new-password"
+                      placeholder="Re-enter password"
+                      value={formData.confirmPassword}
+                      onChange={(e) => setFormData((p) => ({ ...p, confirmPassword: e.target.value }))}
+                      className={`w-full min-h-[50px] pl-4 pr-12 rounded-2xl bg-white border text-slate-900 placeholder:text-slate-400 focus:outline-none text-base sm:text-sm font-semibold shadow-xs ${
+                        formData.confirmPassword && formData.password !== formData.confirmPassword
                           ? "border-rose-400 focus:border-rose-500"
-                          : emailStatus.available === true
-                          ? "border-emerald-400 focus:border-emerald-500"
-                          : "border-slate-200 focus:border-purple-500"
+                          : "border-slate-200 focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20"
                       }`}
                     />
-                    {emailStatus.checking && (
-                      <span className="text-[11px] text-slate-400 font-medium">Checking availability...</span>
-                    )}
-                    {emailStatus.available === false && (
-                      <span className="text-[11px] text-rose-600 font-bold block">
-                        {emailStatus.message} —{" "}
-                        <button
-                          type="button"
-                          onClick={onSwitchToLogin}
-                          className="underline font-black cursor-pointer"
-                        >
-                          Sign In
-                        </button>
-                      </span>
-                    )}
-                    {emailStatus.available === true && (
-                      <span className="text-[11px] text-emerald-600 font-bold block">✓ Email available</span>
-                    )}
-                  </div>
-
-                  {/* Password Input */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider">
-                        Password <span className="text-rose-500">*</span>
-                      </label>
-                      {passwordStrength.label && (
-                        <span className={`text-[11px] font-black ${passwordStrength.textColor}`}>
-                          Strength: {passwordStrength.label}
-                        </span>
-                      )}
-                    </div>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        required
-                        minLength={6}
-                        placeholder="••••••••"
-                        value={formData.password}
-                        onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
-                        className="w-full min-h-[48px] pl-4 pr-11 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-purple-500 focus:bg-white text-sm font-medium shadow-2xs"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword((p) => !p)}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-xl text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-
-                    {/* Animated Strength Meter Bar */}
-                    {formData.password && (
-                      <div className="grid grid-cols-4 gap-1.5 pt-1">
-                        {[1, 2, 3, 4].map((idx) => (
-                          <div
-                            key={idx}
-                            className={`h-1.5 rounded-full transition-all ${
-                              idx <= passwordStrength.score ? passwordStrength.color : "bg-slate-200"
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Confirm Password */}
-                  <div className="space-y-1">
-                    <label className="block text-xs font-extrabold text-slate-700 uppercase tracking-wider">
-                      Confirm Password <span className="text-rose-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <input
-                        type={showConfirmPassword ? "text" : "password"}
-                        required
-                        minLength={6}
-                        placeholder="••••••••"
-                        value={formData.confirmPassword}
-                        onChange={(e) => setFormData((p) => ({ ...p, confirmPassword: e.target.value }))}
-                        className={`w-full min-h-[48px] pl-4 pr-11 rounded-2xl bg-slate-50 border text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white text-sm font-medium shadow-2xs ${
-                          formData.confirmPassword && formData.password !== formData.confirmPassword
-                            ? "border-rose-400"
-                            : "border-slate-200 focus:border-purple-500"
-                        }`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPassword((p) => !p)}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-xl text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
-                      >
-                        {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                    {formData.confirmPassword && formData.password !== formData.confirmPassword && (
-                      <span className="text-[11px] text-rose-600 font-bold block">
-                        Passwords do not match
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Terms & Privacy Agreement */}
-                  <div className="pt-1">
-                    <label className="flex items-start gap-2.5 text-xs text-slate-600 font-medium cursor-pointer">
-                      <input
-                        type="checkbox"
-                        required
-                        checked={formData.termsAccepted}
-                        onChange={(e) => setFormData((p) => ({ ...p, termsAccepted: e.target.checked }))}
-                        className="w-4 h-4 mt-0.5 rounded-md border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer"
-                      />
-                      <span>
-                        I agree to FitTogether's{" "}
-                        <span className="text-purple-700 font-bold underline">Terms of Service</span> and{" "}
-                        <span className="text-purple-700 font-bold underline">Privacy Policy</span>.
-                      </span>
-                    </label>
-                  </div>
-
-                  {/* Submit CTA */}
-                  <div className="pt-2">
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      size="lg"
-                      isLoading={isSubmitting}
-                      disabled={
-                        isSubmitting ||
-                        !formData.termsAccepted ||
-                        !formData.email ||
-                        !formData.password ||
-                        emailStatus.available === false
-                      }
-                      className="w-full min-h-[52px] font-black text-sm shadow-lg shadow-purple-600/25 cursor-pointer justify-center"
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((p) => !p)}
+                      className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] rounded-xl text-slate-400 hover:text-slate-700 flex items-center justify-center cursor-pointer"
                     >
-                      <ShieldCheck className="w-4 h-4 mr-1.5" />
-                      <span>Complete Registration & Launch Profile</span>
-                    </Button>
+                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
-                </form>
-              </GlassCard>
+                  {formData.confirmPassword && formData.password !== formData.confirmPassword && (
+                    <span className="text-[11px] text-rose-600 font-bold block">
+                      Passwords do not match
+                    </span>
+                  )}
+                </div>
+
+                {/* Terms Agreement (Min 44px Touch Target) */}
+                <div className="pt-1">
+                  <label className="flex items-center gap-3 p-2 rounded-xl text-xs text-slate-600 font-medium cursor-pointer hover:bg-slate-100/70 transition-colors min-h-[44px]">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={formData.termsAccepted}
+                      onChange={(e) => setFormData((p) => ({ ...p, termsAccepted: e.target.checked }))}
+                      className="w-5 h-5 rounded-md border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer shrink-0"
+                    />
+                    <span className="leading-snug">
+                      I agree to FitTogether's{" "}
+                      <span className="text-purple-700 font-bold underline">Terms of Service</span> and{" "}
+                      <span className="text-purple-700 font-bold underline">Privacy Policy</span>.
+                    </span>
+                  </label>
+                </div>
+
+                {/* Submit Action */}
+                <div className="pt-2">
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    isLoading={isSubmitting}
+                    disabled={
+                      isSubmitting ||
+                      !formData.termsAccepted ||
+                      !formData.email ||
+                      !formData.password ||
+                      emailStatus.available === false
+                    }
+                    className="w-full min-h-[54px] font-black text-sm shadow-xl shadow-purple-600/25 cursor-pointer justify-center rounded-2xl"
+                  >
+                    <ShieldCheck className="w-5 h-5 mr-2 stroke-[2.5]" />
+                    <span>Complete Registration & Launch Profile</span>
+                  </Button>
+                </div>
+              </form>
             </motion.div>
           )}
 
           {/* ============================================================== */}
-          {/* STEP 8: REGISTRATION COMPLETION / WELCOME SCREEN */}
+          {/* SCREEN 8: CELEBRATORY COMPLETION SCREEN */}
           {/* ============================================================== */}
           {step === 8 && (
             <motion.div
               key="step8"
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="w-full space-y-6 sm:space-y-8 my-auto text-center"
             >
-              <GlassCard glow="lime" className="p-6 sm:p-10 bg-white/95 border-slate-200 shadow-2xl text-center space-y-6">
-                <div className="relative inline-flex items-center justify-center">
-                  <div
-                    className={`w-24 h-24 rounded-3xl flex items-center justify-center p-4 shadow-xl ${selectedAvatarObj.bgClass}`}
-                  >
-                    <AvatarIcon className={`w-12 h-12 ${selectedAvatarObj.iconClass} animate-bounce`} />
-                  </div>
-                  <span className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center font-black text-sm shadow-md">
-                    ✓
-                  </span>
+              {/* Dynamic Animated Avatar Medallion */}
+              <div className="relative inline-flex items-center justify-center">
+                <div
+                  className={`w-24 h-24 sm:w-28 sm:h-28 rounded-3xl flex items-center justify-center p-4 shadow-2xl ${selectedAvatarObj.bgClass} ring-4 ring-white`}
+                >
+                  <AvatarIcon className={`w-12 h-12 sm:w-14 sm:h-14 ${selectedAvatarObj.iconClass} animate-bounce`} />
+                </div>
+                <span className="absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center font-black text-base shadow-lg ring-2 ring-white">
+                  ✓
+                </span>
+              </div>
+
+              <div className="space-y-1.5 max-w-md mx-auto">
+                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-300">
+                  Profile Activated
+                </span>
+                <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight font-display mt-2">
+                  You're in. Let's get stronger.
+                </h1>
+                <p className="text-sm text-slate-600 font-medium">
+                  Welcome to FitTogether, <strong className="text-slate-900">{formData.name}</strong>! Your fitness identity is initialized.
+                </p>
+              </div>
+
+              {/* 3 Summary Badges */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-left">
+                <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Primary Target</span>
+                  <strong className="text-xs font-black text-purple-700 capitalize">
+                    {primaryGoalObj.title}
+                  </strong>
                 </div>
 
-                <div>
-                  <span className="text-[11px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-300">
-                    Profile Activated
-                  </span>
-                  <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-2">
-                    Welcome to FitTogether, {formData.name}!
-                  </h1>
-                  <p className="text-sm text-slate-500 max-w-sm mx-auto mt-1 font-medium">
-                    Your personal fitness identity is securely configured. Consistency starts today.
-                  </p>
+                <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Profile Setup</span>
+                  <strong className="text-xs font-black text-lime-800">
+                    {profileCompletionPercent}% Configured
+                  </strong>
                 </div>
 
-                {/* Key Summary Badges */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-left pt-1">
-                  <div className="p-3 rounded-2xl bg-purple-50/70 border border-purple-200">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Primary Target</span>
-                    <strong className="text-xs font-black text-purple-700 capitalize">
-                      {formData.fitnessGoals?.[0]?.replace("_", " ") || "Maintenance"}
-                    </strong>
-                  </div>
-
-                  <div className="p-3 rounded-2xl bg-lime-50/70 border border-lime-200">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Profile Setup</span>
-                    <strong className="text-xs font-black text-lime-800">
-                      {profileCompletionPercent}% Completed
-                    </strong>
-                  </div>
-
-                  <div className="col-span-2 sm:col-span-1 p-3 rounded-2xl bg-cyan-50/70 border border-cyan-200">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Day 1 Streak</span>
-                    <strong className="text-xs font-black text-cyan-800 flex items-center gap-1">
-                      <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-500" /> Ready to Log
-                    </strong>
-                  </div>
+                <div className="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
+                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Day 1 Streak</span>
+                  <strong className="text-xs font-black text-orange-600 flex items-center gap-1">
+                    <Flame className="w-3.5 h-3.5 fill-orange-500" /> Ready to Log
+                  </strong>
                 </div>
+              </div>
 
-                <div className="pt-2">
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="lg"
-                    onClick={() => {
-                      haptics.goal();
-                      navigate("/");
-                    }}
-                    className="w-full min-h-[52px] font-black text-base shadow-lg shadow-purple-600/30 cursor-pointer justify-center"
-                  >
-                    <span>Start My Fitness Journey</span>
-                    <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
-                </div>
-              </GlassCard>
+              {/* Final CTA into Application */}
+              <div className="pt-2">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="lg"
+                  onClick={() => {
+                    haptics.goal();
+                    navigate("/");
+                  }}
+                  className="w-full min-h-[56px] font-black text-base shadow-xl shadow-purple-600/30 cursor-pointer justify-center rounded-2xl"
+                >
+                  <span>Start FitTogether</span>
+                  <ArrowRight className="w-5 h-5 ml-2 stroke-[2.5]" />
+                </Button>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </main>
+
+      {/* ============================================================== */}
+      {/* FIXED PINNED BOTTOM ACTION BAR (Steps 1 to 6) */}
+      {/* ============================================================== */}
+      {step >= 1 && step <= 6 && (
+        <div className="fixed bottom-0 left-0 right-0 z-30 w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 sm:px-6 py-3 pb-[max(env(safe-area-inset-bottom),14px)] shadow-lg">
+          <div className="max-w-xl mx-auto flex items-center gap-3">
+            <Button
+              type="button"
+              variant="primary"
+              size="lg"
+              disabled={step === 1 && !formData.name.trim()}
+              onClick={handleNext}
+              className="w-full min-h-[52px] font-black text-sm sm:text-base shadow-lg shadow-purple-600/20 cursor-pointer justify-center rounded-2xl"
+            >
+              <span>
+                {step === 1 && "Continue to Body Baseline"}
+                {step === 2 && "Continue to Fitness Goals"}
+                {step === 3 && "Continue to Experience"}
+                {step === 4 && "Continue to Workout Style"}
+                {step === 5 && "Continue to Nutrition Fuel"}
+                {step === 6 && "Continue to Final Step"}
+              </span>
+              <ArrowRight className="w-4 h-4 ml-1.5 stroke-[2.5]" />
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

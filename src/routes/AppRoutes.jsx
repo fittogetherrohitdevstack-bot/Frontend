@@ -78,8 +78,6 @@ export const AppRoutes = () => {
             <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center">
               <div className="w-10 h-10 border-4 border-lime-500 border-t-transparent rounded-full animate-spin" />
             </div>
-          ) : isAuthenticated ? (
-            <Navigate to="/" replace />
           ) : (
             <AuthPage defaultMode="register" />
           )
@@ -92,8 +90,6 @@ export const AppRoutes = () => {
             <div className="min-h-screen bg-[#F4F6FB] flex items-center justify-center">
               <div className="w-10 h-10 border-4 border-lime-500 border-t-transparent rounded-full animate-spin" />
             </div>
-          ) : isAuthenticated ? (
-            <Navigate to="/" replace />
           ) : (
             <AuthPage defaultMode="register" />
           )

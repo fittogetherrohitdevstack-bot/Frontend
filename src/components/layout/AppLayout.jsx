@@ -3,7 +3,7 @@ import { Outlet, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Header } from "./Header";
 import { useSocket } from "../../context/SocketContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { dietApi, progressApi, chatApi } from "../../api/endpoints";
+import { dietApi, progressApi, chatApi, workoutApi } from "../../api/endpoints";
 import {
   Home,
   UtensilsCrossed,
@@ -29,6 +29,7 @@ import { haptics } from "../../motion/Haptics";
 import { toast } from "sonner";
 import { NotificationPermissionPrompt } from "../notifications/NotificationPermissionPrompt";
 import { notificationManager } from "../../services/notifications/notificationManager";
+import { offlineSyncManager } from "../../services/offlineSync";
 
 export const AppLayout = () => {
   const location = useLocation();
@@ -36,6 +37,16 @@ export const AppLayout = () => {
   const queryClient = useQueryClient();
   const { liveEvent, clearLiveEvent } = useSocket();
   const [quickMenuOpen, setQuickMenuOpen] = useState(false);
+  const [networkStatus, setNetworkStatus] = useState({
+    isOnline: typeof navigator !== "undefined" ? navigator.onLine : true,
+    pendingCount: 0,
+  });
+
+  useEffect(() => {
+    return offlineSyncManager.subscribe((status) => {
+      setNetworkStatus(status);
+    });
+  }, []);
 
   // Fetch summary to keep streak in header updated
   const { data: summaryData } = useQuery({
@@ -57,6 +68,21 @@ export const AppLayout = () => {
     refetchInterval: 20000,
   });
   const totalChatUnread = chatUnreadData?.totalUnread || 0;
+
+  // Fetch active workout state for cross-page live resumption
+  const { data: workoutDashboardData } = useQuery({
+    queryKey: ["workout-dashboard"],
+    queryFn: async () => {
+      const res = await workoutApi.getDashboard();
+      return res.data?.data;
+    },
+    staleTime: 15000,
+  });
+  const hasActiveWorkout = Boolean(
+    workoutDashboardData?.hasActiveSession && workoutDashboardData?.activeSession
+  );
+  const activeWorkoutName =
+    workoutDashboardData?.activeSession?.workoutName || "Live Workout";
 
   // Quick water addition from radial menu
   const quickWaterMutation = useMutation({
@@ -145,6 +171,26 @@ export const AppLayout = () => {
       {/* Top Header */}
       <Header streakCount={summaryData?.streak || 0} />
 
+      {/* Offline Alert Pill */}
+      {!networkStatus.isOnline && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          className="fixed top-18 left-3 right-3 z-50 max-w-sm mx-auto p-2.5 px-3.5 rounded-2xl bg-amber-500 text-white font-bold text-xs shadow-lg flex items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+            <span>Gym Offline Mode · Will sync when connected</span>
+          </div>
+          {networkStatus.pendingCount > 0 && (
+            <span className="bg-amber-600 px-2 py-0.5 rounded-full text-[10px] font-black">
+              {networkStatus.pendingCount} queued
+            </span>
+          )}
+        </motion.div>
+      )}
+
       {/* Main Container */}
       <div className="flex-1 flex max-w-7xl w-full mx-auto relative z-10">
         {/* Desktop Left Sidebar (Fixed & Non-Moving when Scrolling) */}
@@ -215,6 +261,33 @@ export const AppLayout = () => {
               );
             })}
           </div>
+
+          {/* Desktop Active Workout Banner */}
+          {hasActiveWorkout && !location.pathname.startsWith("/workouts") && (
+            <div className="pt-3 border-t border-slate-200/80">
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.selection();
+                  navigate("/workouts");
+                }}
+                className="w-full p-3 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 text-white shadow-md text-left transition-transform active:scale-98 cursor-pointer flex items-center justify-between gap-2"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0" />
+                  <div className="min-w-0">
+                    <span className="text-[10px] text-purple-200 font-bold block uppercase tracking-wider">
+                      Active Workout
+                    </span>
+                    <h5 className="text-xs font-black truncate">{activeWorkoutName}</h5>
+                  </div>
+                </div>
+                <span className="text-[10px] font-black bg-white/20 px-2 py-0.5 rounded-full shrink-0">
+                  Resume →
+                </span>
+              </button>
+            </div>
+          )}
         </aside>
 
         {/* Center Content Body */}
@@ -225,7 +298,15 @@ export const AppLayout = () => {
               : "p-3 sm:p-6 pb-28 lg:pb-10"
           }`}
         >
-          <Outlet />
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            className="w-full"
+          >
+            <Outlet />
+          </motion.div>
         </main>
       </div>
 
@@ -468,6 +549,41 @@ export const AppLayout = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Floating Active Workout Resumption Bar */}
+      {hasActiveWorkout && !location.pathname.startsWith("/workouts") && !location.pathname.startsWith("/chat") && (
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 15 }}
+          className="lg:hidden fixed bottom-20 left-3 right-3 z-35 max-w-md mx-auto"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              haptics.selection();
+              navigate("/workouts");
+            }}
+            className="w-full p-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 text-white shadow-xl shadow-purple-600/30 flex items-center justify-between gap-2 border border-purple-400/40 cursor-pointer active:scale-98 transition-all"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0" />
+              <Dumbbell className="w-4 h-4 text-purple-200 shrink-0" />
+              <div className="text-left min-w-0">
+                <span className="text-[10px] text-purple-200 font-bold block uppercase tracking-wider leading-none">
+                  Active Workout
+                </span>
+                <span className="text-xs font-black truncate block mt-0.5">
+                  {activeWorkoutName}
+                </span>
+              </div>
+            </div>
+            <span className="text-[11px] font-black bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-xl shrink-0 flex items-center gap-1">
+              Resume →
+            </span>
+          </button>
+        </motion.div>
+      )}
 
       {/* Flexible & Symmetrical Mobile Floating Bottom Navigation Bar (Hidden on chat pages) */}
       {!location.pathname.startsWith("/chat") && (

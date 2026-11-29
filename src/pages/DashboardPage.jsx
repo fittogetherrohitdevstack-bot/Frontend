@@ -673,30 +673,44 @@ export const DashboardPage = () => {
             <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 mt-4 sm:mt-5 pt-3.5 sm:pt-4 border-t border-slate-100">
               {workout?.status !== "completed" ? (
                 <>
+                  <Link to="/workouts" className="flex-1 min-w-[140px]">
+                    <Button
+                      size="sm"
+                      variant="violet"
+                      className="w-full text-xs min-h-[44px] font-black shadow-md cursor-pointer flex items-center justify-center gap-1.5 bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 text-white"
+                    >
+                      <Dumbbell className="w-4 h-4" />
+                      <span>Start Workout →</span>
+                    </Button>
+                  </Link>
                   <Button
                     size="sm"
-                    variant="violet"
-                    className="flex-1 min-w-[155px] text-xs min-h-[44px] font-bold shadow-xs cursor-pointer"
+                    variant="secondary"
+                    className="text-xs px-3 min-h-[44px] font-bold shrink-0 cursor-pointer"
                     isLoading={workoutMutation.isPending}
                     onClick={() => workoutMutation.mutate("completed")}
+                    title="Quick log workout as completed"
                   >
-                    <CheckCircle2 className="w-4 h-4 mr-1.5 shrink-0" />
-                    <span>Mark Done (+30 pts)</span>
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 mr-1" />
+                    <span>Quick Done</span>
                   </Button>
                   <Button
                     size="sm"
                     variant="secondary"
-                    className="text-xs px-4 min-h-[44px] font-bold shrink-0 cursor-pointer"
+                    className="text-xs px-3 min-h-[44px] font-bold shrink-0 cursor-pointer"
                     isLoading={workoutMutation.isPending}
                     onClick={() => workoutMutation.mutate("rest")}
+                    title="Log today as a planned rest day"
                   >
-                    Rest Day
+                    Rest
                   </Button>
                 </>
               ) : (
                 <Link to="/workouts" className="w-full">
-                  <Button variant="secondary" size="sm" className="w-full text-xs min-h-[44px] font-bold shadow-xs cursor-pointer">
-                    View Workout Details <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  <Button variant="secondary" size="sm" className="w-full text-xs min-h-[44px] font-bold shadow-xs cursor-pointer flex items-center justify-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>Workout Completed · View Routine</span>
+                    <ArrowRight className="w-3.5 h-3.5 ml-1" />
                   </Button>
                 </Link>
               )}

@@ -222,6 +222,39 @@ export const ProgressPage = () => {
         </Button>
       </div>
 
+      {/* Strength & Muscle Map Spotlight Banner */}
+      <GlassCard
+        onClick={() => {
+          haptics.tick();
+          navigate("/workouts?tab=analytics");
+        }}
+        className="p-4 sm:p-5 bg-gradient-to-r from-purple-50 via-indigo-50/60 to-purple-50 border border-purple-200/90 rounded-2xl shadow-sm hover:border-purple-400 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+      >
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-600/20 group-hover:scale-105 transition-transform">
+            <Sparkles className="w-6 h-6 stroke-[2.5]" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-100/90 px-2 py-0.5 rounded-full border border-purple-200">
+                Visual Analytics
+              </span>
+              <span className="text-[10px] font-bold text-slate-500">Interactive</span>
+            </div>
+            <h3 className="text-base font-black text-slate-900 tracking-tight mt-0.5">
+              Strength Progress Graph & Interactive Muscle Map
+            </h3>
+            <p className="text-xs text-slate-600">
+              Explore your 1RM progression across compound lifts and front/back muscle training frequency.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5 text-xs font-black text-purple-700 group-hover:translate-x-1 transition-transform shrink-0 self-end sm:self-auto">
+          <span>Open Analytics</span>
+          <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+        </div>
+      </GlassCard>
+
       {/* Weekly Target & Pace Overview ("This Week" card) */}
       <ThisWeekCard forceHideNumbers={isHidden} />
 

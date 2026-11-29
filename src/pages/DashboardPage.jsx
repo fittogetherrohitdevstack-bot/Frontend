@@ -310,7 +310,7 @@ export const DashboardPage = () => {
                     value={streak}
                     className="text-lg font-black text-slate-900"
                   />
-                  <span className="text-xs font-bold text-orange-600">Days</span>
+                  <span className="text-xs font-bold text-orange-600">{streak === 1 ? "Day" : "Days"}</span>
                 </div>
                 <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
                   Your Streak {summary?.streakDetails?.longestStreak > 0 ? `· Best ${summary.streakDetails.longestStreak}d` : ""}
@@ -670,10 +670,10 @@ export const DashboardPage = () => {
               </p>
             </div>
 
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 mt-4 sm:mt-5 pt-3.5 sm:pt-4 border-t border-slate-100">
+            <div className="space-y-2 mt-4 sm:mt-5 pt-3.5 sm:pt-4 border-t border-slate-100">
               {workout?.status !== "completed" ? (
                 <>
-                  <Link to="/workouts" className="flex-1 min-w-[140px]">
+                  <Link to="/workouts" className="w-full block">
                     <Button
                       size="sm"
                       variant="violet"
@@ -683,27 +683,29 @@ export const DashboardPage = () => {
                       <span>Start Workout →</span>
                     </Button>
                   </Link>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="text-xs px-3 min-h-[44px] font-bold shrink-0 cursor-pointer"
-                    isLoading={workoutMutation.isPending}
-                    onClick={() => workoutMutation.mutate("completed")}
-                    title="Quick log workout as completed"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 mr-1" />
-                    <span>Quick Done</span>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="text-xs px-3 min-h-[44px] font-bold shrink-0 cursor-pointer"
-                    isLoading={workoutMutation.isPending}
-                    onClick={() => workoutMutation.mutate("rest")}
-                    title="Log today as a planned rest day"
-                  >
-                    Rest
-                  </Button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="w-full text-xs min-h-[40px] font-bold cursor-pointer flex items-center justify-center"
+                      isLoading={workoutMutation.isPending}
+                      onClick={() => workoutMutation.mutate("completed")}
+                      title="Quick log workout as completed"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 mr-1.5" />
+                      <span>Quick Done</span>
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      className="w-full text-xs min-h-[40px] font-bold cursor-pointer flex items-center justify-center"
+                      isLoading={workoutMutation.isPending}
+                      onClick={() => workoutMutation.mutate("rest")}
+                      title="Log today as a planned rest day"
+                    >
+                      Rest Day
+                    </Button>
+                  </div>
                 </>
               ) : (
                 <Link to="/workouts" className="w-full">

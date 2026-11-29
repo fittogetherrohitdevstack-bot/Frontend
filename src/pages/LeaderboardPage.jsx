@@ -1,8 +1,10 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { groupApi } from "../api/endpoints";
 import { useGroup } from "../context/GroupContext";
 import { GlassCard } from "../components/ui/GlassCard";
+import { Button } from "../components/ui/Button";
 import { Skeleton } from "../components/ui/Skeleton";
 import { Avatar } from "../components/ui/Avatar";
 import {
@@ -45,9 +47,14 @@ export const LeaderboardPage = () => {
           <Trophy className="w-8 h-8 stroke-[2.5]" />
         </div>
         <h3 className="text-xl font-black text-slate-900 tracking-tight">Join a squad to view rankings</h3>
-        <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1 mb-4 leading-relaxed">
+        <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1 mb-5 leading-relaxed">
           Leaderboards show consistency points across your fitness group.
         </p>
+        <Link to="/group">
+          <Button variant="primary" size="md" className="font-extrabold text-sm shadow-md">
+            Go to Squad Hub →
+          </Button>
+        </Link>
       </GlassCard>
     );
   }

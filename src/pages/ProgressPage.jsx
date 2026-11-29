@@ -190,32 +190,36 @@ export const ProgressPage = () => {
       {/* Quick Action Floating Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <Button
+          variant="secondary"
           onClick={() => navigate("/weight")}
-          className="bg-white hover:bg-gray-50 text-gray-800 border border-gray-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
+          className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
         >
           <Scale className="w-4 h-4 text-lime-600" />
           <span>Log Weight</span>
         </Button>
 
         <Button
+          variant="secondary"
           onClick={() => navigate("/measurements")}
-          className="bg-white hover:bg-gray-50 text-gray-800 border border-gray-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
+          className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
         >
           <Ruler className="w-4 h-4 text-violet-600" />
           <span>Weekly Check-in</span>
         </Button>
 
         <Button
+          variant="secondary"
           onClick={() => navigate("/photos")}
-          className="bg-white hover:bg-gray-50 text-gray-800 border border-gray-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
+          className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
         >
           <Camera className="w-4 h-4 text-sky-600" />
           <span>Bi-Weekly Photos</span>
         </Button>
 
         <Button
+          variant="secondary"
           onClick={() => navigate("/tracker")}
-          className="bg-white hover:bg-gray-50 text-gray-800 border border-gray-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
+          className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 text-xs font-bold py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5 min-h-[44px]"
         >
           <UtensilsCrossed className="w-4 h-4 text-emerald-600" />
           <span>Diet Tracker</span>

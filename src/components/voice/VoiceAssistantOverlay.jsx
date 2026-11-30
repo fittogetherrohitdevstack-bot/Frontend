@@ -65,6 +65,8 @@ export const VoiceAssistantOverlay = () => {
     startRestTimer,
     stopRestTimer,
     addRestTimerSeconds,
+    selectedLanguage,
+    updateLanguage,
   } = useVoiceAssistant();
 
   const [inputText, setInputText] = useState("");
@@ -146,9 +148,27 @@ export const VoiceAssistantOverlay = () => {
                 <h3 className="text-base font-black text-slate-900 tracking-tight">
                   Voice Coach AI
                 </h3>
-                <span className="text-[10px] font-black uppercase tracking-wider text-lime-800 bg-lime-100 px-2 py-0.5 rounded-full border border-lime-300">
-                  Hinglish 🇮🇳
-                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptics.tick();
+                    const nextLang =
+                      selectedLanguage === "en-IN"
+                        ? "hi-IN"
+                        : selectedLanguage === "hi-IN"
+                        ? "en-US"
+                        : "en-IN";
+                    updateLanguage?.(nextLang);
+                  }}
+                  title="Tap to switch speech language (Hinglish, Hindi, English)"
+                  className="text-[10px] font-black uppercase tracking-wider text-lime-800 bg-lime-100 hover:bg-lime-200 active:scale-95 px-2 py-0.5 rounded-full border border-lime-300 cursor-pointer transition-all"
+                >
+                  {selectedLanguage === "hi-IN"
+                    ? "Hindi 🇮🇳"
+                    : selectedLanguage === "en-US"
+                    ? "English 🌐"
+                    : "Hinglish 🇮🇳"}
+                </button>
               </div>
               <p className="text-[11px] text-slate-500 font-medium">
                 Hands-Free Gym Controller &amp; Contextual Coach

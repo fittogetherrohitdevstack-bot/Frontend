@@ -16,6 +16,9 @@ export const VoiceAssistantProvider = ({ children }) => {
   const [isOverlayOpen, setIsOverlayOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [pendingAction, setPendingAction] = useState(null);
+  const [selectedLanguage, setSelectedLanguage] = useState(() => {
+    return (typeof window !== "undefined" && localStorage.getItem("ft_voice_lang")) || "en-IN";
+  });
   const [messages, setMessages] = useState([
     {
       id: "init",
@@ -331,14 +334,22 @@ export const VoiceAssistantProvider = ({ children }) => {
     [isProcessing, pendingAction, confirmAction, cancelPendingAction, speech]
   );
 
-  // Initialize Speech Recognition Hook (en-IN captures Indian Hinglish + gym terms reliably)
+  // Initialize Speech Recognition Hook
   const recognition = useSpeechRecognition({
-    language: "en-IN",
+    language: selectedLanguage,
     continuous: false,
     onFinalResult: (finalText) => {
       processMessage(finalText);
     },
   });
+
+  const updateLanguage = useCallback((lang) => {
+    setSelectedLanguage(lang);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("ft_voice_lang", lang);
+    }
+    toast.info(`Voice recognition language: ${lang === "hi-IN" ? "Hindi 🇮🇳" : lang === "en-US" ? "English 🌐" : "Hinglish 🇮🇳"}`);
+  }, []);
 
   const toggleListening = useCallback(() => {
     haptics.tick();
@@ -373,6 +384,8 @@ export const VoiceAssistantProvider = ({ children }) => {
         audioLevel: recognition.audioLevel,
         recognitionError: recognition.error,
         isSupported: recognition.isSupported,
+        selectedLanguage,
+        updateLanguage,
         startListening: () => {
           speech.stop();
           recognition.startListening();

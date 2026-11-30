@@ -211,7 +211,7 @@ export const SleepLogModal = ({
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: "100%", opacity: 0 }}
         transition={{ type: "spring", damping: 28, stiffness: 320 }}
-        className="relative z-10 w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col max-h-[84vh] sm:max-h-[88vh] overflow-hidden"
+        className="relative z-10 w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col max-h-[78vh] sm:max-h-[85vh] overflow-hidden"
       >
         {/* Mobile top grabber pill */}
         <div className="w-12 h-1.5 rounded-full bg-slate-300 mx-auto mt-2.5 mb-1 sm:hidden shrink-0" />
@@ -441,17 +441,17 @@ export const SleepLogModal = ({
             </div>
           </div>
 
-          {/* Sticky Bottom Action Bar — Always accessible and never covered */}
-          <div className="p-3 sm:p-4 bg-white/95 backdrop-blur-md border-t border-slate-100 shrink-0 pb-5 sm:pb-4">
+          {/* Sticky Bottom Action Bar — Always accessible with safe bottom padding */}
+          <div className="p-3 sm:p-4 bg-white/95 backdrop-blur-md border-t border-slate-100 shrink-0 pb-7 sm:pb-4">
             <Button
               type="submit"
               variant="violet"
               size="lg"
               isLoading={isSubmitting}
-              className="w-full min-h-[48px] font-black text-xs sm:text-sm shadow-lg shadow-indigo-600/25 cursor-pointer justify-center rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white active:scale-98"
+              className="w-full min-h-[44px] sm:min-h-[48px] font-black text-xs sm:text-sm shadow-lg shadow-indigo-600/25 cursor-pointer justify-center rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white active:scale-98"
             >
               <Moon className="w-4 h-4 mr-1.5 stroke-[2.5]" />
-              <span>{isEditing ? "Save Sleep Changes" : "Save Sleep Session"}</span>
+              <span>{isEditing ? "Save Changes" : "Save Sleep Session"}</span>
             </Button>
           </div>
         </form>

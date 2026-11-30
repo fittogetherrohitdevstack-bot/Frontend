@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { workoutApi } from "../../api/endpoints";
 import { GlassCard } from "../ui/GlassCard";
@@ -22,10 +22,16 @@ import { haptics } from "../../motion/Haptics";
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", ""];
 
-export const FitnessActivityHeatmap = () => {
+export const FitnessActivityHeatmap = ({
+  embedded = false,
+  showTitle = true,
+  title = "Fitness Activity Heatmap",
+  subtitle = "Daily training consistency, frequency, and progressive overloading volume",
+}) => {
   const currentYear = new Date().getFullYear();
-  const [selectedYear, setSelectedYear] = useState(String(currentYear));
+  const [selectedYear, setSelectedYear] = useState("trailing");
   const [selectedDay, setSelectedDay] = useState(null);
+  const calendarScrollRef = useRef(null);
 
   // Fetch heatmap data from backend
   const { data: resData, isLoading, isError } = useQuery({
@@ -38,6 +44,13 @@ export const FitnessActivityHeatmap = () => {
 
   const days = resData?.days || [];
   const stats = resData?.stats || {};
+
+  // Auto-scroll calendar matrix to the right on load / year change so today is in view immediately
+  useEffect(() => {
+    if (calendarScrollRef.current) {
+      calendarScrollRef.current.scrollLeft = calendarScrollRef.current.scrollWidth;
+    }
+  }, [days, selectedYear]);
 
   // Group days into 52/53 columns of 7 days (Monday to Sunday)
   const calendarGrid = useMemo(() => {
@@ -82,7 +95,6 @@ export const FitnessActivityHeatmap = () => {
     let lastMonth = -1;
 
     calendarGrid.forEach((week, weekIndex) => {
-      // Find first non-null day in this week
       const firstDay = week.find((d) => d !== null);
       if (firstDay) {
         const month = Number(firstDay.date.split("-")[1]) - 1;
@@ -118,24 +130,32 @@ export const FitnessActivityHeatmap = () => {
 
   const activeDayDetail = selectedDay || days[days.length - 1];
 
+  const headerCardClass = embedded
+    ? "p-3 sm:p-4 bg-slate-50/70 border border-slate-200/80 rounded-2xl space-y-3"
+    : "p-3.5 sm:p-5 bg-white/95 border border-slate-200 shadow-sm rounded-3xl space-y-3.5";
+
+  const gridCardClass = embedded
+    ? "p-3 sm:p-4 bg-white border border-slate-200/80 rounded-2xl shadow-xs space-y-3"
+    : "p-4 sm:p-6 bg-white/95 border border-slate-200 shadow-sm rounded-3xl space-y-4";
+
   return (
-    <div className="space-y-4">
+    <div className={embedded ? "space-y-3" : "space-y-4"}>
       {/* Activity Heatmap Header & Year Filter */}
-      <GlassCard className="p-3.5 sm:p-5 bg-white/95 border-slate-200 shadow-sm space-y-3.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-black text-slate-900 tracking-tight flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-purple-600" /> Fitness Activity Heatmap
-            </h3>
-            <p className="text-xs text-slate-500">
-              Daily training consistency, frequency, and progressive overloading volume
-            </p>
-          </div>
+      <div className={headerCardClass}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          {showTitle && (
+            <div>
+              <h3 className="text-xs sm:text-sm font-black text-slate-900 tracking-tight flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-purple-600" />
+                <span>{title}</span>
+              </h3>
+              <p className="text-[11px] text-slate-500 font-medium">{subtitle}</p>
+            </div>
+          )}
 
           {/* Year Switcher */}
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 w-full sm:w-auto">
+          <div className="inline-flex rounded-xl bg-slate-200/70 p-1 border border-slate-200 w-full sm:w-auto">
             {["trailing", String(currentYear), String(currentYear - 1)].map((yr) => {
-              const label = yr === "trailing" ? "Last 365 Days" : yr;
               const isActive = selectedYear === yr;
               return (
                 <button
@@ -146,122 +166,139 @@ export const FitnessActivityHeatmap = () => {
                     setSelectedYear(yr);
                     setSelectedDay(null);
                   }}
-                  className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
+                  className={`flex-1 sm:flex-initial px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer text-center ${
                     isActive
                       ? "bg-purple-600 text-white shadow-xs"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  {label}
+                  {yr === "trailing" ? (
+                    <>
+                      <span className="hidden sm:inline">Last </span>365 Days
+                    </>
+                  ) : (
+                    yr
+                  )}
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* 5 KPI Stat Badges */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
+        {/* Responsive KPI Stat Badges */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-2 pt-0.5">
           {/* Current Streak */}
-          <div className="p-3 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80 shadow-2xs">
+          <div className="p-2.5 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80 shadow-2xs">
             <div className="flex items-center justify-between text-amber-600">
-              <span className="text-[10px] uppercase font-black tracking-wider text-amber-800">
-                Current Streak
+              <span className="text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-amber-800">
+                Streak
               </span>
-              <Flame className="w-3.5 h-3.5 fill-current animate-bounce" />
+              <Flame className="w-3 h-3 fill-current animate-bounce" />
             </div>
-            <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-xl sm:text-2xl font-black text-slate-900">
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className="text-lg sm:text-xl font-black text-slate-900">
                 {stats.currentStreak || 0}
               </span>
-              <span className="text-xs font-bold text-slate-500">days</span>
+              <span className="text-[10px] font-bold text-slate-500">days</span>
             </div>
           </div>
 
           {/* Longest Streak */}
-          <div className="p-3 rounded-2xl bg-gradient-to-br from-purple-50 to-indigo-50 border border-purple-200/80 shadow-2xs">
+          <div className="p-2.5 rounded-xl bg-gradient-to-br from-purple-50 to-indigo-50 border border-purple-200/80 shadow-2xs">
             <div className="flex items-center justify-between text-purple-600">
-              <span className="text-[10px] uppercase font-black tracking-wider text-purple-800">
-                Longest Streak
+              <span className="text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-purple-800">
+                Best Streak
               </span>
-              <Trophy className="w-3.5 h-3.5" />
+              <Trophy className="w-3 h-3" />
             </div>
-            <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-xl sm:text-2xl font-black text-slate-900">
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className="text-lg sm:text-xl font-black text-slate-900">
                 {stats.longestStreak || 0}
               </span>
-              <span className="text-xs font-bold text-slate-500">days</span>
+              <span className="text-[10px] font-bold text-slate-500">days</span>
             </div>
           </div>
 
           {/* Total Workouts */}
-          <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 shadow-2xs">
+          <div className="p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
             <div className="flex items-center justify-between text-slate-500">
-              <span className="text-[10px] uppercase font-black tracking-wider text-slate-400">
+              <span className="text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
                 Workouts
               </span>
-              <Dumbbell className="w-3.5 h-3.5 text-purple-600" />
+              <Dumbbell className="w-3 h-3 text-purple-600" />
             </div>
-            <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-xl sm:text-2xl font-black text-slate-900">
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className="text-lg sm:text-xl font-black text-slate-900">
                 {stats.totalWorkouts || 0}
               </span>
-              <span className="text-xs font-bold text-slate-500">logged</span>
+              <span className="text-[10px] font-bold text-slate-500">logged</span>
             </div>
           </div>
 
           {/* Total Active Days */}
-          <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 shadow-2xs">
+          <div className="p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
             <div className="flex items-center justify-between text-slate-500">
-              <span className="text-[10px] uppercase font-black tracking-wider text-slate-400">
+              <span className="text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
                 Active Days
               </span>
-              <Calendar className="w-3.5 h-3.5 text-emerald-600" />
+              <Calendar className="w-3 h-3 text-emerald-600" />
             </div>
-            <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-xl sm:text-2xl font-black text-slate-900">
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className="text-lg sm:text-xl font-black text-slate-900">
                 {stats.totalActiveDays || 0}
               </span>
-              <span className="text-xs font-bold text-slate-500">days</span>
+              <span className="text-[10px] font-bold text-slate-500">days</span>
             </div>
           </div>
 
           {/* Total Volume */}
-          <div className="col-span-2 sm:col-span-1 p-3 rounded-2xl bg-slate-50 border border-slate-200 shadow-2xs">
+          <div className="col-span-2 sm:col-span-4 lg:col-span-1 p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
             <div className="flex items-center justify-between text-slate-500">
-              <span className="text-[10px] uppercase font-black tracking-wider text-slate-400">
+              <span className="text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
                 Year Volume
               </span>
-              <Layers className="w-3.5 h-3.5 text-cyan-600" />
+              <Layers className="w-3 h-3 text-cyan-600" />
             </div>
-            <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-xl sm:text-2xl font-black text-slate-900">
+            <div className="flex items-baseline gap-1 mt-0.5">
+              <span className="text-lg sm:text-xl font-black text-slate-900">
                 {stats.totalVolumeKg ? `${Math.round(stats.totalVolumeKg / 1000)}k` : "0"}
               </span>
-              <span className="text-xs font-bold text-slate-500">kg</span>
+              <span className="text-[10px] font-bold text-slate-500">kg lifted</span>
             </div>
           </div>
         </div>
-      </GlassCard>
+      </div>
 
       {/* Main Heatmap Grid Card */}
-      <GlassCard className="p-4 sm:p-6 bg-white/95 border-slate-200 shadow-sm space-y-4">
+      <div className={gridCardClass}>
         {isLoading ? (
-          <div className="h-44 w-full flex items-center justify-center">
-            <Skeleton className="h-36 w-full rounded-2xl" />
+          <div className="h-40 w-full flex items-center justify-center">
+            <Skeleton className="h-32 w-full rounded-2xl" />
           </div>
         ) : (
-          <div className="space-y-2">
-            {/* Horizontal Scroll Wrapper for Calendar Matrix */}
-            <div className="overflow-x-auto pb-2 pt-1 scrollbar-thin">
-              <div className="min-w-[760px]">
+          <div className="space-y-2.5">
+            {/* Mobile swipe hint banner */}
+            <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 pb-0.5 sm:hidden">
+              <span>Showing latest days</span>
+              <span className="text-purple-600 flex items-center gap-1 font-black">
+                ← Swipe for past history
+              </span>
+            </div>
+
+            {/* Horizontal Scroll Wrapper for Calendar Matrix (auto-scrolled to right) */}
+            <div
+              ref={calendarScrollRef}
+              className="overflow-x-auto pb-2 pt-1 scrollbar-none overscroll-contain"
+            >
+              <div className="min-w-[680px] sm:min-w-[740px]">
                 {/* Month Label Row */}
-                <div className="flex text-[10px] font-black text-slate-400 mb-1 pl-7">
+                <div className="flex text-[10px] font-black text-slate-400 mb-1 pl-6">
                   {monthLabels.map((ml, idx) => (
                     <div
                       key={idx}
                       style={{
-                        marginLeft: idx === 0 ? `${ml.weekIndex * 14}px` : undefined,
-                        width: "60px",
+                        marginLeft: idx === 0 ? `${ml.weekIndex * 13}px` : undefined,
+                        width: "56px",
                       }}
                       className="truncate"
                     >
@@ -271,11 +308,11 @@ export const FitnessActivityHeatmap = () => {
                 </div>
 
                 {/* Days Grid with Weekday Labels */}
-                <div className="flex gap-1.5 items-start">
+                <div className="flex gap-1 items-start">
                   {/* Left Weekday Labels (Mon, Wed, Fri) */}
                   <div className="flex flex-col gap-1 text-[9px] font-bold text-slate-400 pt-0.5 select-none w-5">
                     {DAY_LABELS.map((label, idx) => (
-                      <span key={idx} className="h-3 leading-3">
+                      <span key={idx} className="h-2.5 sm:h-3 leading-none">
                         {label}
                       </span>
                     ))}
@@ -287,7 +324,12 @@ export const FitnessActivityHeatmap = () => {
                       <div key={weekIdx} className="flex flex-col gap-1">
                         {week.map((day, dayIdx) => {
                           if (!day) {
-                            return <div key={dayIdx} className="w-3 h-3 rounded-xs opacity-0" />;
+                            return (
+                              <div
+                                key={dayIdx}
+                                className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-xs opacity-0"
+                              />
+                            );
                           }
 
                           const isSelected = selectedDay?.date === day.date;
@@ -299,7 +341,7 @@ export const FitnessActivityHeatmap = () => {
                                 haptics.tick();
                                 setSelectedDay(day);
                               }}
-                              className={`w-3 h-3 rounded-xs border transition-all cursor-pointer ${getCellColor(
+                              className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-xs border transition-all cursor-pointer ${getCellColor(
                                 day
                               )} ${
                                 isSelected
@@ -326,21 +368,21 @@ export const FitnessActivityHeatmap = () => {
 
             {/* Intensity Legend & Instructions */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
-              <span className="text-[11px] font-bold">
-                Tap any cell to inspect workout details for that day
+              <span className="text-[10px] sm:text-[11px] font-bold text-slate-400">
+                Tap any square to view workout details
               </span>
 
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] uppercase font-bold text-slate-400">Less</span>
-                <span className="w-3 h-3 rounded-xs bg-slate-100 border border-slate-200" title="0 sets" />
-                <span className="w-3 h-3 rounded-xs bg-purple-200 border border-purple-300" title="Light" />
-                <span className="w-3 h-3 rounded-xs bg-purple-400 border border-purple-500" title="Moderate" />
-                <span className="w-3 h-3 rounded-xs bg-purple-600 border border-purple-700" title="Strong" />
-                <span className="w-3 h-3 rounded-xs bg-lime-500 border border-lime-600" title="Intense" />
-                <span className="text-[10px] uppercase font-bold text-slate-400">More</span>
-                <div className="border-l border-slate-200 pl-2 flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded-xs bg-sky-200 border border-sky-300" />
-                  <span className="text-[10px] font-bold text-sky-800">Rest</span>
+              <div className="flex items-center gap-1.5 self-start sm:self-auto">
+                <span className="text-[9px] uppercase font-bold text-slate-400">Less</span>
+                <span className="w-2.5 h-2.5 rounded-xs bg-slate-100 border border-slate-200" title="0 sets" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-purple-200 border border-purple-300" title="Light" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-purple-400 border border-purple-500" title="Moderate" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-purple-600 border border-purple-700" title="Strong" />
+                <span className="w-2.5 h-2.5 rounded-xs bg-lime-500 border border-lime-600" title="Intense" />
+                <span className="text-[9px] uppercase font-bold text-slate-400">More</span>
+                <div className="border-l border-slate-200 pl-1.5 flex items-center gap-1">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-sky-200 border border-sky-300" />
+                  <span className="text-[9px] font-bold text-sky-800">Rest</span>
                 </div>
               </div>
             </div>
@@ -355,12 +397,12 @@ export const FitnessActivityHeatmap = () => {
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4 }}
-              className="p-4 rounded-2xl bg-purple-50/70 border border-purple-200/80 space-y-2.5"
+              className="p-3 sm:p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200/80 space-y-2 mt-2"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div
-                    className={`w-7 h-7 rounded-xl flex items-center justify-center ${
+                    className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
                       activeDayDetail.status === "completed"
                         ? "bg-purple-600 text-white"
                         : activeDayDetail.status === "rest"
@@ -369,18 +411,18 @@ export const FitnessActivityHeatmap = () => {
                     }`}
                   >
                     {activeDayDetail.status === "completed" ? (
-                      <Dumbbell className="w-3.5 h-3.5" />
+                      <Dumbbell className="w-3 h-3" />
                     ) : activeDayDetail.status === "rest" ? (
-                      <Coffee className="w-3.5 h-3.5" />
+                      <Coffee className="w-3 h-3" />
                     ) : (
-                      <Calendar className="w-3.5 h-3.5" />
+                      <Calendar className="w-3 h-3" />
                     )}
                   </div>
                   <div>
-                    <h4 className="font-black text-slate-900 text-sm">
+                    <h4 className="font-black text-slate-900 text-xs sm:text-sm">
                       {activeDayDetail.date}
                     </h4>
-                    <span className="text-[11px] font-bold text-purple-700">
+                    <span className="text-[10px] sm:text-[11px] font-bold text-purple-700 block truncate max-w-[180px] sm:max-w-none">
                       {activeDayDetail.workoutName ||
                         (activeDayDetail.status === "completed"
                           ? "Completed Workout"
@@ -392,7 +434,7 @@ export const FitnessActivityHeatmap = () => {
                 </div>
 
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                  className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 ${
                     activeDayDetail.status === "completed"
                       ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
                       : activeDayDetail.status === "rest"
@@ -404,41 +446,41 @@ export const FitnessActivityHeatmap = () => {
                     ? "Active Session"
                     : activeDayDetail.status === "rest"
                     ? "Rest Day"
-                    : "Rest / Off"}
+                    : "Off"}
                 </span>
               </div>
 
               {activeDayDetail.status === "completed" ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
-                  <div className="p-2.5 rounded-xl bg-white border border-purple-100">
-                    <span className="text-[10px] text-slate-400 font-bold block">Duration</span>
-                    <strong className="text-slate-900 font-black">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-0.5 text-xs">
+                  <div className="p-2 rounded-xl bg-white border border-purple-100">
+                    <span className="text-[9px] text-slate-400 font-bold block">Duration</span>
+                    <strong className="text-slate-900 font-black text-xs">
                       {activeDayDetail.durationMinutes} mins
                     </strong>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white border border-purple-100">
-                    <span className="text-[10px] text-slate-400 font-bold block">Total Volume</span>
-                    <strong className="text-slate-900 font-black">
+                  <div className="p-2 rounded-xl bg-white border border-purple-100">
+                    <span className="text-[9px] text-slate-400 font-bold block">Total Volume</span>
+                    <strong className="text-slate-900 font-black text-xs">
                       {activeDayDetail.totalVolumeKg.toLocaleString()} kg
                     </strong>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white border border-purple-100">
-                    <span className="text-[10px] text-slate-400 font-bold block">Completed Sets</span>
-                    <strong className="text-purple-700 font-black">
+                  <div className="p-2 rounded-xl bg-white border border-purple-100">
+                    <span className="text-[9px] text-slate-400 font-bold block">Sets Done</span>
+                    <strong className="text-purple-700 font-black text-xs">
                       {activeDayDetail.setsCount} sets
                     </strong>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-white border border-purple-100">
-                    <span className="text-[10px] text-slate-400 font-bold block">Target Muscles</span>
-                    <strong className="text-slate-900 font-black truncate block">
+                  <div className="p-2 rounded-xl bg-white border border-purple-100">
+                    <span className="text-[9px] text-slate-400 font-bold block">Target</span>
+                    <strong className="text-slate-900 font-black text-xs truncate block">
                       {activeDayDetail.targetMuscles?.length > 0
                         ? activeDayDetail.targetMuscles.join(", ")
-                        : "General Fitness"}
+                        : "Full Body"}
                     </strong>
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-slate-500 pt-1">
+                <p className="text-[11px] text-slate-500 pt-0.5 font-medium">
                   {activeDayDetail.status === "rest"
                     ? "Rest day was taken to allow muscular recovery and adaptation."
                     : "No workout was logged on this calendar day."}
@@ -447,7 +489,7 @@ export const FitnessActivityHeatmap = () => {
             </motion.div>
           )}
         </AnimatePresence>
-      </GlassCard>
+      </div>
     </div>
   );
 };

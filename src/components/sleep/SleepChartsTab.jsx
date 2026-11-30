@@ -50,19 +50,19 @@ export const SleepChartsTab = ({
   return (
     <div className="space-y-4">
       {/* Chart Control Bar */}
-      <GlassCard className="p-3.5 sm:p-5 bg-white border border-slate-200/90 shadow-2xs space-y-3.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <GlassCard className="p-3 sm:p-5 bg-white border border-slate-200/90 shadow-2xs space-y-3 rounded-2xl sm:rounded-3xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+            <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-slate-400 block">
               Sleep & Recovery Trends
             </span>
-            <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+            <h3 className="text-sm sm:text-lg font-black text-slate-900 tracking-tight">
               Sleep Duration & Consistency
             </h3>
           </div>
 
           {/* Timeframe Filter Pills */}
-          <div className="grid grid-cols-4 sm:flex gap-1 bg-slate-100 p-1 rounded-2xl border border-slate-200/80">
+          <div className="grid grid-cols-4 sm:flex gap-1 bg-slate-100 p-1 rounded-xl sm:rounded-2xl border border-slate-200/80">
             {rangeButtons.map((rb) => {
               const active = selectedRange === rb.id;
               return (
@@ -73,7 +73,7 @@ export const SleepChartsTab = ({
                     haptics.tick();
                     onRangeChange(rb.id);
                   }}
-                  className={`py-1.5 px-3 rounded-xl text-xs font-black transition-all cursor-pointer text-center ${
+                  className={`py-1 sm:py-1.5 px-2 sm:px-3 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer text-center ${
                     active
                       ? "bg-white text-indigo-900 shadow-xs border border-slate-200/60"
                       : "text-slate-500 hover:text-slate-900"
@@ -87,14 +87,14 @@ export const SleepChartsTab = ({
         </div>
 
         {/* Chart View Mode Switcher */}
-        <div className="flex items-center gap-2 pt-1 border-t border-slate-100">
+        <div className="flex items-center gap-1.5 pt-0.5 border-t border-slate-100">
           <button
             type="button"
             onClick={() => {
               haptics.tick();
               setChartMetric("duration");
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-2.5 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
               chartMetric === "duration"
                 ? "bg-indigo-50 border border-indigo-200 text-indigo-700 shadow-2xs"
                 : "text-slate-500 hover:text-slate-800"
@@ -109,7 +109,7 @@ export const SleepChartsTab = ({
               haptics.tick();
               setChartMetric("timing");
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
+            className={`px-2.5 py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
               chartMetric === "timing"
                 ? "bg-purple-50 border border-purple-200 text-purple-700 shadow-2xs"
                 : "text-slate-500 hover:text-slate-800"
@@ -121,7 +121,7 @@ export const SleepChartsTab = ({
         </div>
 
         {/* Chart Canvas */}
-        <div className="h-64 sm:h-72 w-full pt-2">
+        <div className="h-56 sm:h-72 w-full pt-1">
           {dailyTrends.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center p-4">
               <Moon className="w-8 h-8 text-slate-300 mb-1" />
@@ -244,66 +244,66 @@ export const SleepChartsTab = ({
       </GlassCard>
 
       {/* 2. Workout and Recovery Connection Card */}
-      <GlassCard className="p-4 sm:p-6 bg-gradient-to-br from-indigo-50/70 via-white to-purple-50/70 border border-indigo-200/90 shadow-2xs space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-600/20">
-            <Dumbbell className="w-5 h-5 stroke-[2.5]" />
+      <GlassCard className="p-3.5 sm:p-5 bg-gradient-to-br from-indigo-50/70 via-white to-purple-50/70 border border-indigo-200/90 shadow-2xs space-y-3 rounded-2xl sm:rounded-3xl">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-600/20">
+            <Dumbbell className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
           </div>
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 block">
+            <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-indigo-700 block">
               Observed Fitness Patterns
             </span>
-            <h3 className="text-base font-black text-slate-900 tracking-tight">
+            <h3 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
               Sleep &amp; Workout Performance Connection
             </h3>
           </div>
         </div>
 
         {/* 2-Column Comparative Metric Bento */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
           {/* Tile 1: Sleep before workout days vs rest days */}
-          <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+          <div className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
+            <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-slate-400 block">
               Training Day Recovery
             </span>
             <div className="flex items-baseline justify-between">
               <div>
-                <span className="text-xl font-black text-slate-900 tabular-nums">
+                <span className="text-lg sm:text-xl font-black text-slate-900 tabular-nums">
                   {correlation.avgSleepWorkoutDaysHours || 0}h
                 </span>
                 <span className="text-xs text-slate-500 font-medium"> on workout days</span>
               </div>
               <div className="text-right">
-                <span className="text-sm font-bold text-slate-600 tabular-nums">
+                <span className="text-xs sm:text-sm font-bold text-slate-600 tabular-nums">
                   {correlation.avgSleepRestDaysHours || 0}h
                 </span>
-                <span className="text-[10px] text-slate-400 font-medium block">on rest days</span>
+                <span className="text-[9px] sm:text-[10px] text-slate-400 font-medium block">on rest days</span>
               </div>
             </div>
-            <p className="text-[11px] text-slate-500 pt-1 leading-snug">
+            <p className="text-[10px] sm:text-[11px] text-slate-500 pt-0.5 leading-snug">
               Average sleep duration recorded before days you completed a training session.
             </p>
           </div>
 
           {/* Tile 2: Volume on High Sleep vs Low Sleep */}
-          <div className="p-3.5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+          <div className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-1">
+            <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-slate-400 block">
               Volume Output Delta
             </span>
             <div className="flex items-baseline justify-between">
               <div>
-                <span className="text-xl font-black text-indigo-700 tabular-nums">
+                <span className="text-lg sm:text-xl font-black text-indigo-700 tabular-nums">
                   {correlation.avgVolumeOnGoodSleepKg ? `${correlation.avgVolumeOnGoodSleepKg} kg` : "--"}
                 </span>
                 <span className="text-xs text-slate-500 font-medium"> on ≥7.5h sleep</span>
               </div>
               {correlation.volumeDifferencePercent > 0 && (
-                <span className="text-xs font-black text-emerald-700 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] sm:text-xs font-black text-emerald-700 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-full">
                   +{correlation.volumeDifferencePercent}% Vol
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-slate-500 pt-1 leading-snug">
+            <p className="text-[10px] sm:text-[11px] text-slate-500 pt-0.5 leading-snug">
               {correlation.avgVolumeOnLowSleepKg > 0
                 ? `Compared to ${correlation.avgVolumeOnLowSleepKg} kg volume average on <7h sleep.`
                 : "Compares average volume lifted between well-rested and low-sleep sessions."}

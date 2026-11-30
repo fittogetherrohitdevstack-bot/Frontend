@@ -144,25 +144,25 @@ export const SleepPage = () => {
   const targetHours = dashboardData?.targetHours || 8;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-4 sm:space-y-6 pb-28 sm:pb-14">
+    <div className="max-w-4xl mx-auto space-y-3.5 sm:space-y-6 pb-28 sm:pb-14">
       {/* Top Header / Page Title Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shadow-xs shrink-0">
-              <Moon className="w-5 h-5 fill-indigo-500/20 stroke-[2.2]" />
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-indigo-50 border border-indigo-200/80 text-indigo-600 flex items-center justify-center shadow-xs shrink-0">
+              <Moon className="w-4 h-4 sm:w-5 sm:h-5 fill-indigo-500/20 stroke-[2.2]" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
                   Sleep &amp; Recovery
                 </h1>
-                <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-extrabold uppercase tracking-wider">
+                <span className="px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider">
                   Private
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5 font-medium">
-                Optimize recovery, track circadian rhythm &amp; power fitness
+              <p className="text-[11px] sm:text-xs text-slate-500 font-medium">
+                Optimize recovery, circadian rhythm &amp; athletic readiness
               </p>
             </div>
           </div>
@@ -177,23 +177,23 @@ export const SleepPage = () => {
               setEditingLog(null);
               setIsLogModalOpen(true);
             }}
-            className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black text-xs shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 cursor-pointer hover:brightness-105 active:scale-98 transition-all"
+            className="w-full sm:w-auto min-h-[38px] sm:min-h-[44px] px-3.5 py-1.5 sm:py-2 rounded-xl sm:rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black text-xs shadow-md shadow-indigo-600/20 flex items-center justify-center gap-1.5 cursor-pointer hover:brightness-105 active:scale-98 transition-all"
           >
-            <Plus className="w-4 h-4 stroke-[3]" />
+            <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
             <span>Record Sleep</span>
           </button>
         </div>
       </div>
 
       {/* Tabs Switcher Bar */}
-      <div className="grid grid-cols-2 sm:inline-flex gap-1.5 p-1 bg-slate-200/70 rounded-2xl w-full sm:w-fit">
+      <div className="grid grid-cols-2 sm:inline-flex gap-1 p-1 bg-slate-200/70 rounded-xl sm:rounded-2xl w-full sm:w-fit">
         <button
           type="button"
           onClick={() => {
             haptics.tick();
             setActiveTab("dashboard");
           }}
-          className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === "dashboard"
               ? "bg-white text-slate-900 shadow-xs font-black"
               : "text-slate-600 hover:text-slate-900"
@@ -209,7 +209,7 @@ export const SleepPage = () => {
             haptics.tick();
             setActiveTab("history");
           }}
-          className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+          className={`flex items-center justify-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-lg sm:rounded-xl text-xs font-bold transition-all cursor-pointer ${
             activeTab === "history"
               ? "bg-white text-slate-900 shadow-xs font-black"
               : "text-slate-600 hover:text-slate-900"

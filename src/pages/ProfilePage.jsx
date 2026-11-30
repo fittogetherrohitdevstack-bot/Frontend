@@ -358,14 +358,19 @@ export const ProfilePage = () => {
             </div>
 
             {/* Complete 365-day Activity Consistency Heatmap */}
-            <div className="rounded-3xl bg-white/95 border border-slate-200/90 p-4 sm:p-5 shadow-xs">
-              <div className="flex items-center gap-2 mb-3">
-                <Flame className="w-4 h-4 text-orange-500 fill-orange-500" />
-                <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
-                  Annual Consistency &amp; Habit Heatmap
-                </h3>
+            <div className="rounded-3xl bg-white/95 border border-slate-200/90 p-3 sm:p-5 shadow-xs space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Flame className="w-4 h-4 text-orange-500 fill-orange-500" />
+                  <h3 className="text-xs sm:text-base font-extrabold text-slate-900">
+                    Annual Consistency &amp; Habit Map
+                  </h3>
+                </div>
+                <span className="text-[10px] text-slate-400 font-bold hidden sm:inline">
+                  365-Day Frequency
+                </span>
               </div>
-              <FitnessActivityHeatmap />
+              <FitnessActivityHeatmap embedded={true} showTitle={false} />
             </div>
           </motion.div>
         )}

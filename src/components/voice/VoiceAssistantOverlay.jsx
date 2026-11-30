@@ -216,10 +216,12 @@ export const VoiceAssistantOverlay = () => {
           {/* Live Status / Transcript Pill */}
           <div className="min-h-[30px] flex items-center justify-center text-center px-4 max-w-sm mt-1">
             {recognitionError ? (
-              <span className="text-xs text-rose-600 font-bold flex items-center gap-1">
+              <span className="text-xs text-rose-600 font-bold flex items-center gap-1 text-center">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                {recognitionError === "not-allowed"
-                  ? "Mic permission denied. Allow mic in browser settings or type below."
+                {recognitionError === "unsupported"
+                  ? "Voice input not supported in this browser. Please open in Chrome/Safari or type below."
+                  : recognitionError === "not-allowed"
+                  ? "Mic permission blocked. Tap the address bar lock icon to allow microphone."
                   : typeof recognitionError === "string"
                   ? recognitionError
                   : "Tap mic and speak again, or type below."}

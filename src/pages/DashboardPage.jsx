@@ -366,17 +366,19 @@ export const DashboardPage = () => {
 
       {/* 3. ESSENTIAL DAILY PROGRESS (CALORIES, PROTEIN, WATER) */}
       <FadeUp delay={0.1}>
-        <GlassCard glow="none" className="p-3.5 sm:p-6 bg-white/95">
-          <div className="flex items-center justify-between gap-2 mb-3.5">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+        <GlassCard glow="none" className="p-3.5 sm:p-5 bg-white/95 border-slate-200 shadow-2xs">
+          {/* Header Row: Responsive with no text breaking */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 mb-3">
+            <div className="min-w-0">
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block whitespace-nowrap">
                 Daily Essentials
               </span>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+              <h3 className="text-sm sm:text-lg font-black text-slate-900 tracking-tight whitespace-nowrap">
                 Fuel &amp; Hydration
               </h3>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+
+            <div className="flex items-center gap-1.5 shrink-0 ml-auto">
               {/* AI Quick Voice / Fast Log Action */}
               <button
                 type="button"
@@ -385,35 +387,35 @@ export const DashboardPage = () => {
                   openOverlay();
                 }}
                 title="AI Voice & Fast Food Log"
-                className="inline-flex items-center gap-1 text-xs font-black text-purple-700 bg-purple-100 hover:bg-purple-200 px-2.5 py-1.5 rounded-full border border-purple-300 transition-colors shadow-2xs cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-black text-purple-700 bg-purple-50 hover:bg-purple-100 active:scale-95 px-2.5 py-1 sm:py-1.5 rounded-xl border border-purple-200 transition-all shadow-2xs cursor-pointer whitespace-nowrap"
               >
-                <Sparkles className="w-3.5 h-3.5 text-purple-600 animate-pulse" />
+                <Sparkles className="w-3 h-3 text-purple-600 animate-pulse" />
                 <span>AI Log</span>
               </button>
 
-              {/* Daily Tracker Link (goes to /tracker, NOT /diet) */}
+              {/* Daily Tracker Link */}
               <Link
                 to="/tracker"
                 onClick={() => haptics.tick()}
                 title="Open Daily Nutrition Tracker"
-                className="inline-flex items-center gap-1 text-xs font-black text-lime-700 bg-lime-100 hover:bg-lime-200 px-3 py-1.5 rounded-full border border-lime-300 transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-black text-lime-800 bg-lime-100 hover:bg-lime-200 active:scale-95 px-2.5 py-1 sm:py-1.5 rounded-xl border border-lime-300 transition-all shadow-2xs whitespace-nowrap"
               >
-                <span>Daily Tracker</span>
+                <span><span className="hidden sm:inline">Daily </span>Tracker</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
           </div>
 
           {/* 3 Progress Bars: Calories, Protein, Water */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-3">
             {/* Calories Card */}
-            <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-lime-500 shrink-0" />
-                  Calories
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-slate-700 flex items-center gap-1.5 shrink-0">
+                  <span className="w-2 h-2 rounded-full bg-lime-500 shrink-0" />
+                  <span>Calories</span>
                 </span>
-                <span className="text-xs font-black text-slate-900 tabular-nums">
+                <span className="font-black text-slate-900 tabular-nums whitespace-nowrap">
                   <AnimatedNumber value={actual.calories} /> / {targets.calories} kcal
                 </span>
               </div>
@@ -425,28 +427,29 @@ export const DashboardPage = () => {
                   className="h-full bg-gradient-to-r from-lime-500 to-emerald-500 rounded-full"
                 />
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-slate-400 font-medium block">
-                  {Math.max(0, targets.calories - actual.calories)} kcal remaining
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-slate-500 font-medium whitespace-nowrap">
+                  {Math.max(0, targets.calories - actual.calories)} kcal left
                 </span>
                 <Link
                   to="/tracker"
                   onClick={() => haptics.tick()}
-                  className="text-[10px] font-bold text-lime-700 hover:text-lime-800"
+                  className="font-bold text-lime-700 hover:text-lime-800 flex items-center gap-0.5 whitespace-nowrap"
                 >
-                  Log Food →
+                  <span>Log Food</span>
+                  <ArrowRight className="w-2.5 h-2.5" />
                 </Link>
               </div>
             </div>
 
             {/* Protein Card */}
-            <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shrink-0" />
-                  Protein
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold text-slate-700 flex items-center gap-1.5 shrink-0">
+                  <span className="w-2 h-2 rounded-full bg-purple-500 shrink-0" />
+                  <span>Protein</span>
                 </span>
-                <span className="text-xs font-black text-slate-900 tabular-nums">
+                <span className="font-black text-slate-900 tabular-nums whitespace-nowrap">
                   <AnimatedNumber value={actual.protein} /> / {targets.protein}g
                 </span>
               </div>
@@ -458,34 +461,35 @@ export const DashboardPage = () => {
                   className="h-full bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full"
                 />
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] text-slate-400 font-medium block">
-                  {Math.max(0, targets.protein - actual.protein)}g remaining
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="text-slate-500 font-medium whitespace-nowrap">
+                  {Math.max(0, targets.protein - actual.protein)}g left
                 </span>
                 <Link
                   to="/tracker"
                   onClick={() => haptics.tick()}
-                  className="text-[10px] font-bold text-purple-700 hover:text-purple-800"
+                  className="font-bold text-purple-700 hover:text-purple-800 flex items-center gap-0.5 whitespace-nowrap"
                 >
-                  Details →
+                  <span>Details</span>
+                  <ArrowRight className="w-2.5 h-2.5" />
                 </Link>
               </div>
             </div>
 
             {/* Hydration Card with Direct Link to /water */}
-            <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2">
-              <div className="flex items-center justify-between">
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2">
+              <div className="flex items-center justify-between text-xs">
                 <Link
                   to="/water"
                   onClick={() => haptics.tick()}
                   title="Open Dedicated Water Tracking Page"
-                  className="text-xs font-bold text-slate-700 hover:text-cyan-700 flex items-center gap-1.5 transition-colors group cursor-pointer"
+                  className="font-bold text-slate-700 hover:text-cyan-700 flex items-center gap-1.5 transition-colors group cursor-pointer shrink-0"
                 >
-                  <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 shrink-0" />
+                  <span className="w-2 h-2 rounded-full bg-cyan-500 shrink-0" />
                   <span>Water</span>
-                  <ArrowRight className="w-3 h-3 text-slate-400 group-hover:text-cyan-600 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="w-2.5 h-2.5 text-slate-400 group-hover:text-cyan-600 transition-transform group-hover:translate-x-0.5" />
                 </Link>
-                <span className="text-xs font-black text-slate-900 tabular-nums">
+                <span className="font-black text-slate-900 tabular-nums whitespace-nowrap">
                   <AnimatedNumber value={water.consumedMl} /> / {water.targetMl} ml
                 </span>
               </div>
@@ -497,20 +501,20 @@ export const DashboardPage = () => {
                   className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full"
                 />
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-1 text-[11px]">
                 <Link
                   to="/water"
                   onClick={() => haptics.tick()}
-                  className="text-[11px] text-slate-400 hover:text-cyan-700 font-medium transition-colors"
+                  className="text-slate-500 hover:text-cyan-700 font-medium truncate min-w-0 whitespace-nowrap"
                 >
-                  {Math.max(0, water.targetMl - water.consumedMl)} ml left · Hub →
+                  {Math.max(0, water.targetMl - water.consumedMl)} ml left
                 </Link>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     disabled={waterMutation.isPending}
                     onClick={() => waterMutation.mutate(250)}
-                    className="text-[10px] font-black text-cyan-800 bg-cyan-100 hover:bg-cyan-200 px-2 py-0.5 rounded-lg border border-cyan-300 transition-colors cursor-pointer"
+                    className="text-[10px] font-black text-cyan-800 bg-cyan-100 hover:bg-cyan-200 px-2 py-0.5 rounded-lg border border-cyan-300 transition-colors cursor-pointer active:scale-95 whitespace-nowrap"
                   >
                     +250ml
                   </button>
@@ -518,7 +522,7 @@ export const DashboardPage = () => {
                     type="button"
                     disabled={waterMutation.isPending}
                     onClick={() => waterMutation.mutate(500)}
-                    className="text-[10px] font-black text-cyan-800 bg-cyan-100 hover:bg-cyan-200 px-2 py-0.5 rounded-lg border border-cyan-300 transition-colors cursor-pointer"
+                    className="text-[10px] font-black text-cyan-800 bg-cyan-100 hover:bg-cyan-200 px-2 py-0.5 rounded-lg border border-cyan-300 transition-colors cursor-pointer active:scale-95 whitespace-nowrap"
                   >
                     +500ml
                   </button>
@@ -572,7 +576,7 @@ export const DashboardPage = () => {
 
       {/* 6. PROGRESSIVE DISCLOSURE: DEEP ANALYTICS & BODY PROGRESS (LEVEL 3) */}
       <FadeUp delay={0.22}>
-        <div className="border border-slate-200/90 rounded-3xl bg-white/90 p-4 sm:p-5 shadow-xs">
+        <div className="border border-slate-200/90 rounded-3xl bg-white/95 p-3.5 sm:p-5 shadow-xs">
           <button
             type="button"
             onClick={() => {
@@ -581,22 +585,23 @@ export const DashboardPage = () => {
             }}
             className="w-full flex items-center justify-between text-left cursor-pointer"
           >
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
                 <Activity className="w-4 h-4 stroke-[2.5]" />
               </div>
-              <div>
-                <h4 className="text-xs sm:text-sm font-extrabold text-slate-900">
+              <div className="min-w-0">
+                <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
                   Body Trends &amp; Advanced Analytics
                 </h4>
-                <p className="text-[11px] text-slate-500 font-medium">
-                  Weight trends, measurements, and 365-day consistency heatmap
+                <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">
+                  Weight trends, measurements &amp; 365-day consistency
                 </p>
               </div>
             </div>
             <motion.div
               animate={{ rotate: showAdvancedAnalytics ? 180 : 0 }}
               transition={{ duration: 0.2 }}
+              className="shrink-0 ml-2"
             >
               <ChevronDown className="w-5 h-5 text-slate-400" />
             </motion.div>
@@ -607,7 +612,7 @@ export const DashboardPage = () => {
             <Link
               to="/weight"
               onClick={() => haptics.tick()}
-              className="p-2.5 rounded-xl bg-slate-50 hover:bg-lime-50 border border-slate-200/70 hover:border-lime-200 transition-colors text-left"
+              className="p-2.5 rounded-2xl bg-slate-50/80 hover:bg-lime-50/80 border border-slate-200/70 hover:border-lime-200 transition-colors text-left"
             >
               <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 uppercase">
                 <Scale className="w-3 h-3 text-lime-600" /> Weight
@@ -624,7 +629,7 @@ export const DashboardPage = () => {
             <Link
               to="/measurements"
               onClick={() => haptics.tick()}
-              className="p-2.5 rounded-xl bg-slate-50 hover:bg-purple-50 border border-slate-200/70 hover:border-purple-200 transition-colors text-left"
+              className="p-2.5 rounded-2xl bg-slate-50/80 hover:bg-purple-50/80 border border-slate-200/70 hover:border-purple-200 transition-colors text-left"
             >
               <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 uppercase">
                 <Ruler className="w-3 h-3 text-purple-600" /> Waist
@@ -639,26 +644,26 @@ export const DashboardPage = () => {
             <Link
               to="/photos"
               onClick={() => haptics.tick()}
-              className="p-2.5 rounded-xl bg-slate-50 hover:bg-cyan-50 border border-slate-200/70 hover:border-cyan-200 transition-colors text-left"
+              className="p-2.5 rounded-2xl bg-slate-50/80 hover:bg-cyan-50/80 border border-slate-200/70 hover:border-cyan-200 transition-colors text-left"
             >
               <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 uppercase">
                 <Sparkles className="w-3 h-3 text-cyan-600" /> Photos
               </div>
               <span className="text-xs font-black text-slate-700 block mt-0.5">
-                Side-by-Side →
+                Compare →
               </span>
             </Link>
 
             <Link
               to="/profile?tab=progress"
               onClick={() => haptics.tick()}
-              className="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200/70 hover:border-indigo-200 transition-colors text-left"
+              className="p-2.5 rounded-2xl bg-slate-50/80 hover:bg-indigo-50/80 border border-slate-200/70 hover:border-indigo-200 transition-colors text-left"
             >
               <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 uppercase">
                 <Calendar className="w-3 h-3 text-indigo-600" /> Records
               </div>
               <span className="text-xs font-black text-slate-700 block mt-0.5">
-                Full Profile →
+                Profile →
               </span>
             </Link>
           </div>

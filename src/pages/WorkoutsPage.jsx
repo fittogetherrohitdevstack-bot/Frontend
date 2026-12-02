@@ -304,6 +304,16 @@ export const WorkoutsPage = () => {
     startSessionMutation.mutate(payload);
   };
 
+  // Handler: Start session directly from a squad mate's today plan
+  const handleStartWithSquadPlan = ({ teammate, workoutName, targetMuscles, exercises }) => {
+    const payload = {
+      workoutName: workoutName || `${teammate?.name || "Squad"}'s Workout`,
+      targetMuscles: targetMuscles || [],
+      exercises: exercises || [],
+    };
+    startSessionMutation.mutate(payload);
+  };
+
   // Handler: Start with single exercise from library
   const handleStartWithExercise = (exercise) => {
     const payload = {
@@ -416,6 +426,7 @@ export const WorkoutsPage = () => {
                   dashboardData={dashboardData}
                   isLoading={isLoadingDashboard}
                   onStartTodayWorkout={handleStartTodayWorkout}
+                  onStartWithSquadPlan={handleStartWithSquadPlan}
                   onResumeActiveWorkout={() => setIsLiveTrackerOpen(true)}
                   onMarkRestDay={() => markAttendanceMutation.mutate("rest")}
                   onNavigateTab={(tabId, subtabId) => {

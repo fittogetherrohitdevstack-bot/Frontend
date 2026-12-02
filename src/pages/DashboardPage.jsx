@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { dietApi, progressApi, workoutApi, groupApi, weightApi, measurementApi, authApi, sleepApi } from "../api/endpoints";
 import { useGroup } from "../context/GroupContext";
 import { useAuth } from "../context/AuthContext";
-import { useVoiceAssistant } from "../context/VoiceAssistantContext";
+import { AiMealQuickLogModal } from "../components/dashboard/AiMealQuickLogModal";
 import { GlassCard } from "../components/ui/GlassCard";
 import { Button } from "../components/ui/Button";
 import { Skeleton } from "../components/ui/Skeleton";
@@ -43,10 +43,10 @@ export const DashboardPage = () => {
   const queryClient = useQueryClient();
   const { user, profile } = useAuth();
   const { activeGroup } = useGroup();
-  const { openOverlay } = useVoiceAssistant();
   const hideWeight = Boolean(profile?.hideWeightNumbers);
   const ringsCelebrated = useRef(false);
   const [showAdvancedAnalytics, setShowAdvancedAnalytics] = useState(false);
+  const [isAiMealModalOpen, setIsAiMealModalOpen] = useState(false);
 
   // 1. Fetch individual dashboard summary
   const { data: summary, isLoading: isSummaryLoading } = useQuery({
@@ -379,14 +379,14 @@ export const DashboardPage = () => {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-              {/* AI Quick Voice / Fast Log Action */}
+              {/* AI Meal Quick-Log Action */}
               <button
                 type="button"
                 onClick={() => {
                   haptics.selection();
-                  openOverlay();
+                  setIsAiMealModalOpen(true);
                 }}
-                title="AI Voice & Fast Food Log"
+                title="AI Meal Quick-Log"
                 className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-black text-purple-700 bg-purple-50 hover:bg-purple-100 active:scale-95 px-2.5 py-1 sm:py-1.5 rounded-xl border border-purple-200 transition-all shadow-2xs cursor-pointer whitespace-nowrap"
               >
                 <Sparkles className="w-3 h-3 text-purple-600 animate-pulse" />
@@ -734,6 +734,12 @@ export const DashboardPage = () => {
           </div>
         </FadeUp>
       ) : null}
+
+      {/* AI Meal Quick-Log Modal */}
+      <AiMealQuickLogModal
+        isOpen={isAiMealModalOpen}
+        onClose={() => setIsAiMealModalOpen(false)}
+      />
     </div>
   );
 };

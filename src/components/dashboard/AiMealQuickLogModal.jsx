@@ -350,7 +350,7 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
 
   return createPortal(
     <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex flex-col justify-end sm:justify-center sm:items-center">
+      <div className="fixed inset-0 z-[999] flex flex-col justify-end sm:justify-center sm:items-center">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -367,7 +367,7 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: "100%", opacity: 0.8 }}
           transition={{ type: "spring", damping: 28, stiffness: 320 }}
-          className="relative w-full sm:max-w-xl max-h-[92vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden z-10"
+          className="relative w-full sm:max-w-xl max-h-[85vh] sm:max-h-[90vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden z-10"
         >
           {/* Mobile Handle */}
           <div className="pt-3 pb-1 flex justify-center sm:hidden">
@@ -469,7 +469,7 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
                   value={mealText}
                   onChange={handleTextChange}
                   placeholder="e.g. 2 boiled eggs, 2 slices whole wheat bread with butter and a cup of black coffee"
-                  className="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-lime-500/50 focus:border-lime-500 transition-all resize-none shadow-xs"
+                  className="w-full p-3.5 pr-12 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-lime-500/50 focus:border-lime-500 transition-all resize-none shadow-xs"
                 />
                 {mealText && (
                   <button
@@ -600,13 +600,13 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
                           <span className="text-xs font-black text-slate-800 block">
                             Quick Add Item
                           </span>
-                          <div className="flex gap-2">
+                          <div className="flex flex-wrap gap-2">
                             <input
                               type="text"
                               value={newItemName}
                               onChange={(e) => setNewItemName(e.target.value)}
                               placeholder="e.g. 1 Apple, 1 tbsp honey"
-                              className="flex-1 px-3 py-1.5 text-xs rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-lime-500"
+                              className="min-w-[140px] flex-1 px-3 py-1.5 text-xs rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-lime-500"
                             />
                             <input
                               type="number"
@@ -714,7 +714,7 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
           </div>
 
           {/* Footer Actions */}
-          <div className="p-4 border-t border-slate-100 bg-slate-50/80 flex flex-col sm:flex-row items-center gap-2.5 shrink-0">
+          <div className="p-4 pb-6 sm:pb-4 border-t border-slate-100 bg-slate-50/80 flex flex-col sm:flex-row items-center gap-2.5 shrink-0">
             {/* Analyze button (shown if not yet estimated) */}
             {!estimatedData && (
               <button

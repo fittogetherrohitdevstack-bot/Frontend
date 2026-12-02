@@ -7,6 +7,7 @@ import { Skeleton } from "../ui/Skeleton";
 import { CompletedWorkoutDetailModal } from "./CompletedWorkoutDetailModal";
 import { EditCompletedWorkoutModal } from "./EditCompletedWorkoutModal";
 import { DeleteWorkoutConfirmDialog } from "./DeleteWorkoutConfirmDialog";
+import { CopySquadPlanModal } from "./CopySquadPlanModal";
 import {
   Dumbbell,
   Play,
@@ -22,6 +23,7 @@ import {
   Plus,
   Trophy,
   Eye,
+  Users,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { haptics } from "../../motion/Haptics";
@@ -38,11 +40,14 @@ export const WorkoutDashboardTab = ({
   dashboardData,
   isLoading,
   onStartTodayWorkout,
+  onStartWithSquadPlan,
   onResumeActiveWorkout,
   onMarkRestDay,
   onNavigateTab,
 }) => {
   const queryClient = useQueryClient();
+
+  const [isSquadPlanOpen, setIsSquadPlanOpen] = useState(false);
 
   // History modal states for dashboard recent workouts
   const [detailSession, setDetailSession] = useState(null);
@@ -228,20 +233,37 @@ export const WorkoutDashboardTab = ({
           </div>
 
           {/* Today CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
             {!hasActiveSession && (
-              <Button
-                size="lg"
-                variant="primary"
-                onClick={() => {
-                  haptics.goal();
-                  onStartTodayWorkout(scheduledDay);
-                }}
-                className="font-black text-sm min-h-[48px] shadow-lg shadow-purple-600/20 justify-center"
-              >
-                <Play className="w-4 h-4 mr-2 fill-current" />
-                {isTodayCompleted ? "Start Another Workout" : "Start Workout"}
-              </Button>
+              <>
+                <Button
+                  size="lg"
+                  variant="primary"
+                  onClick={() => {
+                    haptics.goal();
+                    onStartTodayWorkout(scheduledDay);
+                  }}
+                  className="font-black text-sm min-h-[48px] shadow-lg shadow-purple-600/20 justify-center"
+                >
+                  <Play className="w-4 h-4 mr-2 fill-current" />
+                  {isTodayCompleted ? "Start Another Workout" : "Start Workout"}
+                </Button>
+
+                {onStartWithSquadPlan && (
+                  <Button
+                    size="md"
+                    variant="outline"
+                    onClick={() => {
+                      haptics.tick();
+                      setIsSquadPlanOpen(true);
+                    }}
+                    className="text-xs font-black min-h-[44px] border-lime-300 bg-lime-50/70 text-lime-800 hover:bg-lime-100 justify-center"
+                  >
+                    <Users className="w-3.5 h-3.5 mr-1.5 text-lime-700" />
+                    <span>Copy Squad Plan</span>
+                  </Button>
+                )}
+              </>
             )}
 
             {!isTodayCompleted && !isTodayRest && (
@@ -600,6 +622,23 @@ export const WorkoutDashboardTab = ({
           isDeleting={deleteSessionMutation.isPending}
           workoutName={deletingSession.workoutName}
           workoutDate={deletingSession.date}
+        />
+      )}
+
+      {/* Copy Squad Mate's Today Plan Modal */}
+      {onStartWithSquadPlan && (
+        <CopySquadPlanModal
+          open={isSquadPlanOpen}
+          onOpenChange={setIsSquadPlanOpen}
+          hasExistingExercises={false}
+          onCopyPlan={({ teammate, workoutName, targetMuscles, exercises }) => {
+            onStartWithSquadPlan({
+              teammate,
+              workoutName,
+              targetMuscles,
+              exercises,
+            });
+          }}
         />
       )}
     </div>

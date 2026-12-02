@@ -7,6 +7,7 @@ import { ExercisePickerModal } from "./ExercisePickerModal";
 import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
 import { ExerciseDetailSheet } from "./ExerciseDetailSheet";
 import { ReusePreviousExercisesModal } from "./ReusePreviousExercisesModal";
+import { CopySquadPlanModal } from "./CopySquadPlanModal";
 import {
   Play,
   Pause,
@@ -27,6 +28,7 @@ import {
   RotateCcw,
   ArrowLeft,
   Mic,
+  Users,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useVoiceAssistant } from "../../context/VoiceAssistantContext";
@@ -70,6 +72,7 @@ export const LiveWorkoutTracker = ({
   isFinishing,
 }) => {
   const [exercises, setExercises] = useState(session?.exercises || []);
+  const [workoutTitle, setWorkoutTitle] = useState(session?.workoutName || "Live Workout");
   const [sessionNotes, setSessionNotes] = useState(session?.notes || "");
   const [isPaused, setIsPaused] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(session?.durationSeconds || 0);
@@ -91,6 +94,9 @@ export const LiveWorkoutTracker = ({
   const [isReuseModalOpen, setIsReuseModalOpen] = useState(false);
   const [previousSessionData, setPreviousSessionData] = useState(null);
   const [isLoadingPrevious, setIsLoadingPrevious] = useState(false);
+
+  // Copy squad mate's today plan modal state
+  const [isSquadPlanModalOpen, setIsSquadPlanModalOpen] = useState(false);
 
   const saveTimeoutRef = useRef(null);
   const { registerWorkoutHandler, unregisterWorkoutHandler, isListening, toggleListening } = useVoiceAssistant();
@@ -208,13 +214,18 @@ export const LiveWorkoutTracker = ({
   }, [isRestActive, restSeconds]);
 
   // 3. Debounced Live Autosave to Backend
-  const triggerAutosave = (newExercises, notesVal = sessionNotes) => {
+  const triggerAutosave = (
+    newExercises,
+    notesVal = sessionNotes,
+    titleVal = workoutTitle
+  ) => {
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
     saveTimeoutRef.current = setTimeout(() => {
       onLiveSave?.({
         exercises: sanitizeExercises(newExercises),
         durationSeconds: elapsedSeconds,
         notes: notesVal,
+        workoutName: titleVal,
       });
     }, 1200);
   };
@@ -330,7 +341,7 @@ export const LiveWorkoutTracker = ({
         }
       },
       getLiveWorkoutState: () => ({
-        workoutName: session?.workoutName,
+        workoutName: workoutTitle,
         durationSeconds: elapsedSeconds,
         exercises: exercises.map((e) => ({
           name: e.name,
@@ -343,7 +354,7 @@ export const LiveWorkoutTracker = ({
     return () => {
       unregisterWorkoutHandler();
     };
-  }, [exercises, isPaused, elapsedSeconds, session?.workoutName, registerWorkoutHandler, unregisterWorkoutHandler]);
+  }, [exercises, isPaused, elapsedSeconds, workoutTitle, registerWorkoutHandler, unregisterWorkoutHandler]);
 
   const handleUpdateSet = (exIdx, setIdx, field, val) => {
     const updated = JSON.parse(JSON.stringify(exercises));
@@ -594,6 +605,52 @@ export const LiveWorkoutTracker = ({
     toast.success(`Added ${toAdd.length} previous exercises to workout!`);
   };
 
+  // Copy a squad mate's today workout plan into the active session
+  const handleCopySquadPlan = ({
+    teammate,
+    workoutName: mateWorkoutName,
+    exercises: copiedExercises,
+    mode = "replace",
+  }) => {
+    if (!copiedExercises || copiedExercises.length === 0) return;
+
+    let updatedExercises;
+    let nextTitle = workoutTitle;
+
+    if (mode === "replace") {
+      updatedExercises = JSON.parse(JSON.stringify(copiedExercises));
+      nextTitle = mateWorkoutName || `${teammate?.name || "Squad"}'s Workout`;
+      setWorkoutTitle(nextTitle);
+      toast.success(
+        `Loaded ${teammate?.name || "teammate"}'s "${nextTitle}" (${updatedExercises.length} exercises)!`
+      );
+    } else {
+      const existingNames = new Set(
+        exercises.map((e) => (e.name || "").toLowerCase().trim())
+      );
+      const toAdd = copiedExercises.filter(
+        (ce) => !existingNames.has((ce.name || "").toLowerCase().trim())
+      );
+      if (toAdd.length === 0) {
+        toast.info("All selected exercises are already in your active workout!");
+        return;
+      }
+      updatedExercises = [...exercises, ...JSON.parse(JSON.stringify(toAdd))];
+      toast.success(
+        `Added ${toAdd.length} exercise(s) from ${teammate?.name || "teammate"}'s plan!`
+      );
+    }
+
+    setExercises(updatedExercises);
+    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    onLiveSave?.({
+      exercises: sanitizeExercises(updatedExercises),
+      durationSeconds: elapsedSeconds,
+      notes: sessionNotes,
+      workoutName: nextTitle,
+    });
+  };
+
   // Formatted Time Helper
   const formatTimer = (totalSeconds) => {
     const hrs = Math.floor(totalSeconds / 3600);
@@ -658,7 +715,7 @@ export const LiveWorkoutTracker = ({
                 </span>
               </div>
               <h2 className="text-sm sm:text-base font-black text-slate-900 truncate leading-tight">
-                {session?.workoutName || "Live Workout"}
+                {workoutTitle}
               </h2>
             </div>
           </div>
@@ -805,7 +862,7 @@ export const LiveWorkoutTracker = ({
       <div className="bg-slate-50/80 border border-slate-200/90 rounded-2xl p-4 space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-black uppercase tracking-wider text-purple-700">
-            {session?.workoutName || "Live Workout"}
+            {workoutTitle}
           </span>
           <span className="text-xs text-slate-500 font-bold">{session?.date}</span>
         </div>
@@ -832,15 +889,28 @@ export const LiveWorkoutTracker = ({
               Track sets, compare previous performance, and progressively overload
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-2 w-full sm:w-auto pt-1 sm:pt-0">
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 w-full sm:w-auto pt-1 sm:pt-0">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                haptics.tick();
+                setIsSquadPlanModalOpen(true);
+              }}
+              className="text-[11px] sm:text-xs font-bold min-h-[42px] px-2 sm:px-3 shadow-2xs text-lime-800 bg-lime-50/70 border-lime-300 hover:bg-lime-100 justify-center"
+              title="Copy a squad mate's today's workout plan"
+            >
+              <Users className="w-3.5 h-3.5 mr-1 text-lime-700 shrink-0" />
+              <span className="truncate">Squad Plan</span>
+            </Button>
             <Button
               size="sm"
               variant="outline"
               onClick={handleOpenReuseModal}
-              className="text-xs font-bold min-h-[42px] shadow-2xs text-purple-700 border-purple-200 hover:bg-purple-50 justify-center"
+              className="text-[11px] sm:text-xs font-bold min-h-[42px] px-2 sm:px-3 shadow-2xs text-purple-700 border-purple-200 hover:bg-purple-50 justify-center"
             >
               <Sparkles className="w-3.5 h-3.5 mr-1 fill-purple-600 text-purple-600 shrink-0" />
-              <span className="truncate">Previous Day</span>
+              <span className="truncate">Prev Day</span>
             </Button>
             <Button
               size="sm"
@@ -849,10 +919,10 @@ export const LiveWorkoutTracker = ({
                 setReplaceIndex(null);
                 setShowPickerModal(true);
               }}
-              className="text-xs font-bold min-h-[42px] shadow-xs justify-center"
+              className="text-[11px] sm:text-xs font-bold min-h-[42px] px-2 sm:px-3 shadow-xs justify-center"
             >
               <Plus className="w-3.5 h-3.5 mr-1 stroke-[3] shrink-0" />
-              <span className="truncate">Add Exercise</span>
+              <span className="truncate">Add</span>
             </Button>
           </div>
         </div>
@@ -866,18 +936,30 @@ export const LiveWorkoutTracker = ({
             <div className="space-y-1">
               <h4 className="font-black text-slate-900 text-sm">No exercises added yet</h4>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Pull in exercises from your previous {session?.workoutName || "session"} or browse our 2,100+ exercise library.
+                Copy a squad mate's today's plan, pull in exercises from your previous {workoutTitle || "session"}, or browse our exercise library.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2 pt-1">
               <Button
                 size="md"
                 variant="primary"
+                onClick={() => {
+                  haptics.tick();
+                  setIsSquadPlanModalOpen(true);
+                }}
+                className="font-black text-xs min-h-[46px] shadow-md shadow-lime-500/20 bg-gradient-to-r from-lime-500 to-emerald-600 hover:brightness-105 text-slate-950 justify-center"
+              >
+                <Users className="w-4 h-4 mr-1.5 shrink-0" />
+                <span>Copy Squad Mate's Today Plan</span>
+              </Button>
+              <Button
+                size="md"
+                variant="outline"
                 onClick={handleOpenReuseModal}
-                className="font-black text-xs min-h-[46px] shadow-md shadow-purple-600/20 justify-center"
+                className="font-black text-xs min-h-[46px] border-purple-200 text-purple-700 hover:bg-purple-50 justify-center"
               >
                 <Sparkles className="w-4 h-4 mr-1.5 fill-current shrink-0" />
-                <span>Reuse Previous Day Exercises</span>
+                <span>Reuse Previous Day</span>
               </Button>
               <Button
                 size="md"
@@ -889,7 +971,7 @@ export const LiveWorkoutTracker = ({
                 className="font-black text-xs min-h-[46px] justify-center"
               >
                 <Plus className="w-4 h-4 mr-1.5 stroke-[3] shrink-0" />
-                <span>Browse Exercise Library</span>
+                <span>Browse Library</span>
               </Button>
             </div>
           </div>
@@ -1014,11 +1096,19 @@ export const LiveWorkoutTracker = ({
       <ReusePreviousExercisesModal
         open={isReuseModalOpen}
         onOpenChange={setIsReuseModalOpen}
-        workoutName={session?.workoutName || "Workout"}
+        workoutName={workoutTitle}
         previousSession={previousSessionData}
         isLoading={isLoadingPrevious}
         onConfirmReuse={handleConfirmReuseExercises}
         onStartFresh={() => setIsReuseModalOpen(false)}
+      />
+
+      {/* Copy Squad Mate's Today Plan Modal */}
+      <CopySquadPlanModal
+        open={isSquadPlanModalOpen}
+        onOpenChange={setIsSquadPlanModalOpen}
+        hasExistingExercises={exercises.length > 0}
+        onCopyPlan={handleCopySquadPlan}
       />
     </div>
   );

@@ -134,6 +134,8 @@ export const DashboardPage = () => {
       haptics.goal();
       toast.success(status === "completed" ? "Workout crushed! +30 points ⚡" : "Rest day logged");
       queryClient.invalidateQueries({ queryKey: ["my-dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["workout-dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["workout-analytics"] });
       invalidateSquadQueries();
     },
   });
@@ -145,6 +147,8 @@ export const DashboardPage = () => {
       haptics.goal();
       toast.success(res.data?.message || "Streak freeze activated! ❄️");
       queryClient.invalidateQueries({ queryKey: ["my-dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["workout-dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["workout-analytics"] });
       invalidateSquadQueries();
     },
     onError: (err) => {

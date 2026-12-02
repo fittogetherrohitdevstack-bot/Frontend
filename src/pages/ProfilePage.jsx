@@ -175,15 +175,17 @@ export const ProfilePage = () => {
     },
   });
 
-  // Aggregate workout statistics
+  // Aggregate workout statistics (prefer all-time stats, fallback to 60d summary / weekly stats)
   const workoutStats = {
     completedSessionsCount:
-      workoutDashboard?.totalCompletedCount ||
-      workoutAnalytics?.completedSessionsCount ||
+      workoutAnalytics?.allTime?.totalWorkouts ??
+      workoutAnalytics?.summary?.totalWorkouts ??
+      workoutDashboard?.weeklyStats?.completedWorkouts ??
       0,
     totalVolumeKg:
-      workoutAnalytics?.totalVolumeKg ||
-      workoutDashboard?.totalVolumeKg ||
+      workoutAnalytics?.allTime?.totalVolumeKg ??
+      workoutAnalytics?.summary?.totalVolumeKg ??
+      workoutDashboard?.weeklyStats?.totalVolumeKg ??
       0,
   };
 

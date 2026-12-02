@@ -79,7 +79,9 @@ export const ProfileStatsStrip = ({
           </div>
         </div>
         <div className="text-lg sm:text-2xl font-black text-slate-900 tabular-nums truncate">
-          {totalVolumeKg > 0 ? `${(totalVolumeKg / 1000).toFixed(1)}k kg` : "--"}
+          {totalVolumeKg >= 1000
+            ? `${(totalVolumeKg / 1000).toFixed(1)}k kg`
+            : `${Math.round(totalVolumeKg).toLocaleString()} kg`}
         </div>
         <p className="text-[10px] sm:text-[11px] text-slate-500 font-medium truncate">
           Cumulative weight moved

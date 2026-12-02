@@ -350,7 +350,7 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
 
   return createPortal(
     <AnimatePresence>
-      <div className="fixed inset-0 z-[999] flex flex-col justify-end sm:justify-center sm:items-center">
+      <div className="fixed inset-0 z-[999] flex flex-col justify-end sm:justify-center sm:items-center sm:p-4 overflow-hidden">
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -363,32 +363,34 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
 
         {/* Modal / Bottom Sheet Container */}
         <motion.div
-          initial={{ y: "100%", opacity: 0.8 }}
+          initial={{ y: "100%", opacity: 0.85 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: "100%", opacity: 0.8 }}
+          exit={{ y: "100%", opacity: 0.85 }}
           transition={{ type: "spring", damping: 28, stiffness: 320 }}
-          className="relative w-full sm:max-w-xl max-h-[85vh] sm:max-h-[90vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden z-10"
+          className="relative w-full max-w-full sm:max-w-xl max-h-[90dvh] sm:max-h-[88dvh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden z-10"
         >
           {/* Mobile Handle */}
-          <div className="pt-3 pb-1 flex justify-center sm:hidden">
-            <div className="w-12 h-1.5 rounded-full bg-slate-300" />
+          <div className="pt-2.5 pb-1 flex justify-center sm:hidden shrink-0">
+            <div className="w-10 h-1 rounded-full bg-slate-300" />
           </div>
 
           {/* Header */}
-          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-2xl bg-lime-100 border border-lime-300 text-lime-800 flex items-center justify-center shrink-0 shadow-xs">
-                <Sparkles className="w-5 h-5 text-lime-700" />
+          <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2.5 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-lime-100 border border-lime-300 text-lime-800 flex items-center justify-center shrink-0 shadow-xs">
+                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-lime-700" />
               </div>
-              <div className="min-w-0">
-                <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-1.5">
-                  AI Meal Quick-Log
-                  <span className="text-[10px] font-black uppercase tracking-wider text-lime-800 bg-lime-100 border border-lime-300 px-1.5 py-0.5 rounded-full">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <h3 className="text-sm sm:text-lg font-black text-slate-900 tracking-tight truncate">
+                    AI Meal Quick-Log
+                  </h3>
+                  <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-lime-800 bg-lime-100 border border-lime-300 px-1.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
                     Auto Macro
                   </span>
-                </h3>
-                <p className="text-xs text-slate-500 font-medium truncate">
-                  Simply type what you ate — AI estimates the nutrients &amp; logs it!
+                </div>
+                <p className="text-[11px] sm:text-xs text-slate-500 font-medium truncate">
+                  Type what you ate — AI estimates macros &amp; logs it
                 </p>
               </div>
             </div>
@@ -399,26 +401,26 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
                 haptics.tick();
                 onClose();
               }}
-              className="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer shrink-0"
               aria-label="Close"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
           </div>
 
           {/* Scrollable Body */}
-          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3.5 sm:px-5 sm:py-4 space-y-3.5 sm:space-y-4">
             {/* Meal Slot Picker (Dynamically from Today's Schedule) */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-black uppercase tracking-wider text-slate-500">
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-slate-500">
                   Target Meal Slot
                 </label>
-                <span className="text-[11px] font-medium text-slate-400">
+                <span className="text-[10px] sm:text-[11px] font-medium text-slate-400">
                   Today's Schedule
                 </span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
                 {availableSlots.map((slot) => {
                   const active =
                     selectedSlotName.toLowerCase() === slot.label.toLowerCase() ||
@@ -432,15 +434,15 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
                         setSelectedSlotName(slot.label);
                         setSelectedMealId(slot.mealId || null);
                       }}
-                      className={`min-h-[46px] px-2.5 py-2 rounded-2xl text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer border ${
+                      className={`w-full min-w-0 min-h-[44px] px-2.5 py-1.5 sm:py-2 rounded-2xl text-xs font-extrabold flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer border ${
                         active
                           ? "bg-slate-900 text-lime-300 border-slate-900 shadow-md ring-2 ring-lime-400/30"
                           : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                       }`}
                     >
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm">{slot.icon}</span>
-                        <span className="truncate max-w-[90px]">{slot.label}</span>
+                      <div className="flex items-center justify-center gap-1 w-full min-w-0">
+                        <span className="text-sm shrink-0">{slot.icon}</span>
+                        <span className="truncate">{slot.label}</span>
                       </div>
                       {slot.time && (
                         <span
@@ -459,17 +461,19 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
 
             {/* Natural Language Meal Input */}
             <div className="space-y-1.5">
-              <label className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center justify-between">
+              <label className="text-[10px] sm:text-xs font-black uppercase tracking-wider text-slate-500 flex items-center justify-between gap-2">
                 <span>What did you eat?</span>
-                <span className="text-[11px] font-normal text-slate-400">Natural language</span>
+                <span className="text-[10px] sm:text-[11px] font-normal text-slate-400 normal-case">
+                  Natural language
+                </span>
               </label>
               <div className="relative">
                 <textarea
                   rows={3}
                   value={mealText}
                   onChange={handleTextChange}
-                  placeholder="e.g. 2 boiled eggs, 2 slices whole wheat bread with butter and a cup of black coffee"
-                  className="w-full p-3.5 pr-12 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-lime-500/50 focus:border-lime-500 transition-all resize-none shadow-xs"
+                  placeholder="e.g. 2 boiled eggs, 2 slices brown bread with peanut butter and black coffee"
+                  className="w-full p-3 pr-14 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-lime-500/50 focus:border-lime-500 transition-all resize-none shadow-xs"
                 />
                 {mealText && (
                   <button
@@ -480,7 +484,7 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
                       setEstimatedData(null);
                       setCustomItems(null);
                     }}
-                    className="absolute top-2.5 right-2.5 text-xs text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                    className="absolute top-2.5 right-2.5 text-[11px] font-bold text-slate-500 hover:text-slate-800 bg-white/90 px-2 py-0.5 rounded-lg border border-slate-200/80 cursor-pointer"
                   >
                     Clear
                   </button>
@@ -490,7 +494,7 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
 
             {/* Quick Inspiration Starters */}
             <div className="space-y-1.5">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+              <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-400 block">
                 Quick Starters
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -499,7 +503,7 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
                     key={s.label}
                     type="button"
                     onClick={() => handleStarterClick(s.text)}
-                    className="px-2.5 py-1 rounded-full text-xs font-bold bg-lime-50 hover:bg-lime-100 text-lime-800 border border-lime-200 transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-lime-50 hover:bg-lime-100 text-lime-800 border border-lime-200 transition-colors cursor-pointer active:scale-95"
                   >
                     + {s.label}
                   </button>
@@ -516,56 +520,56 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
                   exit={{ opacity: 0, y: 8 }}
                   className="space-y-3 pt-3 border-t border-slate-100"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                      <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                      Nutrient Breakdown Preview
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+                      <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                      <span>Nutrient Preview</span>
                     </span>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       {renderSourceBadge()}
-                      <span className="text-[11px] text-slate-400 font-semibold">
+                      <span className="text-[10px] sm:text-[11px] text-slate-400 font-semibold whitespace-nowrap">
                         {customItems?.length || 0} items
                       </span>
                     </div>
                   </div>
 
                   {/* Macro KPI Badges */}
-                  <div className="grid grid-cols-4 gap-2">
-                    <div className="p-2.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-center">
-                      <span className="text-[10px] font-black uppercase text-amber-800 block">
+                  <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+                    <div className="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-amber-50/70 border border-amber-200/80 text-center min-w-0">
+                      <span className="text-[9px] sm:text-[10px] font-black uppercase text-amber-800 block truncate">
                         Calories
                       </span>
-                      <span className="text-base font-black text-amber-900 tabular-nums">
+                      <span className="text-sm sm:text-base font-black text-amber-900 tabular-nums block truncate">
                         {activeTotals.calories}
                       </span>
                       <span className="text-[9px] text-amber-700 block">kcal</span>
                     </div>
 
-                    <div className="p-2.5 rounded-2xl bg-purple-50/70 border border-purple-200/80 text-center">
-                      <span className="text-[10px] font-black uppercase text-purple-800 block">
+                    <div className="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-purple-50/70 border border-purple-200/80 text-center min-w-0">
+                      <span className="text-[9px] sm:text-[10px] font-black uppercase text-purple-800 block truncate">
                         Protein
                       </span>
-                      <span className="text-base font-black text-purple-900 tabular-nums">
+                      <span className="text-sm sm:text-base font-black text-purple-900 tabular-nums block truncate">
                         {activeTotals.protein}
                       </span>
                       <span className="text-[9px] text-purple-700 block">g</span>
                     </div>
 
-                    <div className="p-2.5 rounded-2xl bg-cyan-50/70 border border-cyan-200/80 text-center">
-                      <span className="text-[10px] font-black uppercase text-cyan-800 block">
+                    <div className="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-cyan-50/70 border border-cyan-200/80 text-center min-w-0">
+                      <span className="text-[9px] sm:text-[10px] font-black uppercase text-cyan-800 block truncate">
                         Carbs
                       </span>
-                      <span className="text-base font-black text-cyan-900 tabular-nums">
+                      <span className="text-sm sm:text-base font-black text-cyan-900 tabular-nums block truncate">
                         {activeTotals.carbs}
                       </span>
                       <span className="text-[9px] text-cyan-700 block">g</span>
                     </div>
 
-                    <div className="p-2.5 rounded-2xl bg-rose-50/70 border border-rose-200/80 text-center">
-                      <span className="text-[10px] font-black uppercase text-rose-800 block">
+                    <div className="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-rose-50/70 border border-rose-200/80 text-center min-w-0">
+                      <span className="text-[9px] sm:text-[10px] font-black uppercase text-rose-800 block truncate">
                         Fats
                       </span>
-                      <span className="text-base font-black text-rose-900 tabular-nums">
+                      <span className="text-sm sm:text-base font-black text-rose-900 tabular-nums block truncate">
                         {activeTotals.fats}
                       </span>
                       <span className="text-[9px] text-rose-700 block">g</span>
@@ -574,21 +578,21 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
 
                   {/* Interactive Detected Items List with Steppers & Delete */}
                   <div className="space-y-2 pt-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-slate-500">
                         Review &amp; Adjust Items
                       </span>
                       <button
                         type="button"
                         onClick={() => setShowAddItem((prev) => !prev)}
-                        className="text-xs font-bold text-lime-700 hover:text-lime-800 flex items-center gap-1 cursor-pointer"
+                        className="text-[11px] sm:text-xs font-bold text-lime-700 hover:text-lime-800 flex items-center gap-1 cursor-pointer whitespace-nowrap"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        Add Extra Food
+                        <span>Add Extra Food</span>
                       </button>
                     </div>
 
-                    {/* Inline Add Item Form */}
+                    {/* Inline Add Item Form — Mobile-First 2-Row Stack */}
                     <AnimatePresence>
                       {showAddItem && (
                         <motion.div
@@ -597,29 +601,29 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
                           exit={{ opacity: 0, height: 0 }}
                           className="p-3 rounded-2xl bg-lime-50/80 border border-lime-200 space-y-2 overflow-hidden"
                         >
-                          <span className="text-xs font-black text-slate-800 block">
+                          <span className="text-[11px] font-black text-slate-800 block">
                             Quick Add Item
                           </span>
-                          <div className="flex flex-wrap gap-2">
-                            <input
-                              type="text"
-                              value={newItemName}
-                              onChange={(e) => setNewItemName(e.target.value)}
-                              placeholder="e.g. 1 Apple, 1 tbsp honey"
-                              className="min-w-[140px] flex-1 px-3 py-1.5 text-xs rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-lime-500"
-                            />
+                          <input
+                            type="text"
+                            value={newItemName}
+                            onChange={(e) => setNewItemName(e.target.value)}
+                            placeholder="e.g. Apple, 1 tbsp honey"
+                            className="w-full px-3 py-2 text-xs rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-lime-500"
+                          />
+                          <div className="grid grid-cols-3 gap-1.5">
                             <input
                               type="number"
                               min="0.1"
                               step="0.5"
                               value={newItemQty}
                               onChange={(e) => setNewItemQty(e.target.value)}
-                              className="w-16 px-2 py-1.5 text-xs text-center rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-lime-500"
+                              className="w-full px-2 py-2 text-xs text-center rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-lime-500"
                             />
                             <select
                               value={newItemUnit}
                               onChange={(e) => setNewItemUnit(e.target.value)}
-                              className="px-2 py-1.5 text-xs rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-lime-500"
+                              className="w-full px-2 py-2 text-xs rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-1 focus:ring-lime-500"
                             >
                               <option value="piece">piece</option>
                               <option value="slice">slice</option>
@@ -634,7 +638,7 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
                             <button
                               type="button"
                               onClick={handleAddNewItem}
-                              className="px-3 py-1.5 rounded-xl bg-lime-600 text-white font-black text-xs hover:bg-lime-700 cursor-pointer"
+                              className="w-full px-3 py-2 rounded-xl bg-lime-600 text-white font-black text-xs hover:bg-lime-700 cursor-pointer"
                             >
                               Add
                             </button>
@@ -643,25 +647,39 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
                       )}
                     </AnimatePresence>
 
-                    {/* Detected Items Pill Cards */}
-                    <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
+                    {/* Detected Items Pill Cards — Clean 2-Row Mobile Layout */}
+                    <div className="space-y-1.5 max-h-56 overflow-y-auto">
                       {(customItems || []).map((it, idx) => (
                         <div
                           key={idx}
-                          className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2.5 text-xs shadow-xs"
+                          className="p-2.5 sm:p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs shadow-2xs"
                         >
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-extrabold text-slate-900 truncate block">
+                          {/* Row 1: Food Name + Estimate Badge + Remove Button */}
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-1.5 min-w-0 flex-1 flex-wrap">
+                              <span className="font-extrabold text-slate-900 text-xs sm:text-sm break-words">
                                 {it.name}
                               </span>
                               {it.isEstimate && (
-                                <span className="text-[9px] font-black uppercase text-amber-700 bg-amber-100 border border-amber-300 px-1 py-0.2 rounded-md">
+                                <span className="text-[9px] font-black uppercase text-amber-700 bg-amber-100 border border-amber-300 px-1.5 py-0.2 rounded-md shrink-0">
                                   Estimate
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500 font-medium">
+
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveItem(idx)}
+                              className="w-7 h-7 rounded-xl hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                              title="Remove item"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          {/* Row 2: Macros Summary + Stepper Controls */}
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="flex items-center gap-1.5 flex-wrap text-[11px] text-slate-500 font-medium">
                               <span className="text-amber-800 font-bold">{it.calories} kcal</span>
                               <span>·</span>
                               <span className="text-purple-700 font-semibold">{it.protein}g P</span>
@@ -670,40 +688,33 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
                               <span>·</span>
                               <span className="text-rose-700 font-semibold">{it.fats}g F</span>
                             </div>
-                          </div>
 
-                          {/* Stepper Controls */}
-                          <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-0.5 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => handleUpdateQuantity(idx, -1)}
-                              className="w-6 h-6 rounded-lg text-slate-600 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
-                              title="Decrease"
-                            >
-                              <Minus className="w-3 h-3" />
-                            </button>
-                            <span className="text-xs font-black text-slate-800 px-1 min-w-[36px] text-center tabular-nums">
-                              {it.quantity} <span className="text-[10px] font-medium text-slate-500">{it.unit}</span>
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleUpdateQuantity(idx, 1)}
-                              className="w-6 h-6 rounded-lg text-slate-600 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
-                              title="Increase"
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
+                            {/* Stepper Controls */}
+                            <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl p-0.5 shrink-0 ml-auto">
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateQuantity(idx, -1)}
+                                className="w-7 h-7 rounded-lg text-slate-600 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+                                title="Decrease"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="text-[11px] sm:text-xs font-black text-slate-800 px-1 min-w-[44px] text-center tabular-nums">
+                                {it.quantity}{" "}
+                                <span className="text-[10px] font-medium text-slate-500">
+                                  {it.unit}
+                                </span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleUpdateQuantity(idx, 1)}
+                                className="w-7 h-7 rounded-lg text-slate-600 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
+                                title="Increase"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
                           </div>
-
-                          {/* Delete Item */}
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveItem(idx)}
-                            className="w-8 h-8 rounded-xl hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                            title="Remove item"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
                         </div>
                       ))}
                     </div>
@@ -714,14 +725,14 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
           </div>
 
           {/* Footer Actions */}
-          <div className="p-4 pb-6 sm:pb-4 border-t border-slate-100 bg-slate-50/80 flex flex-col sm:flex-row items-center gap-2.5 shrink-0">
+          <div className="p-3.5 pb-5 sm:p-4 border-t border-slate-100 bg-slate-50/90 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
             {/* Analyze button (shown if not yet estimated) */}
             {!estimatedData && (
               <button
                 type="button"
                 disabled={!mealText.trim() || estimateMutation.isPending}
                 onClick={handleEstimate}
-                className="w-full sm:w-auto min-h-[46px] px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-black text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shadow-xs"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-[46px] px-4 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-black text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shadow-xs"
               >
                 {estimateMutation.isPending ? (
                   <>
@@ -745,17 +756,17 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
                 logMutation.isPending
               }
               onClick={handleLog}
-              className="w-full flex-1 min-h-[46px] px-5 py-2.5 rounded-2xl bg-gradient-to-r from-lime-600 via-emerald-600 to-teal-600 hover:from-lime-700 hover:via-emerald-700 hover:to-teal-700 text-white font-black text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer disabled:opacity-50"
+              className="w-full sm:flex-1 min-h-[46px] px-4 py-2.5 rounded-2xl bg-gradient-to-r from-lime-600 via-emerald-600 to-teal-600 hover:from-lime-700 hover:via-emerald-700 hover:to-teal-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-50"
             >
               {logMutation.isPending ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                   <span>Logging with AI...</span>
                 </>
               ) : (
                 <>
-                  <Zap className="w-4 h-4 fill-lime-300 text-lime-300" />
-                  <span>Log to {selectedSlotName} (+XP)</span>
+                  <Zap className="w-4 h-4 fill-lime-300 text-lime-300 shrink-0" />
+                  <span className="truncate">Log to {selectedSlotName} (+XP)</span>
                 </>
               )}
             </button>

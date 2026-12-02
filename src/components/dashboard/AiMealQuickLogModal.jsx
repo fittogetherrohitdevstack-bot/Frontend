@@ -326,7 +326,7 @@ export const AiMealQuickLogModal = ({ isOpen, onClose }) => {
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-100 text-purple-900 border border-purple-300">
           <Sparkles className="w-3 h-3 text-purple-600" />
-          ✨ Gemini 2.0 AI
+          ✨ Gemini AI
         </span>
       );
     }

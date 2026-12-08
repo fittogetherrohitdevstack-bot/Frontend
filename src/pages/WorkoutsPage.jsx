@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { workoutApi } from "../api/endpoints";
+import { workoutApi, squadWorkoutApi } from "../api/endpoints";
 import { GlassCard } from "../components/ui/GlassCard";
 import { Button } from "../components/ui/Button";
 import { Skeleton } from "../components/ui/Skeleton";
@@ -46,6 +46,7 @@ const TABS = [
 
 export const WorkoutsPage = () => {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const urlTab = searchParams.get("tab");
   const urlSubTab = searchParams.get("subtab");
@@ -65,6 +66,7 @@ export const WorkoutsPage = () => {
   // Live session state
   const [isLiveTrackerOpen, setIsLiveTrackerOpen] = useState(false);
   const [activeSession, setActiveSession] = useState(null);
+  const [exerciseMeta, setExerciseMeta] = useState({});
 
   // Completion summary modal state
   const [summaryData, setSummaryData] = useState(null);
@@ -93,12 +95,40 @@ export const WorkoutsPage = () => {
     }
   }, [dashboardData]);
 
+  // Hydrate progression metadata (rules, pending weight intentions, overload eval) whenever active session changes
+  useEffect(() => {
+    if (!activeSession?._id) {
+      setExerciseMeta({});
+      return;
+    }
+    workoutApi
+      .getActiveSession()
+      .then((res) => {
+        if (res.data?.data?.exerciseMeta) {
+          setExerciseMeta(res.data.data.exerciseMeta);
+        }
+      })
+      .catch(() => {});
+  }, [activeSession?._id]);
+
+  // Fetch pending squad workout submissions count for subtle banner notification
+  const { data: pendingSquadWorkouts } = useQuery({
+    queryKey: ["squad-workouts-pending"],
+    queryFn: async () => {
+      const res = await squadWorkoutApi.getPending();
+      return res.data?.data || { submissions: [], pendingCount: 0 };
+    },
+    staleTime: 30000,
+  });
+
   // 2. Start workout session mutation
   const startSessionMutation = useMutation({
     mutationFn: (payload) => workoutApi.startSession(payload),
     onSuccess: (res) => {
       const session = res.data?.data?.session;
+      const meta = res.data?.data?.exerciseMeta || {};
       setActiveSession(session);
+      setExerciseMeta(meta);
       setIsLiveTrackerOpen(true);
       queryClient.invalidateQueries({ queryKey: ["workout-dashboard"] });
     },
@@ -116,6 +146,9 @@ export const WorkoutsPage = () => {
     onSuccess: (res) => {
       if (res?.data?.data?.session) {
         setActiveSession(res.data.data.session);
+      }
+      if (res?.data?.data?.exerciseMeta) {
+        setExerciseMeta(res.data.data.exerciseMeta);
       }
     },
   });
@@ -354,15 +387,41 @@ export const WorkoutsPage = () => {
         <div className="space-y-4">
           <LiveWorkoutTracker
             session={activeSession}
+            initialExerciseMeta={exerciseMeta}
             onMinimize={() => setIsLiveTrackerOpen(false)}
             onLiveSave={(data) => liveSaveMutation.mutate(data)}
-            onFinishWorkout={(data) => finishSessionMutation.mutate(data)}
+            onFinishWorkout={(data) => finishSessionMutation.mutateAsync(data)}
+            onFinishFriendsOnly={() => {
+              setIsLiveTrackerOpen(false);
+              queryClient.invalidateQueries({ queryKey: ["squad-workouts-sent"] });
+            }}
             onCancelWorkout={() => cancelSessionMutation.mutate()}
             isFinishing={finishSessionMutation.isPending}
           />
         </div>
       ) : (
         <>
+          {/* Pending Squad Workout Approvals Banner */}
+          {(pendingSquadWorkouts?.pendingCount || 0) > 0 && (
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-indigo-50/90 border border-indigo-200 flex flex-wrap items-center justify-between gap-2.5 shadow-2xs">
+              <div className="min-w-0 flex-1">
+                <p className="text-xs sm:text-sm font-black text-indigo-950">
+                  {pendingSquadWorkouts.pendingCount} Squad Workout
+                  {pendingSquadWorkouts.pendingCount === 1 ? "" : "s"} Waiting for Your Review
+                </p>
+                <p className="text-[11px] font-semibold text-indigo-700 truncate">
+                  A squad mate recorded a workout for you. Inspect, edit if needed, and approve to save it.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate("/group?tab=workouts&subtab=pending")}
+                className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black shrink-0 cursor-pointer transition-colors"
+              >
+                Review &amp; Approve
+              </button>
+            </div>
+          )}
           {/* Main Top Tab Navigation */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-none border-b border-slate-200/80 -mx-4 px-4 sm:mx-0 sm:px-0">
             {TABS.map((tab) => {

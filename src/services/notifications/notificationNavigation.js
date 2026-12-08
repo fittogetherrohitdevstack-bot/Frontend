@@ -27,6 +27,11 @@ export const resolveNotificationRoute = (notification) => {
     case "workout":
     case "workout_completed":
       return "/workouts";
+    case "workout_submission":
+      return "/group?tab=workouts&subtab=pending";
+    case "workout_submission_accepted":
+    case "workout_submission_rejected":
+      return "/group?tab=workouts&subtab=sent";
     case "badge":
     case "achievement_unlocked":
       return "/badges";

@@ -74,6 +74,21 @@ export const SocketProvider = ({ children }) => {
       invalidateSquadQueries();
     });
 
+    s.on("squad-workout-submission", () => {
+      queryClient.invalidateQueries({ queryKey: ["squad-workouts-pending"] });
+      queryClient.invalidateQueries({ queryKey: ["squad-workouts-activity"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    });
+
+    s.on("squad-workout-updated", () => {
+      queryClient.invalidateQueries({ queryKey: ["squad-workouts-pending"] });
+      queryClient.invalidateQueries({ queryKey: ["squad-workouts-sent"] });
+      queryClient.invalidateQueries({ queryKey: ["squad-workouts-activity"] });
+      queryClient.invalidateQueries({ queryKey: ["workout-history"] });
+      queryClient.invalidateQueries({ queryKey: ["workout-dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    });
+
     s.on("badge-earned", (data) => {
       pushActivityEvent({ type: "badge", ...data });
       queryClient.invalidateQueries({ queryKey: ["my-badges"] });

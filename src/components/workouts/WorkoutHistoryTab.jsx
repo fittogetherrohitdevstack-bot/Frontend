@@ -375,6 +375,11 @@ export const WorkoutHistoryTab = () => {
                             {session.workoutPlanId.name}
                           </span>
                         )}
+                        {session.submittedByUserId?.name && (
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                            Submitted by {session.submittedByUserId.name} • Approved
+                          </span>
+                        )}
                       </div>
                       <h3 className="font-black text-slate-900 text-sm sm:text-base leading-tight truncate mt-0.5">
                         {session.workoutName || "Workout Session"}

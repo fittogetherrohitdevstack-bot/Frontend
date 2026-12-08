@@ -90,6 +90,12 @@ export const workoutApi = {
     api.get(`/workouts/exercises/${encodeURIComponent(identifier)}/previous-performance`),
   getExerciseHistory: (identifier) =>
     api.get(`/workouts/exercises/${encodeURIComponent(identifier)}/history`),
+  getProgressionRule: (identifier) =>
+    api.get(`/workouts/progression-rule/${encodeURIComponent(identifier)}`),
+  upsertProgressionRule: (identifier, data) =>
+    api.put(`/workouts/progression-rule/${encodeURIComponent(identifier)}`, data),
+  getIntentions: (params) => api.get("/workouts/intentions", { params }),
+  resolveIntention: (id, data) => api.post(`/workouts/intentions/${id}/resolve`, data),
   toggleFavoriteExercise: (id) => api.post(`/workouts/exercises/${id}/favorite`),
   createCustomExercise: (data) => api.post("/workouts/exercises/custom", data),
 
@@ -123,6 +129,19 @@ export const workoutApi = {
   saveSession: (data) => api.post("/workouts/sessions", data),
   updateSession: (id, data) => api.patch(`/workouts/sessions/${id}`, data),
   markAttendance: (data) => api.post("/workouts/attendance", data),
+};
+
+// Collaborative Squad Workout Logging & Approvals
+export const squadWorkoutApi = {
+  getEligibleMembers: (params) => api.get("/squad-workouts/eligible-members", { params }),
+  submitBatch: (data) => api.post("/squad-workouts/submit", data),
+  getPending: (params) => api.get("/squad-workouts/pending", { params }),
+  getSent: (params) => api.get("/squad-workouts/sent", { params }),
+  getActivity: (params) => api.get("/squad-workouts/activity", { params }),
+  getSubmissionById: (id) => api.get(`/squad-workouts/submissions/${id}`),
+  accept: (id, data) => api.post(`/squad-workouts/submissions/${id}/accept`, data),
+  reject: (id, data) => api.post(`/squad-workouts/submissions/${id}/reject`, data),
+  cancel: (id) => api.post(`/squad-workouts/submissions/${id}/cancel`),
 };
 
 // Water & Body Progress & Weight

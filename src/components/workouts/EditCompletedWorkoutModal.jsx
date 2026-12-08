@@ -19,6 +19,8 @@ import {
 import { haptics } from "../../motion/Haptics";
 import { toast } from "sonner";
 
+import { RIR_OPTIONS, validateSetForUI } from "../../utils/progression";
+
 export const EditCompletedWorkoutModal = ({
   session,
   open,
@@ -56,6 +58,9 @@ export const EditCompletedWorkoutModal = ({
                 reps: s.reps ?? 10,
                 completed: s.completed !== false,
                 rpe: s.rpe || null,
+                rir: s.rir !== undefined ? s.rir : null,
+                assistedReps: s.assistedReps !== undefined ? s.assistedReps : null,
+                setType: s.setType || "working",
                 notes: s.notes || "",
                 previousWeight: s.previousWeight || 0,
                 previousReps: s.previousReps || 0,
@@ -74,6 +79,11 @@ export const EditCompletedWorkoutModal = ({
       const copy = JSON.parse(JSON.stringify(prev));
       if (field === "completed") {
         copy[exIdx].sets[setIdx].completed = !copy[exIdx].sets[setIdx].completed;
+      } else if (field === "setType") {
+        copy[exIdx].sets[setIdx].setType = val === "warmup" ? "warmup" : "working";
+      } else if (field === "rir" || field === "assistedReps") {
+        copy[exIdx].sets[setIdx][field] =
+          val === null || val === "" ? null : Number(val);
       } else {
         copy[exIdx].sets[setIdx][field] = val === "" ? "" : Number(val);
       }
@@ -176,6 +186,16 @@ export const EditCompletedWorkoutModal = ({
       return;
     }
 
+    for (const ex of exercises) {
+      for (const s of ex.sets || []) {
+        const err = validateSetForUI(s);
+        if (err) {
+          toast.error(`${ex.name}: ${err}`);
+          return;
+        }
+      }
+    }
+
     const payload = {
       workoutName: workoutName.trim(),
       date,
@@ -191,6 +211,15 @@ export const EditCompletedWorkoutModal = ({
           weight: Number(s.weight) || 0,
           reps: Number(s.reps) || 0,
           completed: s.completed !== false,
+          rir:
+            s.rir === null || s.rir === undefined || s.rir === ""
+              ? null
+              : Math.min(5, Math.max(0, Number(s.rir))),
+          assistedReps:
+            s.assistedReps === null || s.assistedReps === undefined || s.assistedReps === ""
+              ? null
+              : Math.max(0, Number(s.assistedReps)),
+          setType: s.setType === "warmup" ? "warmup" : "working",
           notes: s.notes || "",
         })),
       })),
@@ -359,74 +388,146 @@ export const EditCompletedWorkoutModal = ({
                   {(ex.sets || []).map((set, setIdx) => (
                     <div
                       key={setIdx}
-                      className={`grid grid-cols-12 gap-1 items-center p-1.5 rounded-2xl border transition-all ${
+                      className={`p-2 rounded-2xl border transition-all space-y-1.5 ${
                         set.completed
                           ? "bg-white border-slate-200"
                           : "bg-slate-100/70 border-slate-200/50 opacity-60"
                       }`}
                     >
-                      <span className="col-span-2 text-center font-mono font-black text-xs text-slate-600">
-                        #{setIdx + 1}
-                      </span>
-
-                      {/* Weight Steppers */}
-                      <div className="col-span-5 flex items-center gap-0.5">
+                      <div className="grid grid-cols-12 gap-1 items-center">
                         <button
                           type="button"
-                          onClick={() => handleStepValue(exIdx, setIdx, "weight", -2.5)}
-                          className="w-7 sm:w-8 h-8 sm:h-9 rounded-lg bg-slate-100 text-slate-700 text-sm font-black hover:bg-slate-200 active:bg-slate-300 shrink-0 cursor-pointer"
-                        >
-                          -
-                        </button>
-                        <input
-                          type="number"
-                          step="0.5"
-                          value={set.weight}
-                          onChange={(e) => handleUpdateSet(exIdx, setIdx, "weight", e.target.value)}
-                          className="w-full text-center h-8 sm:h-9 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm font-black focus:outline-none focus:border-purple-400"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleStepValue(exIdx, setIdx, "weight", 2.5)}
-                          className="w-7 sm:w-8 h-8 sm:h-9 rounded-lg bg-slate-100 text-slate-700 text-sm font-black hover:bg-slate-200 active:bg-slate-300 shrink-0 cursor-pointer"
-                        >
-                          +
-                        </button>
-                      </div>
-
-                      {/* Reps */}
-                      <div className="col-span-3 flex items-center gap-0.5">
-                        <input
-                          type="number"
-                          value={set.reps}
-                          onChange={(e) => handleUpdateSet(exIdx, setIdx, "reps", e.target.value)}
-                          className="w-full text-center h-8 sm:h-9 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm font-black focus:outline-none focus:border-purple-400"
-                        />
-                      </div>
-
-                      {/* Toggle & Delete */}
-                      <div className="col-span-2 flex items-center justify-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateSet(exIdx, setIdx, "completed")}
-                          className={`w-8 sm:w-9 h-8 sm:h-9 rounded-xl flex items-center justify-center text-xs transition-colors cursor-pointer ${
-                            set.completed
-                              ? "bg-emerald-500 text-white shadow-2xs"
-                              : "bg-slate-200 text-slate-400"
+                          onClick={() =>
+                            handleUpdateSet(
+                              exIdx,
+                              setIdx,
+                              "setType",
+                              set.setType === "warmup" ? "working" : "warmup"
+                            )
+                          }
+                          title="Toggle Working / Warm-up set"
+                          className={`col-span-2 text-center font-mono font-black text-xs py-1 rounded-lg cursor-pointer ${
+                            set.setType === "warmup"
+                              ? "bg-amber-100 text-amber-800"
+                              : "text-slate-600 hover:bg-slate-100"
                           }`}
                         >
-                          <Check className="w-4 h-4 stroke-[3]" />
+                          {set.setType === "warmup" ? "W" : `#${setIdx + 1}`}
                         </button>
-                        {ex.sets.length > 1 && (
+
+                        {/* Weight Steppers */}
+                        <div className="col-span-5 flex items-center gap-0.5">
                           <button
                             type="button"
-                            onClick={() => handleRemoveSet(exIdx, setIdx)}
-                            className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
-                            title="Delete Set"
+                            onClick={() => handleStepValue(exIdx, setIdx, "weight", -2.5)}
+                            className="w-7 sm:w-8 h-8 sm:h-9 rounded-lg bg-slate-100 text-slate-700 text-sm font-black hover:bg-slate-200 active:bg-slate-300 shrink-0 cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            -
                           </button>
-                        )}
+                          <input
+                            type="number"
+                            step="0.5"
+                            value={set.weight}
+                            onChange={(e) => handleUpdateSet(exIdx, setIdx, "weight", e.target.value)}
+                            className="w-full text-center h-8 sm:h-9 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm font-black focus:outline-none focus:border-purple-400"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleStepValue(exIdx, setIdx, "weight", 2.5)}
+                            className="w-7 sm:w-8 h-8 sm:h-9 rounded-lg bg-slate-100 text-slate-700 text-sm font-black hover:bg-slate-200 active:bg-slate-300 shrink-0 cursor-pointer"
+                          >
+                            +
+                          </button>
+                        </div>
+
+                        {/* Reps */}
+                        <div className="col-span-3 flex items-center gap-0.5">
+                          <input
+                            type="number"
+                            value={set.reps}
+                            onChange={(e) => handleUpdateSet(exIdx, setIdx, "reps", e.target.value)}
+                            className="w-full text-center h-8 sm:h-9 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm font-black focus:outline-none focus:border-purple-400"
+                          />
+                        </div>
+
+                        {/* Toggle & Delete */}
+                        <div className="col-span-2 flex items-center justify-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateSet(exIdx, setIdx, "completed")}
+                            className={`w-8 sm:w-9 h-8 sm:h-9 rounded-xl flex items-center justify-center text-xs transition-colors cursor-pointer ${
+                              set.completed
+                                ? "bg-emerald-500 text-white shadow-2xs"
+                                : "bg-slate-200 text-slate-400"
+                            }`}
+                          >
+                            <Check className="w-4 h-4 stroke-[3]" />
+                          </button>
+                          {ex.sets.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveSet(exIdx, setIdx)}
+                              className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                              title="Delete Set"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Optional RIR & Assisted Row */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                        <div className="flex items-center gap-1 flex-wrap">
+                          <span className="text-[10px] font-black text-slate-400">RIR:</span>
+                          {RIR_OPTIONS.map((opt) => {
+                            const isSel =
+                              set.rir !== null &&
+                              set.rir !== undefined &&
+                              set.rir !== "" &&
+                              Number(set.rir) === opt.value;
+                            return (
+                              <button
+                                key={opt.value}
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateSet(
+                                    exIdx,
+                                    setIdx,
+                                    "rir",
+                                    isSel ? null : opt.value
+                                  )
+                                }
+                                className={`min-w-[22px] h-6 px-1 rounded text-[10px] font-black cursor-pointer ${
+                                  isSel
+                                    ? "bg-purple-600 text-white"
+                                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                }`}
+                              >
+                                {opt.shortLabel}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                          <span className="text-[10px] font-bold text-slate-400">Asst:</span>
+                          <input
+                            type="number"
+                            min="0"
+                            max={Number(set.reps) || undefined}
+                            placeholder="—"
+                            value={
+                              set.assistedReps === null || set.assistedReps === undefined
+                                ? ""
+                                : set.assistedReps
+                            }
+                            onChange={(e) =>
+                              handleUpdateSet(exIdx, setIdx, "assistedReps", e.target.value)
+                            }
+                            className="w-12 h-6 text-center rounded bg-slate-50 border border-slate-200 text-[11px] font-black"
+                          />
+                        </div>
                       </div>
                     </div>
                   ))}

@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useMemo, useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { groupApi, photoSetApi } from "../api/endpoints";
+import { groupApi, photoSetApi, squadWorkoutApi } from "../api/endpoints";
 import { useGroup } from "../context/GroupContext";
 import { useAuth } from "../context/AuthContext";
 import { useSocket } from "../context/SocketContext";
@@ -37,13 +37,16 @@ import {
   Camera,
   Info,
   MessageSquare,
+  Dumbbell,
 } from "lucide-react";
 import { SquadMomentsTab } from "../components/group/SquadMomentsTab";
+import { SquadWorkoutsSection } from "../components/group/SquadWorkoutsSection";
 import { haptics } from "../motion/Haptics";
 import { toast } from "sonner";
 
 const GROUP_TABS = [
   { id: "arena", label: "Rankings", icon: Trophy },
+  { id: "workouts", label: "Workouts", icon: Dumbbell },
   { id: "activities", label: "Activity", icon: Flame },
   { id: "moments", label: "Moments", icon: Camera },
   { id: "challenges", label: "Challenges", icon: Award },
@@ -52,12 +55,24 @@ const GROUP_TABS = [
 
 export const GroupPage = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlTab = searchParams.get("tab");
+  const urlSubTab = searchParams.get("subtab");
+  const urlSubmissionId = searchParams.get("submissionId");
   const queryClient = useQueryClient();
   const { groups, activeGroup, selectGroup, refreshGroups } = useGroup();
   const { user } = useAuth();
   const { recentEvents = [] } = useSocket() || {};
 
-  const [activeTab, setActiveTab] = useState("arena");
+  const [activeTab, setActiveTab] = useState(
+    GROUP_TABS.some((t) => t.id === urlTab) ? urlTab : "arena"
+  );
+
+  useEffect(() => {
+    if (urlTab && GROUP_TABS.some((t) => t.id === urlTab)) {
+      setActiveTab(urlTab);
+    }
+  }, [urlTab]);
   const [period, setPeriod] = useState("week");
   const [copied, setCopied] = useState(false);
   const [showJoinModal, setShowJoinModal] = useState(false);
@@ -137,6 +152,17 @@ export const GroupPage = () => {
     },
     enabled: !!groupId,
   });
+
+  // 7. Pending Squad Workout Approvals Count
+  const { data: pendingSquadWorkoutsData } = useQuery({
+    queryKey: ["squad-workouts-pending", groupId],
+    queryFn: async () => {
+      const res = await squadWorkoutApi.getPending(groupId ? { groupId } : {});
+      return res.data?.data || { submissions: [], pendingCount: 0 };
+    },
+    enabled: !!groupId,
+  });
+  const pendingWorkoutsCount = pendingSquadWorkoutsData?.pendingCount || 0;
 
   const copyInviteCode = () => {
     if (!activeGroup?.inviteCode) return;
@@ -680,13 +706,15 @@ export const GroupPage = () => {
         <div
           role="tablist"
           aria-label="Squad Hub Sections"
-          className="flex sm:grid sm:grid-cols-5 min-w-max sm:min-w-full gap-1.5 sm:gap-1 bg-white/95 p-1.5 rounded-2xl border border-slate-200/90 shadow-xs"
+          className="flex sm:grid sm:grid-cols-6 min-w-max sm:min-w-full gap-1.5 sm:gap-1 bg-white/95 p-1.5 rounded-2xl border border-slate-200/90 shadow-xs"
         >
           {GROUP_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             const badge =
-              tab.id === "activities" && activeCountToday > 0
+              tab.id === "workouts" && pendingWorkoutsCount > 0
+                ? pendingWorkoutsCount
+                : tab.id === "activities" && activeCountToday > 0
                 ? activeCountToday
                 : tab.id === "challenges" && activeChallengesCount > 0
                 ? activeChallengesCount
@@ -743,6 +771,15 @@ export const GroupPage = () => {
           openChallengesCount={activeChallengesCount}
           onJumpTab={setActiveTab}
           onOpenPointsInfo={() => setShowPointsSheet(true)}
+        />
+      )}
+
+      {activeTab === "workouts" && (
+        <SquadWorkoutsSection
+          groupId={groupId}
+          currentUserId={user?._id}
+          initialSubTab={urlSubTab || "pending"}
+          initialSubmissionId={urlSubmissionId}
         />
       )}
 

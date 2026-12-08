@@ -160,16 +160,28 @@ export const ExerciseHistoryModal = ({
                     {(session.sets || []).map((set, sNo) => (
                       <span
                         key={sNo}
-                        className={`text-xs font-bold px-2.5 py-1 rounded-xl flex items-center gap-1 border ${
+                        className={`text-xs font-bold px-2.5 py-1 rounded-xl flex items-center gap-1 border flex-wrap ${
                           set.isPR
                             ? "bg-amber-100 border-amber-300 text-amber-800 font-black"
                             : "bg-white border-slate-200 text-slate-700"
                         }`}
                       >
                         <span className="text-[10px] text-slate-400 font-semibold">
-                          #{set.setNumber || sNo + 1}:
+                          {set.setType === "warmup" ? "W" : `#${set.setNumber || sNo + 1}`}:
                         </span>
-                        {set.weight} kg × {set.reps}
+                        <span>
+                          {set.weight} kg × {set.reps}
+                        </span>
+                        {set.assistedReps != null && set.assistedReps > 0 && (
+                          <span className="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-1 rounded">
+                            {set.assistedReps} asst
+                          </span>
+                        )}
+                        {set.rir !== null && set.rir !== undefined && (
+                          <span className="text-[10px] font-extrabold text-purple-700 bg-purple-50 px-1 rounded">
+                            {set.rir >= 5 ? "RIR 5+" : `RIR ${set.rir}`}
+                          </span>
+                        )}
                         {set.isPR && <Sparkles className="w-3 h-3 text-amber-600" />}
                       </span>
                     ))}

@@ -332,3 +332,23 @@ export const voiceApi = {
   getSettings: () => api.get("/voice/assistant/settings"),
   updateSettings: (data) => api.patch("/voice/assistant/settings", data),
 };
+
+// AI-Powered Daily Skin Care Routine Tracker
+export const skinApi = {
+  getProfile: () => api.get("/skin/profile"),
+  updateProfile: (data) => api.put("/skin/profile", data),
+  getRoutines: () => api.get("/skin/routines"),
+  createRoutine: (data) => api.post("/skin/routines", data),
+  updateRoutine: (id, data) => api.put(`/skin/routines/${id}`, data),
+  toggleRoutineActive: (id) => api.patch(`/skin/routines/${id}/toggle-active`),
+  reorderSteps: (id, stepIds) => api.put(`/skin/routines/${id}/reorder-steps`, { stepIds }),
+  deleteRoutine: (id) => api.delete(`/skin/routines/${id}`),
+  getDay: (date) => api.get("/skin/day", { params: date ? { date } : {} }),
+  updateStepStatus: (data) => api.post("/skin/day/step-status", data),
+  updateNotes: (data) => api.put("/skin/day/notes", data),
+  getCalendarMonth: (month) => api.get("/skin/history/calendar", { params: month ? { month } : {} }),
+  getAnalytics: () => api.get("/skin/analytics"),
+  generateAiRoutine: (data) => api.post("/skin/ai/generate-routine", data),
+  applyAiRoutine: (data) => api.post("/skin/ai/apply-generated", data),
+  askAssistant: (data) => api.post("/skin/ai/assistant", data),
+};

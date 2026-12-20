@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { dietApi, progressApi, workoutApi, groupApi, weightApi, measurementApi, authApi, sleepApi } from "../api/endpoints";
+import { dietApi, progressApi, workoutApi, groupApi, weightApi, measurementApi, authApi, sleepApi, skinApi } from "../api/endpoints";
 import { useGroup } from "../context/GroupContext";
 import { useAuth } from "../context/AuthContext";
 import { AiMealQuickLogModal } from "../components/dashboard/AiMealQuickLogModal";
@@ -92,6 +92,16 @@ export const DashboardPage = () => {
     queryKey: ["sleep-dashboard"],
     queryFn: async () => {
       const res = await sleepApi.getDashboard();
+      return res.data?.data;
+    },
+    staleTime: 60000,
+  });
+
+  // 6. Fetch daily skin care routine summary
+  const { data: skinDayData } = useQuery({
+    queryKey: ["skin-day-dashboard"],
+    queryFn: async () => {
+      const res = await skinApi.getDay();
       return res.data?.data;
     },
     staleTime: 60000,
@@ -569,6 +579,42 @@ export const DashboardPage = () => {
             className="text-xs font-black text-indigo-700 bg-white hover:bg-indigo-50 border border-indigo-200 px-3.5 py-2 rounded-xl transition-colors shrink-0 text-center cursor-pointer shadow-xs"
           >
             {sleepData?.lastNight ? "View Sleep Hub →" : "Log Sleep →"}
+          </Link>
+        </div>
+      </FadeUp>
+
+      {/* 4B. DAILY SKIN CARE ROUTINE STRIP */}
+      <FadeUp delay={0.16}>
+        <div className="p-4 rounded-3xl bg-gradient-to-r from-pink-50/80 via-white to-purple-50/80 border border-pink-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-pink-100 text-pink-700 border border-pink-200 flex items-center justify-center shrink-0">
+              <Sparkles className="w-5 h-5 stroke-[2.5]" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-black uppercase tracking-wider text-pink-600">
+                  Daily Skin Care
+                </span>
+                {(skinDayData?.summary?.totalScheduled || 0) > 0 && (
+                  <span className="text-[10px] font-black text-purple-800 bg-purple-100 px-2 py-0.5 rounded-full border border-purple-200">
+                    {skinDayData.summary.overallPercent}% Done Today
+                  </span>
+                )}
+              </div>
+              <p className="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">
+                {(skinDayData?.summary?.totalScheduled || 0) > 0
+                  ? `${skinDayData.summary.totalCompleted}/${skinDayData.summary.totalScheduled} steps done · AM ${skinDayData.summary.amPercent}% · PM ${skinDayData.summary.pmPercent}%`
+                  : "Build your personalized AM & PM skincare routine with AI."}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to="/skin"
+            onClick={() => haptics.tick()}
+            className="text-xs font-black text-purple-700 bg-white hover:bg-purple-50 border border-purple-200 px-3.5 py-2 rounded-xl transition-colors shrink-0 text-center cursor-pointer shadow-xs"
+          >
+            {(skinDayData?.summary?.totalScheduled || 0) > 0 ? "Open Skin Tracker →" : "Setup Skin Care →"}
           </Link>
         </div>
       </FadeUp>

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { dietApi, progressApi, workoutApi, groupApi, weightApi, measurementApi, authApi, sleepApi, skinApi } from "../api/endpoints";
+import { dietApi, progressApi, workoutApi, groupApi, weightApi, measurementApi, authApi, sleepApi, skinApi, hairApi } from "../api/endpoints";
 import { useGroup } from "../context/GroupContext";
 import { useAuth } from "../context/AuthContext";
 import { AiMealQuickLogModal } from "../components/dashboard/AiMealQuickLogModal";
@@ -97,11 +97,20 @@ export const DashboardPage = () => {
     staleTime: 60000,
   });
 
-  // 6. Fetch daily skin care routine summary
+  // 6. Fetch daily skin care & hair care routine summaries
   const { data: skinDayData } = useQuery({
     queryKey: ["skin-day-dashboard"],
     queryFn: async () => {
       const res = await skinApi.getDay();
+      return res.data?.data;
+    },
+    staleTime: 60000,
+  });
+
+  const { data: hairDayData } = useQuery({
+    queryKey: ["hair-day-dashboard"],
+    queryFn: async () => {
+      const res = await hairApi.getDay();
       return res.data?.data;
     },
     staleTime: 60000,
@@ -583,39 +592,76 @@ export const DashboardPage = () => {
         </div>
       </FadeUp>
 
-      {/* 4B. DAILY SKIN CARE ROUTINE STRIP */}
+      {/* 4B. DAILY SKIN & HAIR CARE CARDS */}
       <FadeUp delay={0.16}>
-        <div className="p-4 rounded-3xl bg-gradient-to-r from-pink-50/80 via-white to-purple-50/80 border border-pink-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-pink-100 text-pink-700 border border-pink-200 flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5 stroke-[2.5]" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-pink-600">
-                  Daily Skin Care
-                </span>
-                {(skinDayData?.summary?.totalScheduled || 0) > 0 && (
-                  <span className="text-[10px] font-black text-purple-800 bg-purple-100 px-2 py-0.5 rounded-full border border-purple-200">
-                    {skinDayData.summary.overallPercent}% Done Today
-                  </span>
-                )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Skin Care Card */}
+          <div className="p-4 rounded-3xl bg-gradient-to-r from-pink-50/80 via-white to-purple-50/80 border border-pink-100 shadow-xs flex flex-col justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-2xl bg-pink-100 text-pink-700 border border-pink-200 flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5 stroke-[2.5]" />
               </div>
-              <p className="text-xs sm:text-sm font-bold text-slate-900 mt-0.5">
-                {(skinDayData?.summary?.totalScheduled || 0) > 0
-                  ? `${skinDayData.summary.totalCompleted}/${skinDayData.summary.totalScheduled} steps done · AM ${skinDayData.summary.amPercent}% · PM ${skinDayData.summary.pmPercent}%`
-                  : "Build your personalized AM & PM skincare routine with AI."}
-              </p>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-pink-600">
+                    Daily Skin Care
+                  </span>
+                  {(skinDayData?.summary?.totalScheduled || 0) > 0 && (
+                    <span className="text-[10px] font-black text-purple-800 bg-purple-100 px-2 py-0.5 rounded-full border border-purple-200">
+                      {skinDayData.summary.overallPercent}%
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs font-bold text-slate-900 mt-0.5 truncate">
+                  {(skinDayData?.summary?.totalScheduled || 0) > 0
+                    ? `${skinDayData.summary.totalCompleted}/${skinDayData.summary.totalScheduled} steps · AM ${skinDayData.summary.amPercent}% · PM ${skinDayData.summary.pmPercent}%`
+                    : "AI-personalized AM & PM skin routine"}
+                </p>
+              </div>
             </div>
+
+            <Link
+              to="/skin"
+              onClick={() => haptics.tick()}
+              className="text-xs font-black text-purple-700 bg-white hover:bg-purple-50 border border-purple-200 px-3.5 py-2 rounded-xl transition-colors text-center cursor-pointer shadow-xs"
+            >
+              {(skinDayData?.summary?.totalScheduled || 0) > 0 ? "Open Skin Tracker →" : "Setup Skin Care →"}
+            </Link>
           </div>
 
-          <Link
-            to="/skin"
-            onClick={() => haptics.tick()}
-            className="text-xs font-black text-purple-700 bg-white hover:bg-purple-50 border border-purple-200 px-3.5 py-2 rounded-xl transition-colors shrink-0 text-center cursor-pointer shadow-xs"
-          >
-            {(skinDayData?.summary?.totalScheduled || 0) > 0 ? "Open Skin Tracker →" : "Setup Skin Care →"}
-          </Link>
+          {/* Hair Care Card */}
+          <div className="p-4 rounded-3xl bg-gradient-to-r from-teal-50/80 via-white to-emerald-50/80 border border-teal-100 shadow-xs flex flex-col justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-2xl bg-teal-100 text-teal-700 border border-teal-200 flex items-center justify-center shrink-0">
+                <Droplets className="w-5 h-5 stroke-[2.5]" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-teal-700">
+                    Daily Hair Care
+                  </span>
+                  {(hairDayData?.summary?.totalScheduled || 0) > 0 && (
+                    <span className="text-[10px] font-black text-teal-900 bg-teal-100 px-2 py-0.5 rounded-full border border-teal-200">
+                      {hairDayData.summary.overallPercent}%
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs font-bold text-slate-900 mt-0.5 truncate">
+                  {(hairDayData?.summary?.totalScheduled || 0) > 0
+                    ? `${hairDayData.summary.totalCompleted}/${hairDayData.summary.totalScheduled} steps done today`
+                    : "AI scalp, wash day & night hair care"}
+                </p>
+              </div>
+            </div>
+
+            <Link
+              to="/hair"
+              onClick={() => haptics.tick()}
+              className="text-xs font-black text-teal-800 bg-white hover:bg-teal-50 border border-teal-200 px-3.5 py-2 rounded-xl transition-colors text-center cursor-pointer shadow-xs"
+            >
+              {(hairDayData?.summary?.totalScheduled || 0) > 0 ? "Open Hair Tracker →" : "Setup Hair Care →"}
+            </Link>
+          </div>
         </div>
       </FadeUp>
 

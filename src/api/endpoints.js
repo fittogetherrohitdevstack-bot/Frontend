@@ -345,10 +345,32 @@ export const skinApi = {
   deleteRoutine: (id) => api.delete(`/skin/routines/${id}`),
   getDay: (date) => api.get("/skin/day", { params: date ? { date } : {} }),
   updateStepStatus: (data) => api.post("/skin/day/step-status", data),
+  updateRoutineStatus: (data) => api.post("/skin/day/routine-status", data),
   updateNotes: (data) => api.put("/skin/day/notes", data),
   getCalendarMonth: (month) => api.get("/skin/history/calendar", { params: month ? { month } : {} }),
   getAnalytics: () => api.get("/skin/analytics"),
   generateAiRoutine: (data) => api.post("/skin/ai/generate-routine", data),
   applyAiRoutine: (data) => api.post("/skin/ai/apply-generated", data),
   askAssistant: (data) => api.post("/skin/ai/assistant", data),
+};
+
+// AI-Powered Daily Hair Care Routine Tracker
+export const hairApi = {
+  getProfile: () => api.get("/hair/profile"),
+  updateProfile: (data) => api.put("/hair/profile", data),
+  getRoutines: () => api.get("/hair/routines"),
+  createRoutine: (data) => api.post("/hair/routines", data),
+  updateRoutine: (id, data) => api.put(`/hair/routines/${id}`, data),
+  toggleRoutineActive: (id) => api.patch(`/hair/routines/${id}/toggle-active`),
+  reorderSteps: (id, stepIds) => api.put(`/hair/routines/${id}/reorder-steps`, { stepIds }),
+  deleteRoutine: (id) => api.delete(`/hair/routines/${id}`),
+  getDay: (date) => api.get("/hair/day", { params: date ? { date } : {} }),
+  updateStepStatus: (data) => api.post("/hair/day/step-status", data),
+  updateRoutineStatus: (data) => api.post("/hair/day/routine-status", data),
+  updateNotes: (data) => api.put("/hair/day/notes", data),
+  getCalendarMonth: (month) => api.get("/hair/history/calendar", { params: month ? { month } : {} }),
+  getAnalytics: () => api.get("/hair/analytics"),
+  generateAiRoutine: (data) => api.post("/hair/ai/generate-routine", data),
+  applyAiRoutine: (data) => api.post("/hair/ai/apply-generated", data),
+  askAssistant: (data) => api.post("/hair/ai/assistant", data),
 };

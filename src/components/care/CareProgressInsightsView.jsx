@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { skinApi } from "../../api/endpoints";
 import { GlassCard } from "../ui/GlassCard";
 import { Skeleton } from "../ui/Skeleton";
 import {
@@ -9,6 +8,7 @@ import {
   CheckCircle2,
   Sun,
   Moon,
+  Droplets,
   AlertTriangle,
   TrendingUp,
   Info,
@@ -25,13 +25,14 @@ import {
   CartesianGrid,
 } from "recharts";
 
-export const SkinProgressTab = () => {
+export const CareProgressInsightsView = ({ domain = "skin", apiClient }) => {
   const [chartWindow, setChartWindow] = useState("weekly");
+  const isSkin = domain === "skin";
 
   const { data, isLoading } = useQuery({
-    queryKey: ["skin-analytics"],
+    queryKey: [`${domain}-analytics`],
     queryFn: async () => {
-      const res = await skinApi.getAnalytics();
+      const res = await apiClient.getAnalytics();
       return res.data?.data;
     },
     staleTime: 30000,
@@ -47,14 +48,20 @@ export const SkinProgressTab = () => {
   }
 
   const stats = data || {};
-  const chartData = (chartWindow === "weekly" ? stats.weeklyChart : stats.monthlyChart) || [];
+  const chartData =
+    (chartWindow === "weekly" ? stats.weeklyChart : stats.monthlyChart) || [];
+  const accentStroke = isSkin ? "#7c3aed" : "#0d9488";
+  const accentFill = isSkin ? "#ddd6fe" : "#99f6e4";
 
   return (
     <div className="space-y-4">
-      {/* Top 4 KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <GlassCard className="p-3.5 rounded-3xl bg-white/95 border-slate-200/90">
-          <div className="flex items-center gap-1.5 text-[10px] font-black uppercase text-purple-700">
+          <div
+            className={`flex items-center gap-1.5 text-[10px] font-black uppercase ${
+              isSkin ? "text-purple-700" : "text-teal-700"
+            }`}
+          >
             <TrendingUp className="w-3.5 h-3.5" /> Today
           </div>
           <p className="text-xl sm:text-2xl font-black text-slate-900 mt-1 tabular-nums">
@@ -94,7 +101,6 @@ export const SkinProgressTab = () => {
         </GlassCard>
       </div>
 
-      {/* Consistency Breakdown: Weekly, Monthly, AM, PM */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
           <span className="text-[10px] font-black uppercase text-slate-500 block">
@@ -120,7 +126,7 @@ export const SkinProgressTab = () => {
 
         <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70">
           <span className="text-[10px] font-black uppercase text-amber-800 flex items-center gap-1">
-            <Sun className="w-3 h-3" /> Morning Consistency
+            <Sun className="w-3 h-3" /> Morning Rate
           </span>
           <span className="text-base font-black text-amber-950 tabular-nums mt-0.5 block">
             {stats.morningConsistency !== null && stats.morningConsistency !== undefined
@@ -129,30 +135,41 @@ export const SkinProgressTab = () => {
           </span>
         </div>
 
-        <div className="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200/70">
-          <span className="text-[10px] font-black uppercase text-indigo-800 flex items-center gap-1">
-            <Moon className="w-3 h-3" /> Night Consistency
-          </span>
-          <span className="text-base font-black text-indigo-950 tabular-nums mt-0.5 block">
-            {stats.nightConsistency !== null && stats.nightConsistency !== undefined
-              ? `${stats.nightConsistency}%`
-              : "—"}
-          </span>
-        </div>
+        {isSkin ? (
+          <div className="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200/70">
+            <span className="text-[10px] font-black uppercase text-indigo-800 flex items-center gap-1">
+              <Moon className="w-3 h-3" /> Night Rate
+            </span>
+            <span className="text-base font-black text-indigo-950 tabular-nums mt-0.5 block">
+              {stats.nightConsistency !== null && stats.nightConsistency !== undefined
+                ? `${stats.nightConsistency}%`
+                : "—"}
+            </span>
+          </div>
+        ) : (
+          <div className="p-3 rounded-2xl bg-teal-50/70 border border-teal-200/70">
+            <span className="text-[10px] font-black uppercase text-teal-800 flex items-center gap-1">
+              <Droplets className="w-3 h-3" /> Wash / Weekly
+            </span>
+            <span className="text-base font-black text-teal-950 tabular-nums mt-0.5 block">
+              {stats.washConsistency !== null && stats.washConsistency !== undefined
+                ? `${stats.washConsistency}%`
+                : "—"}
+            </span>
+          </div>
+        )}
       </div>
 
-      {/* Honest Insufficient-Data Banner */}
       {!stats.hasSufficientHistory && (
         <div className="p-3 rounded-2xl bg-purple-50/80 border border-purple-200/80 flex items-start gap-2 text-xs text-purple-950">
           <Info className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
           <p className="font-medium leading-snug">
-            Track at least <strong>3 scheduled days</strong> to unlock fuller weekly &amp; monthly
-            pattern accuracy. Unscheduled days never penalize your streak.
+            Track at least <strong>3 scheduled days</strong> for richer weekly &amp; monthly trends.
+            Unscheduled days never penalize your streak.
           </p>
         </div>
       )}
 
-      {/* Weekly & Monthly Charts */}
       <GlassCard className="p-4 sm:p-5 rounded-3xl bg-white/95 border-slate-200/90 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -170,7 +187,7 @@ export const SkinProgressTab = () => {
               onClick={() => setChartWindow("weekly")}
               className={`px-3 py-1 rounded-lg text-xs font-black cursor-pointer ${
                 chartWindow === "weekly"
-                  ? "bg-white text-purple-700 shadow-2xs"
+                  ? "bg-white text-slate-900 shadow-2xs"
                   : "text-slate-600"
               }`}
             >
@@ -181,7 +198,7 @@ export const SkinProgressTab = () => {
               onClick={() => setChartWindow("monthly")}
               className={`px-3 py-1 rounded-lg text-xs font-black cursor-pointer ${
                 chartWindow === "monthly"
-                  ? "bg-white text-purple-700 shadow-2xs"
+                  ? "bg-white text-slate-900 shadow-2xs"
                   : "text-slate-600"
               }`}
             >
@@ -200,7 +217,7 @@ export const SkinProgressTab = () => {
                 <Tooltip
                   formatter={(val) => (val === null ? ["Not scheduled", ""] : [`${val}%`, "Score"])}
                 />
-                <Bar dataKey="overallPercent" fill="#7c3aed" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="overallPercent" fill={accentStroke} radius={[6, 6, 0, 0]} />
               </BarChart>
             ) : (
               <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
@@ -213,8 +230,8 @@ export const SkinProgressTab = () => {
                 <Area
                   type="monotone"
                   dataKey="overallPercent"
-                  stroke="#7c3aed"
-                  fill="#ddd6fe"
+                  stroke={accentStroke}
+                  fill={accentFill}
                   connectNulls={false}
                 />
               </AreaChart>
@@ -223,14 +240,13 @@ export const SkinProgressTab = () => {
         </div>
       </GlassCard>
 
-      {/* Most Frequently Missed Steps */}
       <GlassCard className="p-4 sm:p-5 rounded-3xl bg-white/95 border-slate-200/90 space-y-2.5">
         <h3 className="text-sm font-black text-slate-900 flex items-center gap-1.5">
           <AlertTriangle className="w-4 h-4 text-amber-500" /> Most Frequently Missed Steps
         </h3>
         {(stats.mostMissedSteps || []).length === 0 ? (
           <p className="text-xs text-slate-500">
-            No missed skincare steps recorded on completed history days yet.
+            No missed {isSkin ? "skincare" : "hair care"} steps recorded on historical days yet.
           </p>
         ) : (
           <div className="space-y-1.5">
@@ -252,4 +268,4 @@ export const SkinProgressTab = () => {
   );
 };
 
-export default SkinProgressTab;
+export default CareProgressInsightsView;

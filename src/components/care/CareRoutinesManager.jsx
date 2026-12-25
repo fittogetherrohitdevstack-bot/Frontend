@@ -12,6 +12,7 @@ import {
   ArrowDown,
   Sun,
   Moon,
+  Droplets,
   Sparkles,
   Clock,
   PauseCircle,
@@ -21,7 +22,7 @@ import {
 import { haptics } from "../../motion/Haptics";
 import { toast } from "sonner";
 
-const CATEGORIES = [
+const SKIN_CATEGORIES = [
   "cleanser",
   "toner",
   "serum",
@@ -35,6 +36,20 @@ const CATEGORIES = [
   "other",
 ];
 
+const HAIR_CATEGORIES = [
+  "oil_massage",
+  "pre_wash",
+  "shampoo",
+  "conditioner",
+  "hair_mask",
+  "serum_tonic",
+  "leave_in",
+  "scalp_treatment",
+  "heat_protectant",
+  "supplement_habit",
+  "other",
+];
+
 const WEEKDAY_LABELS = [
   { val: 0, label: "Sun" },
   { val: 1, label: "Mon" },
@@ -45,13 +60,13 @@ const WEEKDAY_LABELS = [
   { val: 6, label: "Sat" },
 ];
 
-const createNewStep = (idx = 0) => ({
+const createNewStep = (idx = 0, defaultCategory = "other") => ({
   stepId: `step_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
   order: idx,
   name: "",
   description: "",
   productName: "",
-  category: "cleanser",
+  category: defaultCategory,
   scheduledTime: "",
   frequency: "daily",
   weekdays: [0, 1, 2, 3, 4, 5, 6],
@@ -61,7 +76,8 @@ const createNewStep = (idx = 0) => ({
   isActive: true,
 });
 
-export const SkinRoutinesTab = ({
+export const CareRoutinesManager = ({
+  domain = "skin",
   routines = [],
   onCreateRoutine,
   onUpdateRoutine,
@@ -71,22 +87,39 @@ export const SkinRoutinesTab = ({
   onOpenAiGenerator,
   isMutating = false,
 }) => {
+  const isSkin = domain === "skin";
+  const categories = isSkin ? SKIN_CATEGORIES : HAIR_CATEGORIES;
+  const routineTypes = isSkin
+    ? [
+        { id: "am", label: "Morning (AM)" },
+        { id: "pm", label: "Night (PM)" },
+        { id: "weekly", label: "Weekly" },
+        { id: "custom", label: "Custom" },
+      ]
+    : [
+        { id: "am", label: "Daily / Morning (AM)" },
+        { id: "pm", label: "Night (PM)" },
+        { id: "wash_day", label: "Wash Day" },
+        { id: "weekly", label: "Weekly Oil / Mask" },
+        { id: "custom", label: "Custom" },
+      ];
+
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editingRoutine, setEditingRoutine] = useState(null);
   const [name, setName] = useState("");
   const [routineType, setRoutineType] = useState("am");
-  const [timeOfDay, setTimeOfDay] = useState("07:30");
+  const [timeOfDay, setTimeOfDay] = useState("08:00");
   const [description, setDescription] = useState("");
   const [steps, setSteps] = useState([]);
   const [dragStepIdx, setDragStepIdx] = useState(null);
 
   const openCreateModal = () => {
     setEditingRoutine(null);
-    setName("Morning Routine");
-    setRoutineType("am");
-    setTimeOfDay("07:30");
+    setName(isSkin ? "Morning Routine" : "Wash Day Routine");
+    setRoutineType(isSkin ? "am" : "wash_day");
+    setTimeOfDay("08:00");
     setDescription("");
-    setSteps([createNewStep(0)]);
+    setSteps([createNewStep(0, isSkin ? "cleanser" : "shampoo")]);
     setIsEditorOpen(true);
   };
 
@@ -94,7 +127,7 @@ export const SkinRoutinesTab = ({
     setEditingRoutine(routine);
     setName(routine.name || "");
     setRoutineType(routine.routineType || "am");
-    setTimeOfDay(routine.timeOfDay || "07:30");
+    setTimeOfDay(routine.timeOfDay || "08:00");
     setDescription(routine.description || "");
     setSteps(
       JSON.parse(JSON.stringify(routine.steps || [])).sort(
@@ -159,8 +192,10 @@ export const SkinRoutinesTab = ({
     const sorted = [...(routine.steps || [])].sort((a, b) => (a.order || 0) - (b.order || 0));
     const [moved] = sorted.splice(fromIdx, 1);
     sorted.splice(toIdx, 0, moved);
-    const stepIds = sorted.map((s) => s.stepId);
-    onReorderSteps?.(routine._id, stepIds);
+    onReorderSteps?.(
+      routine._id,
+      sorted.map((s) => s.stepId)
+    );
   };
 
   return (
@@ -168,10 +203,10 @@ export const SkinRoutinesTab = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base sm:text-lg font-black text-slate-900">
-            My Skincare Routines ({routines.length})
+            My {isSkin ? "Skincare" : "Hair Care"} Routines ({routines.length})
           </h2>
           <p className="text-xs text-slate-500">
-            Customize AM, PM, weekly, or custom schedules. Past daily logs always keep their own history.
+            Manage steps, reorder, pause, or adjust weekdays. Past completed days remain intact.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -197,9 +232,11 @@ export const SkinRoutinesTab = ({
       {routines.length === 0 ? (
         <GlassCard className="p-7 rounded-3xl text-center space-y-3 border-dashed border-slate-300">
           <Sparkles className="w-9 h-9 text-purple-400 mx-auto" />
-          <h3 className="text-sm font-black text-slate-900">No skincare routines created yet</h3>
+          <h3 className="text-sm font-black text-slate-900">
+            No {isSkin ? "skincare" : "hair care"} routines created yet
+          </h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Create a Morning, Night, Weekly, or Custom routine, or let AI tailor one from your Skin Profile.
+            Create a custom schedule or generate personalized routines with AI.
           </p>
           <div className="flex flex-wrap justify-center gap-2 pt-1">
             <Button size="sm" onClick={openCreateModal}>
@@ -218,6 +255,8 @@ export const SkinRoutinesTab = ({
                 ? Sun
                 : routine.routineType === "pm"
                 ? Moon
+                : routine.routineType === "wash_day"
+                ? Droplets
                 : Sparkles;
             const sortedSteps = [...(routine.steps || [])].sort(
               (a, b) => (a.order || 0) - (b.order || 0)
@@ -232,7 +271,13 @@ export const SkinRoutinesTab = ({
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                    <div
+                      className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                        isSkin
+                          ? "bg-purple-100 text-purple-700"
+                          : "bg-teal-100 text-teal-700"
+                      }`}
+                    >
                       <TypeIcon className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
@@ -240,8 +285,8 @@ export const SkinRoutinesTab = ({
                         <h3 className="text-sm sm:text-base font-black text-slate-900 truncate">
                           {routine.name}
                         </h3>
-                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
-                          {routine.routineType}
+                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                          {String(routine.routineType).replace("_", " ")}
                         </span>
                         {!routine.isActive && (
                           <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
@@ -258,7 +303,9 @@ export const SkinRoutinesTab = ({
                         <span className="inline-flex items-center gap-1">
                           <Clock className="w-3 h-3" /> {routine.timeOfDay || "Anytime"}
                         </span>
-                        <span>• {sortedSteps.length} step{sortedSteps.length === 1 ? "" : "s"}</span>
+                        <span>
+                          • {sortedSteps.length} step{sortedSteps.length === 1 ? "" : "s"}
+                        </span>
                       </p>
                     </div>
                   </div>
@@ -309,7 +356,7 @@ export const SkinRoutinesTab = ({
 
                 {sortedSteps.length === 0 ? (
                   <p className="text-xs italic text-slate-400">
-                    Empty routine — tap Edit to add skincare steps.
+                    Empty routine — tap Edit to add steps.
                   </p>
                 ) : (
                   <div className="space-y-1.5">
@@ -327,14 +374,16 @@ export const SkinRoutinesTab = ({
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <GripVertical className="w-4 h-4 text-slate-300 shrink-0 cursor-grab hidden sm:block" />
-                          <span className="w-5 h-5 rounded-lg bg-purple-100 text-purple-800 font-black text-[10px] flex items-center justify-center shrink-0">
+                          <span className="w-5 h-5 rounded-lg bg-slate-200/80 text-slate-800 font-black text-[10px] flex items-center justify-center shrink-0">
                             {sIdx + 1}
                           </span>
                           <div className="min-w-0">
                             <p className="font-extrabold text-slate-900 truncate">
                               {step.name}{" "}
                               {step.isOptional && (
-                                <span className="text-[10px] font-bold text-slate-400">(Optional)</span>
+                                <span className="text-[10px] font-bold text-slate-400">
+                                  (Optional)
+                                </span>
                               )}
                             </p>
                             <p className="text-[11px] text-slate-500 truncate">
@@ -348,7 +397,9 @@ export const SkinRoutinesTab = ({
                           <button
                             type="button"
                             disabled={sIdx === 0}
-                            onClick={() => handleDragReorderSavedRoutine(routine, sIdx, sIdx - 1)}
+                            onClick={() =>
+                              handleDragReorderSavedRoutine(routine, sIdx, sIdx - 1)
+                            }
                             className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-500 disabled:opacity-30 flex items-center justify-center cursor-pointer"
                             title="Move up"
                           >
@@ -357,7 +408,9 @@ export const SkinRoutinesTab = ({
                           <button
                             type="button"
                             disabled={sIdx === sortedSteps.length - 1}
-                            onClick={() => handleDragReorderSavedRoutine(routine, sIdx, sIdx + 1)}
+                            onClick={() =>
+                              handleDragReorderSavedRoutine(routine, sIdx, sIdx + 1)
+                            }
                             className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-500 disabled:opacity-30 flex items-center justify-center cursor-pointer"
                             title="Move down"
                           >
@@ -374,11 +427,15 @@ export const SkinRoutinesTab = ({
         </div>
       )}
 
-      {/* Create / Edit Routine Sheet */}
+      {/* Editor Bottom Sheet */}
       <Sheet
         open={isEditorOpen}
         onOpenChange={setIsEditorOpen}
-        title={editingRoutine ? `Edit ${editingRoutine.name}` : "Create Skincare Routine"}
+        title={
+          editingRoutine
+            ? `Edit ${editingRoutine.name}`
+            : `Create ${isSkin ? "Skincare" : "Hair Care"} Routine`
+        }
         description="Configure schedule, frequency, product notes, and step order"
       >
         <form onSubmit={handleSaveEditor} className="space-y-4 pb-8">
@@ -392,7 +449,7 @@ export const SkinRoutinesTab = ({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Morning Routine"
+                placeholder={isSkin ? "e.g. Morning Routine" : "e.g. Wash Day Routine"}
                 className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-slate-900"
               />
             </div>
@@ -407,10 +464,11 @@ export const SkinRoutinesTab = ({
                   onChange={(e) => setRoutineType(e.target.value)}
                   className="w-full h-10 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-900"
                 >
-                  <option value="am">Morning (AM)</option>
-                  <option value="pm">Night (PM)</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="custom">Custom</option>
+                  {routineTypes.map((rt) => (
+                    <option key={rt.id} value={rt.id}>
+                      {rt.label}
+                    </option>
+                  ))}
                 </select>
               </div>
               <div>
@@ -435,12 +493,11 @@ export const SkinRoutinesTab = ({
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Gentle hydrating daily care"
+              placeholder="Routine focus or note"
               className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900"
             />
           </div>
 
-          {/* Steps List */}
           <div className="space-y-3 pt-1">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black uppercase tracking-wider text-slate-600">
@@ -448,7 +505,9 @@ export const SkinRoutinesTab = ({
               </span>
               <button
                 type="button"
-                onClick={() => setSteps((s) => [...s, createNewStep(s.length)])}
+                onClick={() =>
+                  setSteps((s) => [...s, createNewStep(s.length, categories[0])])
+                }
                 className="px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-purple-700 text-xs font-black flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[3]" /> Add Step
@@ -493,7 +552,7 @@ export const SkinRoutinesTab = ({
                   <input
                     type="text"
                     required
-                    placeholder="Step Name (e.g. Face Wash)"
+                    placeholder={isSkin ? "Step Name (e.g. Cleanser)" : "Step Name (e.g. Shampoo)"}
                     value={step.name}
                     onChange={(e) => {
                       const v = e.target.value;
@@ -528,9 +587,9 @@ export const SkinRoutinesTab = ({
                     }}
                     className="h-9 px-2 rounded-xl bg-white border border-slate-200 text-[11px] font-bold text-slate-800 capitalize"
                   >
-                    {CATEGORIES.map((c) => (
+                    {categories.map((c) => (
                       <option key={c} value={c}>
-                        {c.replace("_", " ")}
+                        {c.replace(/_/g, " ")}
                       </option>
                     ))}
                   </select>
@@ -552,7 +611,7 @@ export const SkinRoutinesTab = ({
                                     ? [0, 1, 2, 3, 4, 5, 6]
                                     : p.weekdays?.length
                                     ? p.weekdays
-                                    : [1, 4],
+                                    : [2, 5],
                               }
                             : p
                         )
@@ -574,7 +633,9 @@ export const SkinRoutinesTab = ({
                     onChange={(e) => {
                       const v = Number(e.target.value) || 2;
                       setSteps((prev) =>
-                        prev.map((p, i) => (i === idx ? { ...p, estimatedMinutes: v } : p))
+                        prev.map((p, i) =>
+                          i === idx ? { ...p, estimatedMinutes: v } : p
+                        )
                       );
                     }}
                     className="h-9 px-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-900 text-center"
@@ -657,4 +718,4 @@ export const SkinRoutinesTab = ({
   );
 };
 
-export default SkinRoutinesTab;
+export default CareRoutinesManager;

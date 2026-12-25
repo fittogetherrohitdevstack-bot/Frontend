@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { skinApi } from "../../api/endpoints";
 import { GlassCard } from "../ui/GlassCard";
 import { Skeleton } from "../ui/Skeleton";
 import {
@@ -39,27 +38,32 @@ const formatTime = (iso) => {
   }
 };
 
-export const SkinHistoryCalendarTab = ({ todayStr }) => {
-  const [month, setMonth] = useState((todayStr || new Date().toISOString().slice(0, 10)).slice(0, 7));
-  const [selectedDate, setSelectedDate] = useState(todayStr || new Date().toISOString().slice(0, 10));
+export const CareHistoryCalendarView = ({ domain = "skin", apiClient, todayStr }) => {
+  const [month, setMonth] = useState(
+    (todayStr || new Date().toISOString().slice(0, 10)).slice(0, 7)
+  );
+  const [selectedDate, setSelectedDate] = useState(
+    todayStr || new Date().toISOString().slice(0, 10)
+  );
 
   const { data: calendarData, isLoading: isCalLoading } = useQuery({
-    queryKey: ["skin-calendar", month],
+    queryKey: [`${domain}-calendar`, month],
     queryFn: async () => {
-      const res = await skinApi.getCalendarMonth(month);
+      const res = await apiClient.getCalendarMonth(month);
       return res.data?.data;
     },
   });
 
   const { data: selectedDayData, isLoading: isDayLoading } = useQuery({
-    queryKey: ["skin-day", selectedDate],
+    queryKey: [`${domain}-day`, selectedDate],
     queryFn: async () => {
-      const res = await skinApi.getDay(selectedDate);
+      const res = await apiClient.getDay(selectedDate);
       return res.data?.data;
     },
     enabled: Boolean(selectedDate),
   });
 
+  const isSkin = domain === "skin";
   const days = calendarData?.days || [];
   const firstDow = days[0]?.date
     ? new Date(`${days[0].date}T00:00:00Z`).getUTCDay()
@@ -73,10 +77,10 @@ export const SkinHistoryCalendarTab = ({ todayStr }) => {
       <GlassCard className="p-4 sm:p-5 rounded-3xl bg-white/95 border-slate-200/90 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4 text-purple-600" />
-            <h3 className="text-sm sm:text-base font-black text-slate-900">
-              {month}
-            </h3>
+            <CalendarIcon
+              className={`w-4 h-4 ${isSkin ? "text-purple-600" : "text-teal-600"}`}
+            />
+            <h3 className="text-sm sm:text-base font-black text-slate-900">{month}</h3>
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -104,7 +108,6 @@ export const SkinHistoryCalendarTab = ({ todayStr }) => {
           </div>
         </div>
 
-        {/* Legend */}
         <div className="flex flex-wrap items-center gap-2.5 text-[10px] font-bold text-slate-600">
           <span className="inline-flex items-center gap-1">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" /> All Done
@@ -149,7 +152,13 @@ export const SkinHistoryCalendarTab = ({ todayStr }) => {
                     }}
                     className={`min-h-[42px] sm:min-h-[46px] rounded-xl border text-xs flex flex-col items-center justify-center transition-all cursor-pointer disabled:cursor-default ${
                       STATUS_STYLES[d.status] || STATUS_STYLES.unscheduled
-                    } ${isSelected ? "ring-2 ring-purple-600 ring-offset-1 scale-[1.02]" : ""}`}
+                    } ${
+                      isSelected
+                        ? isSkin
+                          ? "ring-2 ring-purple-600 ring-offset-1 scale-[1.02]"
+                          : "ring-2 ring-teal-600 ring-offset-1 scale-[1.02]"
+                        : ""
+                    }`}
                   >
                     <span>{d.day}</span>
                     {d.hasLog && d.totalScheduled > 0 && (
@@ -165,7 +174,6 @@ export const SkinHistoryCalendarTab = ({ todayStr }) => {
         )}
       </GlassCard>
 
-      {/* Selected Date Preserved Snapshot Breakdown */}
       <GlassCard className="p-4 sm:p-5 rounded-3xl bg-white/95 border-slate-200/90 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -178,7 +186,13 @@ export const SkinHistoryCalendarTab = ({ todayStr }) => {
           </div>
           {selectedSum && selectedSum.totalScheduled > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-black">
-              <span className="px-2.5 py-1 rounded-xl bg-purple-100 text-purple-800">
+              <span
+                className={`px-2.5 py-1 rounded-xl ${
+                  isSkin
+                    ? "bg-purple-100 text-purple-800"
+                    : "bg-teal-100 text-teal-800"
+                }`}
+              >
                 Overall {selectedSum.overallPercent}%
               </span>
               {selectedSum.amTotal > 0 && (
@@ -199,7 +213,7 @@ export const SkinHistoryCalendarTab = ({ todayStr }) => {
           <Skeleton className="h-28 w-full rounded-2xl" />
         ) : !selectedLog || (selectedLog.steps || []).length === 0 ? (
           <p className="text-xs text-slate-500 py-3">
-            No skincare routine was scheduled or logged on {selectedDate}.
+            No {isSkin ? "skincare" : "hair care"} routine was scheduled or logged on {selectedDate}.
           </p>
         ) : (
           <div className="space-y-2">
@@ -214,8 +228,8 @@ export const SkinHistoryCalendarTab = ({ todayStr }) => {
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-purple-100 text-purple-800">
-                        {st.routineType}
+                      <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-200 text-slate-800">
+                        {String(st.routineType).replace("_", " ")}
                       </span>
                       <span className="font-black text-slate-900 truncate">{st.name}</span>
                     </div>
@@ -257,7 +271,7 @@ export const SkinHistoryCalendarTab = ({ todayStr }) => {
             })}
 
             {selectedLog.notes && (
-              <div className="p-2.5 rounded-2xl bg-purple-50/70 border border-purple-200/70 text-xs text-purple-950 font-medium">
+              <div className="p-2.5 rounded-2xl bg-slate-100 border border-slate-200 text-xs text-slate-800 font-medium">
                 <strong>Daily Note:</strong> {selectedLog.notes}
               </div>
             )}
@@ -268,4 +282,4 @@ export const SkinHistoryCalendarTab = ({ todayStr }) => {
   );
 };
 
-export default SkinHistoryCalendarTab;
+export default CareHistoryCalendarView;

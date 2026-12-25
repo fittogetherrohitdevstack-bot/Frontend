@@ -25,6 +25,7 @@ import { SquadMomentsPage } from "../pages/SquadMomentsPage";
 import { SquadChatPage } from "../pages/SquadChatPage";
 import { SleepPage } from "../pages/SleepPage";
 import { SkinCarePage } from "../pages/SkinCarePage";
+import { HairCarePage } from "../pages/HairCarePage";
 import { QuickOnboardingModal } from "../components/onboarding/QuickOnboardingModal";
 
 const ProtectedRoute = ({ children }) => {
@@ -118,6 +119,7 @@ export const AppRoutes = () => {
         <Route path="workouts" element={<WorkoutsPage />} />
         <Route path="sleep" element={<SleepPage />} />
         <Route path="skin" element={<SkinCarePage />} />
+        <Route path="hair" element={<HairCarePage />} />
         <Route path="water" element={<WaterPage />} />
         <Route path="progress" element={<ProgressPage />} />
         <Route path="photos" element={<PhotosPage />} />

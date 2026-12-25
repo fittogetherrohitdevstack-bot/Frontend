@@ -2,14 +2,7 @@ import React, { useState, useEffect } from "react";
 import { GlassCard } from "../ui/GlassCard";
 import { Button } from "../ui/Button";
 import { Sheet } from "../ui/Sheet";
-import {
-  Sparkles,
-  Save,
-  ShieldAlert,
-  Check,
-  Trash2,
-  Plus,
-} from "lucide-react";
+import { Sparkles, Save, ShieldAlert, Check, Trash2, Plus } from "lucide-react";
 import { haptics } from "../../motion/Haptics";
 import { toast } from "sonner";
 
@@ -22,7 +15,7 @@ const SKIN_TYPES = [
   { id: "unsure", label: "Unsure" },
 ];
 
-const COMMON_CONCERNS = [
+const SKIN_CONCERNS = [
   "Acne / Breakouts",
   "Dryness",
   "Oiliness",
@@ -33,7 +26,7 @@ const COMMON_CONCERNS = [
   "Large Pores",
 ];
 
-const COMMON_SENSITIVITIES = [
+const SKIN_SENSITIVITIES = [
   "Fragrance",
   "Salicylic Acid (BHA)",
   "Vitamin C",
@@ -42,7 +35,47 @@ const COMMON_SENSITIVITIES = [
   "Benzoyl Peroxide",
 ];
 
-export const SkinProfileTab = ({
+const SCALP_TYPES = [
+  { id: "oily", label: "Oily" },
+  { id: "dry", label: "Dry" },
+  { id: "balanced", label: "Balanced" },
+  { id: "sensitive", label: "Sensitive" },
+  { id: "flaky_dandruff", label: "Flaky / Dandruff" },
+  { id: "unsure", label: "Unsure" },
+];
+
+const HAIR_TYPES = [
+  { id: "straight", label: "Straight" },
+  { id: "wavy", label: "Wavy" },
+  { id: "curly", label: "Curly" },
+  { id: "coily", label: "Coily" },
+  { id: "fine", label: "Fine" },
+  { id: "thick", label: "Thick" },
+  { id: "unsure", label: "Unsure" },
+];
+
+const HAIR_CONCERNS = [
+  "Hair Fall / Thinning",
+  "Dandruff / Flakes",
+  "Frizz / Dryness",
+  "Oily Scalp",
+  "Split Ends / Breakage",
+  "Slow Growth",
+  "Heat / Color Damage",
+  "Dullness",
+];
+
+const HAIR_SENSITIVITIES = [
+  "Sulfates",
+  "Silicones",
+  "Fragrance",
+  "Essential Oils",
+  "Parabens",
+  "Alcohol / Drying Sprays",
+];
+
+export const CareProfileAndAiView = ({
+  domain = "skin",
   profile,
   onSaveProfile,
   onGenerateAiRoutine,
@@ -53,39 +86,48 @@ export const SkinProfileTab = ({
   isGeneratingAi = false,
   isApplyingAi = false,
 }) => {
+  const isSkin = domain === "skin";
+
+  // Shared + Skin / Hair specific fields
   const [skinType, setSkinType] = useState("unsure");
+  const [scalpType, setScalpType] = useState("unsure");
+  const [hairType, setHairType] = useState("unsure");
+  const [porosity, setPorosity] = useState("unsure");
+  const [washFrequency, setWashFrequency] = useState("unspecified");
+  const [sunExposure, setSunExposure] = useState("unspecified");
+
   const [concerns, setConcerns] = useState([]);
   const [allergies, setAllergies] = useState([]);
   const [customAllergy, setCustomAllergy] = useState("");
   const [currentProducts, setCurrentProducts] = useState("");
-  const [existingRoutineSummary, setExistingRoutineSummary] = useState("");
-  const [sunExposure, setSunExposure] = useState("unspecified");
   const [preferredDurationMinutes, setPreferredDurationMinutes] = useState(5);
   const [preferredStepCount, setPreferredStepCount] = useState(4);
   const [budgetPreference, setBudgetPreference] = useState("unspecified");
 
-  // Editable AI preview routines state before approval
   const [reviewRoutines, setReviewRoutines] = useState([]);
   const [replaceExisting, setReplaceExisting] = useState(false);
 
   useEffect(() => {
-    if (profile) {
-      setSkinType(profile.skinType || "unsure");
-      setConcerns(profile.concerns || []);
-      setAllergies(profile.allergiesOrSensitivities || []);
-      setCurrentProducts(profile.currentProducts || "");
-      setExistingRoutineSummary(profile.existingRoutineSummary || "");
-      setSunExposure(profile.sunExposure || "unspecified");
-      setPreferredDurationMinutes(profile.preferredDurationMinutes || 5);
-      setPreferredStepCount(profile.preferredStepCount || 4);
-      setBudgetPreference(profile.budgetPreference || "unspecified");
-    }
+    if (!profile) return;
+    setSkinType(profile.skinType || "unsure");
+    setScalpType(profile.scalpType || "unsure");
+    setHairType(profile.hairType || "unsure");
+    setPorosity(profile.porosity || "unsure");
+    setWashFrequency(profile.washFrequency || "unspecified");
+    setSunExposure(profile.sunExposure || "unspecified");
+    setConcerns(profile.concerns || []);
+    setAllergies(profile.allergiesOrSensitivities || []);
+    setCurrentProducts(profile.currentProducts || "");
+    setPreferredDurationMinutes(profile.preferredDurationMinutes || 5);
+    setPreferredStepCount(profile.preferredStepCount || 4);
+    setBudgetPreference(profile.budgetPreference || "unspecified");
   }, [profile]);
 
   useEffect(() => {
     if (aiPreview) {
       const list = [
         aiPreview.amRoutine && { ...aiPreview.amRoutine, selected: true },
+        aiPreview.washDayRoutine && { ...aiPreview.washDayRoutine, selected: true },
         aiPreview.pmRoutine && { ...aiPreview.pmRoutine, selected: true },
         aiPreview.weeklyRoutine && { ...aiPreview.weeklyRoutine, selected: true },
       ].filter(Boolean);
@@ -93,18 +135,32 @@ export const SkinProfileTab = ({
     }
   }, [aiPreview]);
 
-  const buildPayload = () => ({
-    skinType,
-    concerns,
-    allergiesOrSensitivities: allergies,
-    currentProducts: currentProducts.trim(),
-    existingRoutineSummary: existingRoutineSummary.trim(),
-    sunExposure,
-    preferredDurationMinutes: Number(preferredDurationMinutes) || 5,
-    preferredStepCount: Number(preferredStepCount) || 4,
-    budgetPreference,
-    onboardingCompleted: true,
-  });
+  const buildPayload = () =>
+    isSkin
+      ? {
+          skinType,
+          concerns,
+          allergiesOrSensitivities: allergies,
+          currentProducts: currentProducts.trim(),
+          sunExposure,
+          preferredDurationMinutes: Number(preferredDurationMinutes) || 5,
+          preferredStepCount: Number(preferredStepCount) || 4,
+          budgetPreference,
+          onboardingCompleted: true,
+        }
+      : {
+          scalpType,
+          hairType,
+          porosity,
+          washFrequency,
+          concerns,
+          allergiesOrSensitivities: allergies,
+          currentProducts: currentProducts.trim(),
+          preferredDurationMinutes: Number(preferredDurationMinutes) || 5,
+          preferredStepCount: Number(preferredStepCount) || 4,
+          budgetPreference,
+          onboardingCompleted: true,
+        };
 
   const handleSave = (e) => {
     e.preventDefault();
@@ -119,16 +175,19 @@ export const SkinProfileTab = ({
     onGenerateAiRoutine?.(payload);
   };
 
+  const concernOptions = isSkin ? SKIN_CONCERNS : HAIR_CONCERNS;
+  const sensitivityOptions = isSkin ? SKIN_SENSITIVITIES : HAIR_SENSITIVITIES;
+
   return (
     <div className="space-y-4">
       <GlassCard className="p-4 sm:p-5 rounded-3xl bg-white/95 border-slate-200/90 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base sm:text-lg font-black text-slate-900">
-              Skin Profile &amp; Preferences
+              {isSkin ? "Skin Profile & Preferences" : "Hair & Scalp Profile"}
             </h2>
             <p className="text-xs text-slate-500">
-              All fields are optional — fill what you know so AI tailors a safe routine.
+              Optional questions — skip what you aren&apos;t sure about so AI tailors safely.
             </p>
           </div>
           <Button
@@ -138,41 +197,89 @@ export const SkinProfileTab = ({
             onClick={handleGenerateClick}
             className="text-xs font-black min-h-[42px] shadow-md shadow-purple-600/20"
           >
-            <Sparkles className="w-4 h-4 mr-1.5" /> Generate My Skin Routine with AI
+            <Sparkles className="w-4 h-4 mr-1.5" /> Generate My{" "}
+            {isSkin ? "Skin" : "Hair"} Routine with AI
           </Button>
         </div>
 
         <form onSubmit={handleSave} className="space-y-4">
-          {/* Skin Type */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-black uppercase text-slate-500 block">
-              Skin Type
-            </label>
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-              {SKIN_TYPES.map((st) => (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => setSkinType(st.id)}
-                  className={`py-2 px-2 rounded-xl text-xs font-extrabold border cursor-pointer transition-all ${
-                    skinType === st.id
-                      ? "bg-purple-600 text-white border-purple-600"
-                      : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-                  }`}
-                >
-                  {st.label}
-                </button>
-              ))}
+          {isSkin ? (
+            <div className="space-y-1.5">
+              <label className="text-xs font-black uppercase text-slate-500 block">
+                Skin Type
+              </label>
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                {SKIN_TYPES.map((st) => (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setSkinType(st.id)}
+                    className={`py-2 px-2 rounded-xl text-xs font-extrabold border cursor-pointer transition-all ${
+                      skinType === st.id
+                        ? "bg-purple-600 text-white border-purple-600"
+                        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    {st.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          ) : (
+            <>
+              <div className="space-y-1.5">
+                <label className="text-xs font-black uppercase text-slate-500 block">
+                  Scalp Type
+                </label>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                  {SCALP_TYPES.map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => setScalpType(st.id)}
+                      className={`py-2 px-2 rounded-xl text-xs font-extrabold border cursor-pointer transition-all ${
+                        scalpType === st.id
+                          ? "bg-teal-600 text-white border-teal-600"
+                          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                      }`}
+                    >
+                      {st.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          {/* Main Concerns */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-black uppercase text-slate-500 block">
+                  Hair Texture / Type
+                </label>
+                <div className="grid grid-cols-3 sm:grid-cols-7 gap-1.5">
+                  {HAIR_TYPES.map((ht) => (
+                    <button
+                      key={ht.id}
+                      type="button"
+                      onClick={() => setHairType(ht.id)}
+                      className={`py-2 px-2 rounded-xl text-xs font-extrabold border cursor-pointer transition-all ${
+                        hairType === ht.id
+                          ? "bg-teal-600 text-white border-teal-600"
+                          : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                      }`}
+                    >
+                      {ht.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Concerns */}
           <div className="space-y-1.5">
             <label className="text-xs font-black uppercase text-slate-500 block">
               Main Concerns (Optional)
             </label>
             <div className="flex flex-wrap gap-1.5">
-              {COMMON_CONCERNS.map((c) => {
+              {concernOptions.map((c) => {
                 const active = concerns.includes(c);
                 return (
                   <button
@@ -196,13 +303,13 @@ export const SkinProfileTab = ({
             </div>
           </div>
 
-          {/* Sensitivities / Allergies */}
+          {/* Sensitivities / Avoid */}
           <div className="space-y-1.5">
             <label className="text-xs font-black uppercase text-slate-500 block">
-              Known Ingredient Sensitivities / Allergies (Optional)
+              Ingredients to Avoid / Sensitivities (Optional)
             </label>
             <div className="flex flex-wrap gap-1.5">
-              {COMMON_SENSITIVITIES.map((a) => {
+              {sensitivityOptions.map((a) => {
                 const active = allergies.includes(a);
                 return (
                   <button
@@ -250,21 +357,40 @@ export const SkinProfileTab = ({
 
           {/* Preferences Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label className="text-[11px] font-black uppercase text-slate-500 block mb-1">
-                Sun Exposure
-              </label>
-              <select
-                value={sunExposure}
-                onChange={(e) => setSunExposure(e.target.value)}
-                className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800"
-              >
-                <option value="unspecified">Skip / Unspecified</option>
-                <option value="low">Mostly Indoors (Low)</option>
-                <option value="moderate">Moderate Daily</option>
-                <option value="high">High Outdoors</option>
-              </select>
-            </div>
+            {isSkin ? (
+              <div>
+                <label className="text-[11px] font-black uppercase text-slate-500 block mb-1">
+                  Sun Exposure
+                </label>
+                <select
+                  value={sunExposure}
+                  onChange={(e) => setSunExposure(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800"
+                >
+                  <option value="unspecified">Skip / Unspecified</option>
+                  <option value="low">Mostly Indoors</option>
+                  <option value="moderate">Moderate Daily</option>
+                  <option value="high">High Outdoors</option>
+                </select>
+              </div>
+            ) : (
+              <div>
+                <label className="text-[11px] font-black uppercase text-slate-500 block mb-1">
+                  Wash Frequency
+                </label>
+                <select
+                  value={washFrequency}
+                  onChange={(e) => setWashFrequency(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800"
+                >
+                  <option value="unspecified">Skip / Unspecified</option>
+                  <option value="daily">Daily</option>
+                  <option value="alternate_days">Every 2 Days</option>
+                  <option value="twice_weekly">Twice a Week</option>
+                  <option value="weekly">Once a Week</option>
+                </select>
+              </div>
+            )}
 
             <div>
               <label className="text-[11px] font-black uppercase text-slate-500 block mb-1">
@@ -306,7 +432,11 @@ export const SkinProfileTab = ({
                 type="text"
                 value={currentProducts}
                 onChange={(e) => setCurrentProducts(e.target.value)}
-                placeholder="e.g. Cetaphil Cleanser, SPF 50..."
+                placeholder={
+                  isSkin
+                    ? "e.g. Gentle Cleanser, SPF 50..."
+                    : "e.g. Mild Shampoo, Rosemary Oil..."
+                }
                 className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"
               />
             </div>
@@ -347,14 +477,14 @@ export const SkinProfileTab = ({
         </form>
       </GlassCard>
 
-      {/* AI Generated Routine Review & Approval Sheet (NEVER overwrites automatically) */}
+      {/* AI Generated Review & Approval Sheet */}
       <Sheet
         open={Boolean(aiPreview)}
         onOpenChange={(open) => {
           if (!open) setAiPreview(null);
         }}
-        title="Review Your AI Skincare Plan"
-        description="Edit steps or uncheck any routine before approving. Existing history is always preserved."
+        title={`Review Your AI ${isSkin ? "Skincare" : "Hair Care"} Plan`}
+        description="Edit steps or uncheck any routine before approving. Past daily history is always preserved."
       >
         {aiPreview && (
           <div className="space-y-4 pb-8">
@@ -385,7 +515,9 @@ export const SkinProfileTab = ({
                       onChange={(e) => {
                         const val = e.target.checked;
                         setReviewRoutines((prev) =>
-                          prev.map((item, i) => (i === rIdx ? { ...item, selected: val } : item))
+                          prev.map((item, i) =>
+                            i === rIdx ? { ...item, selected: val } : item
+                          )
                         );
                       }}
                       className="w-4 h-4 rounded text-purple-600"
@@ -402,8 +534,8 @@ export const SkinProfileTab = ({
                       className="bg-transparent font-black text-sm text-slate-900 focus:outline-none border-b border-transparent focus:border-purple-400 flex-1 min-w-0"
                     />
                   </label>
-                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 shrink-0">
-                    {r.routineType}
+                  <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 shrink-0">
+                    {String(r.routineType).replace("_", " ")}
                   </span>
                 </div>
 
@@ -512,4 +644,4 @@ export const SkinProfileTab = ({
   );
 };
 
-export default SkinProfileTab;
+export default CareProfileAndAiView;

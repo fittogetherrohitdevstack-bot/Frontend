@@ -9,6 +9,7 @@ import { CareHistoryCalendarView } from "./CareHistoryCalendarView";
 import { CareProgressInsightsView } from "./CareProgressInsightsView";
 import { CareAiAssistantView } from "./CareAiAssistantView";
 import { CareProfileAndAiView } from "./CareProfileAndAiView";
+import { CareJsonImportSheet } from "./CareJsonImportSheet";
 import {
   CheckCircle2,
   ListChecks,
@@ -51,6 +52,7 @@ export const CareTrackerPage = ({ domain = "skin", apiClient }) => {
   );
   const [pendingKeys, setPendingKeys] = useState({});
   const [aiPreview, setAiPreview] = useState(null);
+  const [isJsonImportOpen, setIsJsonImportOpen] = useState(false);
 
   useEffect(() => {
     if (urlTab && CARE_TABS.some((t) => t.id === urlTab)) {
@@ -264,6 +266,18 @@ export const CareTrackerPage = ({ domain = "skin", apiClient }) => {
     onError: (err) => toast.error(err.response?.data?.message || "Failed to create routine"),
   });
 
+  const importJsonMutation = useMutation({
+    mutationFn: (payload) => apiClient.importJson(payload),
+    onSuccess: (res) => {
+      haptics.goal();
+      toast.success(res.data?.message || "Routines imported from JSON!");
+      invalidateAll();
+      setSelectedDate(todayStr);
+      switchTab("today");
+    },
+    onError: (err) => toast.error(err.response?.data?.message || "Failed to import JSON routines"),
+  });
+
   const updateRoutineMutation = useMutation({
     mutationFn: ({ id, payload }) => apiClient.updateRoutine(id, payload),
     onSuccess: () => {
@@ -414,6 +428,7 @@ export const CareTrackerPage = ({ domain = "skin", apiClient }) => {
               isSavingNotes={saveNotesMutation.isPending}
               onOpenAiBuilder={() => switchTab("profile")}
               onOpenCreateRoutine={() => switchTab("routines")}
+              onOpenJsonImport={() => setIsJsonImportOpen(true)}
               onOpenAssistant={() => switchTab("assistant")}
               onOpenHistory={() => switchTab("history")}
             />
@@ -436,6 +451,7 @@ export const CareTrackerPage = ({ domain = "skin", apiClient }) => {
               onReorderSteps={(id, stepIds) => reorderMutation.mutate({ id, stepIds })}
               onDeleteRoutine={(id) => deleteRoutineMutation.mutate(id)}
               onOpenAiGenerator={() => switchTab("profile")}
+              onOpenJsonImport={() => setIsJsonImportOpen(true)}
             />
           )}
 
@@ -487,6 +503,16 @@ export const CareTrackerPage = ({ domain = "skin", apiClient }) => {
           )}
         </motion.div>
       </AnimatePresence>
+
+      <CareJsonImportSheet
+        open={isJsonImportOpen}
+        onOpenChange={setIsJsonImportOpen}
+        domain={domain}
+        isImporting={importJsonMutation.isPending}
+        onImportRoutines={(payload, onDone) =>
+          importJsonMutation.mutate(payload, { onSuccess: onDone })
+        }
+      />
     </motion.div>
   );
 };

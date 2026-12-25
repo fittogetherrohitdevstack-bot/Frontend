@@ -5,7 +5,7 @@ import { Skeleton } from "../ui/Skeleton";
 import { CareDateStrip } from "./CareDateStrip";
 import { CareCompletionRing } from "./CareCompletionRing";
 import { InteractiveCareRoutineCard } from "./InteractiveCareRoutineCard";
-import { Sparkles, Plus, Save, History } from "lucide-react";
+import { Sparkles, Plus, Save, History, FileJson } from "lucide-react";
 
 const SKIN_TYPE_ORDER = ["am", "pm", "weekly", "custom"];
 const HAIR_TYPE_ORDER = ["am", "wash_day", "pm", "weekly", "custom"];
@@ -28,6 +28,7 @@ export const CareDailyTrackerView = ({
   isSavingNotes = false,
   onOpenAiBuilder,
   onOpenCreateRoutine,
+  onOpenJsonImport,
   onOpenAssistant,
   onOpenHistory,
 }) => {
@@ -151,6 +152,14 @@ export const CareDailyTrackerView = ({
                     className="justify-center text-xs font-black min-h-[44px]"
                   >
                     <Plus className="w-4 h-4 mr-1.5" /> Build Manually
+                  </Button>
+                  <Button
+                    size="md"
+                    variant="outline"
+                    onClick={onOpenJsonImport}
+                    className="justify-center text-xs font-black min-h-[44px]"
+                  >
+                    <FileJson className="w-4 h-4 mr-1.5" /> Import JSON
                   </Button>
                 </div>
               )}

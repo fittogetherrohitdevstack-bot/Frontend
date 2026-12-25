@@ -18,6 +18,7 @@ import {
   PauseCircle,
   PlayCircle,
   Save,
+  FileJson,
 } from "lucide-react";
 import { haptics } from "../../motion/Haptics";
 import { toast } from "sonner";
@@ -85,6 +86,7 @@ export const CareRoutinesManager = ({
   onToggleActive,
   onReorderSteps,
   onOpenAiGenerator,
+  onOpenJsonImport,
   isMutating = false,
 }) => {
   const isSkin = domain === "skin";
@@ -209,7 +211,15 @@ export const CareRoutinesManager = ({
             Manage steps, reorder, pause, or adjust weekdays. Past completed days remain intact.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={onOpenJsonImport}
+            className="text-xs font-black min-h-[40px]"
+          >
+            <FileJson className="w-3.5 h-3.5 mr-1 text-slate-700" /> Import JSON
+          </Button>
           <Button
             size="sm"
             variant="outline"
@@ -241,6 +251,9 @@ export const CareRoutinesManager = ({
           <div className="flex flex-wrap justify-center gap-2 pt-1">
             <Button size="sm" onClick={openCreateModal}>
               <Plus className="w-3.5 h-3.5 mr-1" /> Create Routine
+            </Button>
+            <Button size="sm" variant="outline" onClick={onOpenJsonImport}>
+              <FileJson className="w-3.5 h-3.5 mr-1" /> Import JSON
             </Button>
             <Button size="sm" variant="outline" onClick={onOpenAiGenerator}>
               <Sparkles className="w-3.5 h-3.5 mr-1" /> Generate with AI

@@ -24,6 +24,7 @@ import {
   Bell,
   MessageSquare,
   Moon,
+  Shirt,
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { haptics } from "../../motion/Haptics";
@@ -133,6 +134,7 @@ export const AppLayout = () => {
     { label: "Squad Chat", to: "/chat", icon: MessageSquare, color: "text-blue-600", badge: totalChatUnread },
     { label: "Skin Care", to: "/skin", icon: Sparkles, color: "text-pink-600" },
     { label: "Hair Care", to: "/hair", icon: Droplets, color: "text-teal-600" },
+    { label: "Wardrobe", to: "/wardrobe", icon: Shirt, color: "text-slate-700" },
     { label: "Sleep & Recovery", to: "/sleep", icon: Moon, color: "text-indigo-600" },
     { label: "Body & Progress", to: "/progress", icon: TrendingUp, color: "text-emerald-600" },
     { label: "Reminders", to: "/settings/reminders", icon: Bell, color: "text-amber-500" },

@@ -376,3 +376,36 @@ export const hairApi = {
   applyAiRoutine: (data) => api.post("/hair/ai/apply-generated", data),
   askAssistant: (data) => api.post("/hair/ai/assistant", data),
 };
+
+// Wardrobe & Laundry Management Module
+export const wardrobeApi = {
+  getDashboard: () => api.get("/wardrobe/dashboard"),
+  getAnalytics: () => api.get("/wardrobe/analytics"),
+  listItems: (params = {}) => api.get("/wardrobe/items", { params }),
+  createItem: (formData) =>
+    api.post("/wardrobe/items", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
+  getItem: (id) => api.get(`/wardrobe/items/${id}`),
+  updateItem: (id, data) =>
+    data instanceof FormData
+      ? api.patch(`/wardrobe/items/${id}`, data, {
+          headers: { "Content-Type": "multipart/form-data" },
+        })
+      : api.patch(`/wardrobe/items/${id}`, data),
+  deleteItem: (id) => api.delete(`/wardrobe/items/${id}`),
+  getWearLogs: (params = {}) => api.get("/wardrobe/wear", { params }),
+  logWear: (data) => api.post("/wardrobe/wear", data),
+  updateWearLog: (id, data) => api.patch(`/wardrobe/wear/${id}`, data),
+  deleteWearLog: (id) => api.delete(`/wardrobe/wear/${id}`),
+  getLaundry: () => api.get("/wardrobe/laundry"),
+  updateLaundryStatus: (itemId, data) => api.patch(`/wardrobe/laundry/${itemId}/status`, data),
+  bulkUpdateLaundry: (data) => api.post("/wardrobe/laundry/bulk", data),
+  getLaundryHistory: (params = {}) => api.get("/wardrobe/laundry/history", { params }),
+  listOutfits: (params = {}) => api.get("/wardrobe/outfits", { params }),
+  createOutfit: (data) => api.post("/wardrobe/outfits", data),
+  getOutfit: (id) => api.get(`/wardrobe/outfits/${id}`),
+  updateOutfit: (id, data) => api.patch(`/wardrobe/outfits/${id}`, data),
+  deleteOutfit: (id) => api.delete(`/wardrobe/outfits/${id}`),
+  getAiSuggestions: (data) => api.post("/wardrobe/ai/suggest", data),
+};

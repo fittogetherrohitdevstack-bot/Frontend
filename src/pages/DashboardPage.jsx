@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { dietApi, progressApi, workoutApi, groupApi, weightApi, measurementApi, authApi, sleepApi, skinApi, hairApi } from "../api/endpoints";
+import { dietApi, progressApi, workoutApi, groupApi, weightApi, measurementApi, authApi, sleepApi, skinApi, hairApi, wardrobeApi } from "../api/endpoints";
 import { useGroup } from "../context/GroupContext";
 import { useAuth } from "../context/AuthContext";
 import { AiMealQuickLogModal } from "../components/dashboard/AiMealQuickLogModal";
@@ -36,6 +36,7 @@ import {
   Sparkles,
   Calendar,
   Activity,
+  Shirt,
 } from "lucide-react";
 
 export const DashboardPage = () => {
@@ -111,6 +112,15 @@ export const DashboardPage = () => {
     queryKey: ["hair-day-dashboard"],
     queryFn: async () => {
       const res = await hairApi.getDay();
+      return res.data?.data;
+    },
+    staleTime: 60000,
+  });
+
+  const { data: wardrobeDashData } = useQuery({
+    queryKey: ["wardrobe-dashboard"],
+    queryFn: async () => {
+      const res = await wardrobeApi.getDashboard();
       return res.data?.data;
     },
     staleTime: 60000,
@@ -662,6 +672,40 @@ export const DashboardPage = () => {
               {(hairDayData?.summary?.totalScheduled || 0) > 0 ? "Open Hair Tracker →" : "Setup Hair Care →"}
             </Link>
           </div>
+        </div>
+
+        {/* 4C. Wardrobe & Laundry Card */}
+        <div className="mt-3 p-4 rounded-3xl bg-white/95 border border-slate-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-2xl bg-slate-900 text-lime-400 flex items-center justify-center shrink-0">
+              <Shirt className="w-5 h-5 stroke-[2.2]" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                  Wardrobe &amp; Laundry
+                </span>
+                {(wardrobeDashData?.summary?.dirty || 0) > 0 && (
+                  <span className="text-[10px] font-black text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                    {wardrobeDashData.summary.dirty} dirty
+                  </span>
+                )}
+              </div>
+              <p className="text-xs font-bold text-slate-900 mt-0.5 truncate">
+                {(wardrobeDashData?.summary?.total || 0) > 0
+                  ? `${wardrobeDashData.summary.clean} clean · ${wardrobeDashData.summary.dirty + wardrobeDashData.summary.washing + wardrobeDashData.summary.drying} in laundry · ${wardrobeDashData.summary.total} items`
+                  : "Track closet, daily wears, laundry & clean outfits"}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to="/wardrobe"
+            onClick={() => haptics.tick()}
+            className="text-xs font-black text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3.5 py-2 rounded-xl transition-colors text-center cursor-pointer shadow-xs shrink-0"
+          >
+            {(wardrobeDashData?.summary?.total || 0) > 0 ? "Open Wardrobe →" : "Setup Wardrobe →"}
+          </Link>
         </div>
       </FadeUp>
 
